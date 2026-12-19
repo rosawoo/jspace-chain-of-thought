@@ -39,6 +39,8 @@ def main():
     ap.add_argument("--split", default="dev")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", required=True)
+    ap.add_argument("--qend", action="store_true")
+    ap.add_argument("--kshot", type=int, default=3)
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)
     hf, tok, lm = load(args.model)
@@ -53,13 +55,13 @@ def main():
         cand = candidate_ids(tok, vtype)
         Wc = head.weight[cand].float()
         bc = head.bias[cand].float() if getattr(head, "bias", None) is not None else None
-        pairs = make_offload_set(vtype, args.n, args.seed, split=args.split)
+        pairs = make_offload_set(vtype, args.n, args.seed, split=args.split, k_shot=args.kshot)
         recs, cache = [], []
         t0 = time.time()
         for idx, (it, ex) in enumerate(pairs):
             for written in (False, True):
                 for d in ds:
-                    prompt = build_prompt(it, written, d, ex, carriers)
+                    prompt = build_prompt(it, written, d, ex, carriers, qend=args.qend)
                     ids = encode(tok, prompt)
                     start = char_span_to_tokens(tok, prompt, readout_start_char(prompt, written))
                     with torch.inference_mode():

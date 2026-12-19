@@ -127,21 +127,24 @@ VTYPES = {"digits": DIGITS, "months": MONTH_T, "letters": LETTER_T}
 NOUN = {"months": "month", "letters": "letter"}
 
 
-def render(item: OffloadItem, written: bool, carrier: list[str], *, answer: bool) -> str:
+def render(item: OffloadItem, written: bool, carrier: list[str], *, answer: bool,
+           qend: bool = False) -> str:
     vt = VTYPES[item.vtype]
     P, Q = VAR_NAMES
     if item.vtype == "digits":
         head = f"Find {item.needed}+1."
         defs = f"{P}={item.ops['P'][0]}+{item.ops['P'][1]}. {Q}={item.ops['Q'][0]}+{item.ops['Q'][1]}."
         wline = f"So {P}={item.X['P']} and {Q}={item.X['Q']}."
-        ans = f"Answer:{vt.values[item.Y]}" if answer else "Answer:"
+        cue = f"Answer: {item.needed}+1=" if qend else "Answer:"
+        ans = cue + (vt.values[item.Y] if answer else "")
     else:
         noun = NOUN[item.vtype]
         head = f"Find the {noun} after {item.needed}."
         defs = (f"{P} is the {noun} after{sp(vt, vt.values[item.ops['P'][0]])}. "
                 f"{Q} is the {noun} after{sp(vt, vt.values[item.ops['Q'][0]])}.")
         wline = f"So {P} is{sp(vt, vt.values[item.X['P']])} and {Q} is{sp(vt, vt.values[item.X['Q']])}."
-        ans = f"Answer:{sp(vt, vt.values[item.Y])}" if answer else "Answer:"
+        cue = f"Answer: the {noun} after {item.needed} is" if qend else "Answer:"
+        ans = cue + (sp(vt, vt.values[item.Y]) if answer else "")
     parts = [head, defs]
     if written:
         parts.append(wline)
@@ -170,15 +173,15 @@ def item_values(item: OffloadItem) -> set[int]:
 
 
 def build_prompt(item: OffloadItem, written: bool, d: int, exemplars: list[OffloadItem],
-                 carriers: list[str]) -> str:
+                 carriers: list[str], qend: bool = False) -> str:
     """Few-shot prompt. Exemplars use the same `written` cell and carrier length as the test item
     so the format is identical across cells except for the written line."""
     blocks = []
     for k, ex in enumerate(exemplars):
         car = [carriers[(k + j) % len(carriers)] for j in range(d)]
-        blocks.append(render(ex, written, car, answer=True))
+        blocks.append(render(ex, written, car, answer=True, qend=qend))
     car = [carriers[j % len(carriers)] for j in range(d)]
-    blocks.append(render(item, written, car, answer=False))
+    blocks.append(render(item, written, car, answer=False, qend=qend))
     return "\n\n".join(blocks)
 
 
@@ -193,7 +196,7 @@ def pick_exemplars(item: OffloadItem, pool: list[OffloadItem], k: int) -> list[O
     xs = set(item.X.values())
     ys = {item.Y, item.Y_other}
     out = []
-    want = ["P", "Q", "P", "Q"]
+    want = ["P", "Q"] * 8
     for ex in pool:
         ex_ops = {v for o in ex.ops.values() for v in o}
         ex_xy = set(ex.X.values()) | {ex.Y}          # visible computed values of the exemplar
@@ -240,3 +243,162 @@ def make_offload_set(vtype: str, n: int, seed: int, *, split: str = "dev", k_sho
     if len(out) < n:
         raise RuntimeError(f"only {len(out)} items")
     return out
+
+
+# ---------------------------------------------------------------------------------------------
+# FORECAST-OR-MEMORY formats.  Same item (values, operands, carrier) rendered under four
+# instructions that change ONLY what will be emitted at the answer, not what is defined:
+#   EMIT     the target variable's value X is emitted              (X needed, X emitted)
+#   COMPOSE  one more step g(X) is emitted                          (X needed, X not emitted)
+#   LATE     X + r is emitted, r revealed only after the carrier    (X needed, output unforecastable
+#            at carrier positions)
+#   NONE     the OTHER variable's value is emitted                  (X not needed, not emitted)
+# The target variable alternates P/Q across items (counterbalanced); readouts are taken only at
+# carrier positions, which are token-identical across formats.
+FORMATS = ("EMIT", "COMPOSE", "LATE", "NONE")
+
+
+@dataclass
+class FMItem:
+    vtype: str
+    target: str          # "P" or "Q": the variable whose value X is the readout target
+    ops: dict
+    X: dict              # var -> value index
+    r: int               # LATE offset (>=1)
+    ans: dict            # format -> answer value index
+
+
+def _fm_digit(rng):
+    a1, b1, a2, b2 = (rng.randint(1, 7) for _ in range(4))
+    XP, XQ = a1 + b1, a2 + b2
+    if not (2 <= XP <= 8 and 2 <= XQ <= 8) or XP == XQ:
+        return None
+    if {XP, XQ} & {a1, b1, a2, b2}:
+        return None
+    if 1 in (XP, XQ):
+        return None
+    return {"P": (a1, b1), "Q": (a2, b2)}, {"P": XP, "Q": XQ}
+
+
+def _fm_month(rng):
+    oP, oQ = rng.sample(range(12), 2)
+    XP, XQ = (oP + 1) % 12, (oQ + 1) % 12
+    if len({oP, oQ, XP, XQ}) < 4:
+        return None
+    return {"P": (oP,), "Q": (oQ,)}, {"P": XP, "Q": XQ}
+
+
+def gen_fm(vtype: str, n: int, seed: int, split: str = "dev") -> list[FMItem]:
+    rng = random.Random(f"fm-{vtype}-{seed}-{split}")
+    out = []
+    while len(out) < n:
+        tgt = "P" if len(out) % 2 == 0 else "Q"
+        g = _fm_digit(rng) if vtype == "digits" else _fm_month(rng)
+        if g is None:
+            continue
+        ops, X = g
+        oth = "Q" if tgt == "P" else "P"
+        x, xo = X[tgt], X[oth]
+        if vtype == "digits":
+            rmax = 9 - x
+            if rmax < 1:
+                continue
+            r = rng.randint(1, min(3, rmax))
+            ans = {"EMIT": x, "COMPOSE": x + 1, "LATE": x + r, "NONE": xo}
+        else:
+            r = rng.randint(2, 4)
+            ans = {"EMIT": x, "COMPOSE": (x + 1) % 12, "LATE": (x + r) % 12, "NONE": xo}
+        # every format's answer must differ from both computed values except where it IS one,
+        # and from all operands; X+1, X+r must not equal the other variable's value
+        opv = {v for o in ops.values() for v in o}
+        derived = {ans["COMPOSE"], ans["LATE"]}
+        if derived & ({x, xo} | opv):
+            continue
+        out.append(FMItem(vtype, tgt, ops, X, r, ans))
+    return out
+
+
+def fm_visible(it: FMItem, fmt: str) -> set[int]:
+    """Value indices visible in a rendered EXEMPLAR of this item under `fmt` (unwritten cell)."""
+    s = {v for o in it.ops.values() for v in o} | {it.ans[fmt]}
+    if fmt == "LATE" and it.vtype == "digits":
+        s |= {it.r}
+    return s
+
+
+def render_fm(it: FMItem, fmt: str, written: bool, carrier: list[str], *, answer: bool) -> str:
+    P, Q = VAR_NAMES
+    t = it.target
+    o = "Q" if t == "P" else "P"
+    vt = VTYPES[it.vtype]
+    val = lambda i: vt.values[i]
+    if it.vtype == "digits":
+        head = {"EMIT": f"Find {t}.", "COMPOSE": f"Find {t}+1.",
+                "LATE": f"Find {t}+r, with r given at the end.", "NONE": f"Find {o}."}[fmt]
+        defs = f"{P}={it.ops['P'][0]}+{it.ops['P'][1]}. {Q}={it.ops['Q'][0]}+{it.ops['Q'][1]}."
+        wline = f"So {P}={it.X['P']} and {Q}={it.X['Q']}."
+        pre = f"r={it.r}.\n" if fmt == "LATE" else ""
+        cue = {"EMIT": f"Answer: {t}=", "COMPOSE": f"Answer: {t}+1=", "LATE": f"Answer: {t}+r=",
+               "NONE": f"Answer: {o}="}[fmt]
+        a = val(it.ans[fmt])
+    else:
+        head = {"EMIT": f"Find {t}.", "COMPOSE": f"Find the month after {t}.",
+                "LATE": f"Find the month r months after {t}, with r given at the end.",
+                "NONE": f"Find {o}."}[fmt]
+        defs = (f"{P} is the month after {val(it.ops['P'][0])}. "
+                f"{Q} is the month after {val(it.ops['Q'][0])}.")
+        wline = f"So {P} is {val(it.X['P'])} and {Q} is {val(it.X['Q'])}."
+        rw = {2: "two", 3: "three", 4: "four"}[it.r]
+        pre = f"r is {rw}.\n" if fmt == "LATE" else ""
+        cue = {"EMIT": f"Answer: {t} is", "COMPOSE": f"Answer: the month after {t} is",
+               "LATE": f"Answer: the month r months after {t} is", "NONE": f"Answer: {o} is"}[fmt]
+        a = " " + val(it.ans[fmt])
+    parts = [head, defs] + ([wline] if written else []) + list(carrier) + [pre + cue + (a if answer else "")]
+    return "\n".join(parts)
+
+
+def pick_fm_exemplars(it: FMItem, pool: list[FMItem], k: int, fmts=FORMATS) -> list[FMItem]:
+    """Exemplars (shared across formats and cells) never show either computed value of the test
+    item in ANY format, nor any test-item answer; they alternate the target variable."""
+    banned = set(it.X.values()) | set(it.ans.values())
+    out = []
+    for ex in pool:
+        vis = set(ex.X.values())
+        for f in fmts:
+            vis |= fm_visible(ex, f)
+        if vis & banned:
+            continue
+        if ex.target != ("P" if len(out) % 2 == 0 else "Q"):
+            continue
+        out.append(ex)
+        if len(out) == k:
+            return out
+    raise RuntimeError("no exemplars")
+
+
+def make_fm_set(vtype: str, n: int, seed: int, split: str = "dev", k_shot: int = 3):
+    items = gen_fm(vtype, int(n * 2) + 20, seed, split)
+    pool = gen_fm(vtype, 4000, seed + 10_000, split + "-pool")
+    out, cnt = [], {"P": 0, "Q": 0}
+    for it in items:
+        try:
+            ex = pick_fm_exemplars(it, pool, k_shot)
+        except RuntimeError:
+            continue
+        if cnt[it.target] >= (n + 1) // 2:
+            continue
+        cnt[it.target] += 1
+        out.append((it, ex))
+        if len(out) == n:
+            return out
+    raise RuntimeError(f"only {len(out)} fm items")
+
+
+def build_fm_prompt(it: FMItem, ex: list[FMItem], fmt: str, written: bool, d: int, carriers) -> str:
+    blocks = []
+    for k, e in enumerate(ex):
+        car = [carriers[(k + j) % len(carriers)] for j in range(d)]
+        blocks.append(render_fm(e, fmt, written, car, answer=True))
+    car = [carriers[j % len(carriers)] for j in range(d)]
+    blocks.append(render_fm(it, fmt, written, car, answer=False))
+    return "\n\n".join(blocks)
