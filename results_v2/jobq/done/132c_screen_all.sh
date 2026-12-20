@@ -1,0 +1,10 @@
+.venv/bin/python -u -m jcot.run_fm2 --model HuggingFaceTB/SmolLM2-360M --dtype float32 --lens none --n 24 --seed 1 --behaviour-only --no-cf --outputs EMIT,COMPOSE,LATE,LOOKUP --out results_v2/screen/s360
+.venv/bin/python -u -m jcot.run_fm2 --model Qwen/Qwen2.5-0.5B --dtype float32 --lens none --n 24 --seed 1 --behaviour-only --no-cf --outputs EMIT,COMPOSE,LATE,LOOKUP --out results_v2/screen/q05
+.venv/bin/python -u -m jcot.run_fm2 --model allenai/OLMo-2-0425-1B --dtype float32 --lens none --n 24 --seed 1 --behaviour-only --no-cf --outputs EMIT,COMPOSE,LATE,LOOKUP --out results_v2/screen/o1
+.venv/bin/python -u -m jcot.run_fm2 --model Qwen/Qwen2.5-1.5B --dtype float32 --lens none --n 24 --seed 1 --behaviour-only --no-cf --outputs EMIT,COMPOSE,LATE,LOOKUP --out results_v2/screen/q15
+.venv/bin/python -u -m jcot.run_fm2 --model HuggingFaceTB/SmolLM2-1.7B --dtype float32 --lens none --n 24 --seed 1 --behaviour-only --no-cf --outputs EMIT,COMPOSE,LATE,LOOKUP --out results_v2/screen/s17
+.venv/bin/python -u -m jcot.run_fm2 --model Qwen/Qwen3-1.7B-Base --dtype float32 --lens none --n 24 --seed 1 --behaviour-only --no-cf --outputs EMIT,COMPOSE,LATE,LOOKUP --out results_v2/screen/qw3
+.venv/bin/python -u -m jcot.run_fm2 --model ibm-granite/granite-3.3-2b-base --dtype bfloat16 --lens none --n 24 --seed 1 --behaviour-only --no-cf --outputs EMIT,COMPOSE,LATE,LOOKUP --out results_v2/screen/g2
+.venv/bin/python -u -m jcot.run_fm2 --model Qwen/Qwen2.5-3B --dtype bfloat16 --lens none --n 24 --seed 1 --behaviour-only --no-cf --outputs EMIT,COMPOSE,LATE,LOOKUP --out results_v2/screen/q3
+.venv/bin/python -u -m jcot.run_fm2 --model HuggingFaceTB/SmolLM3-3B-Base --dtype bfloat16 --lens none --n 24 --seed 1 --behaviour-only --no-cf --outputs EMIT,COMPOSE,LATE,LOOKUP --out results_v2/screen/s3
+.venv/bin/python -u -m jcot.run_fm2 --model tiiuae/Falcon3-3B-Base --dtype bfloat16 --lens none --n 24 --seed 1 --behaviour-only --no-cf --outputs EMIT,COMPOSE,LATE,LOOKUP --out results_v2/screen/f3

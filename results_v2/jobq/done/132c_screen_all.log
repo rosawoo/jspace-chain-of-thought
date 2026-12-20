@@ -166,3 +166,75 @@ letters 16/24 220s
 {"model": "ibm-granite/granite-3.3-2b-base", "domain": "letters", "out": "LOOKUP", "need": "P", "acc": 0.3333333333333333, "lp_ans": -1.7019258365035057, "emitX": 0.3333333333333333, "mass": 0.06538720401780058}
 {"model": "ibm-granite/granite-3.3-2b-base", "domain": "letters", "out": "LOOKUP", "need": "Q", "acc": 0.25, "lp_ans": -1.5146197428305943, "emitX": 0.16666666666666666, "mass": 0.06071817708046486}
 {"model": "ibm-granite/granite-3.3-2b-base", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.27150768352051574, "emitX": null, "mass": 0.008122675266349688}
+months 0/24 100s
+months 8/24 198s
+months 16/24 284s
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.875, "lp_ans": -0.5744872773066163, "emitX": 1.0, "mass": 0.8129570831855139}
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.9166666666666666, "lp_ans": -0.8224138108392557, "emitX": 1.0, "mass": 0.8217145713667074}
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "COMPOSE", "need": "P", "acc": 0.0, "lp_ans": -2.331134796142578, "emitX": 0.875, "mass": 0.9483789801597595}
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "COMPOSE", "need": "Q", "acc": 0.125, "lp_ans": -2.03669885545969, "emitX": 0.875, "mass": 0.9673261120915413}
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "LATE", "need": "P", "acc": 0.20833333333333334, "lp_ans": -1.8167109464605649, "emitX": 0.0, "mass": 0.9637317235271136}
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "LATE", "need": "Q", "acc": 0.125, "lp_ans": -1.7368765771389008, "emitX": 0.0, "mass": 0.9630274499456087}
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "LOOKUP", "need": "P", "acc": 0.4166666666666667, "lp_ans": -1.2599502069254715, "emitX": 0.20833333333333334, "mass": 0.003505580170894973}
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "LOOKUP", "need": "Q", "acc": 0.25, "lp_ans": -1.5580126295487087, "emitX": 0.375, "mass": 0.0029447111483023036}
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.13030367515360317, "emitX": null, "mass": 0.002099119749611115}
+letters 0/24 23s
+letters 8/24 206s
+letters 16/24 337s
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "EMIT", "need": "P", "acc": 1.0, "lp_ans": -0.3756678517286976, "emitX": 0.9583333333333334, "mass": 0.9150409226616224}
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 0.9166666666666666, "lp_ans": -0.5458616828545928, "emitX": 0.9166666666666666, "mass": 0.9357833787798882}
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "COMPOSE", "need": "P", "acc": 0.0, "lp_ans": -2.924737016359965, "emitX": 0.875, "mass": 0.9039211968580881}
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "COMPOSE", "need": "Q", "acc": 0.041666666666666664, "lp_ans": -2.409008796016375, "emitX": 0.8333333333333334, "mass": 0.9411722893516222}
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "LATE", "need": "P", "acc": 0.041666666666666664, "lp_ans": -2.9294375280539193, "emitX": 0.25, "mass": 0.8354340841372808}
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "LATE", "need": "Q", "acc": 0.08333333333333333, "lp_ans": -3.019140064716339, "emitX": 0.25, "mass": 0.8298716867963473}
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "LOOKUP", "need": "P", "acc": 0.20833333333333334, "lp_ans": -1.6040855298439662, "emitX": 0.16666666666666666, "mass": 0.004719406523994015}
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "LOOKUP", "need": "Q", "acc": 0.3333333333333333, "lp_ans": -1.483625444273154, "emitX": 0.16666666666666666, "mass": 0.005577027586696204}
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.09086522630726297, "emitX": null, "mass": 0.0057740327417074395}
+months 0/24 94s
+months 8/24 203s
+months 16/24 301s
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.5833333333333334, "lp_ans": -1.2218773042162259, "emitX": 0.5833333333333334, "mass": 0.9636914655566216}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.7916666666666666, "lp_ans": -0.9208359948048989, "emitX": 0.8333333333333334, "mass": 0.953908604880174}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "months", "out": "COMPOSE", "need": "P", "acc": 0.125, "lp_ans": -1.9867800921201706, "emitX": 0.5416666666666666, "mass": 0.9041454320152601}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "months", "out": "COMPOSE", "need": "Q", "acc": 0.25, "lp_ans": -1.8936870371301968, "emitX": 0.5416666666666666, "mass": 0.9142789567510287}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "months", "out": "LATE", "need": "P", "acc": 0.08333333333333333, "lp_ans": -2.262572074929873, "emitX": 0.0, "mass": 0.9504926453034083}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "months", "out": "LATE", "need": "Q", "acc": 0.25, "lp_ans": -2.212745492657026, "emitX": 0.0, "mass": 0.945905106763045}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "months", "out": "LOOKUP", "need": "P", "acc": 0.4166666666666667, "lp_ans": -1.3859059090415637, "emitX": 0.25, "mass": 0.05347310185121993}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "months", "out": "LOOKUP", "need": "Q", "acc": 0.25, "lp_ans": -1.5195109272996585, "emitX": 0.16666666666666666, "mass": 0.05108259676489979}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "months", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.062095158345376454, "emitX": null, "mass": 0.010347030068563376}
+letters 0/24 12s
+letters 8/24 103s
+letters 16/24 189s
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.9166666666666666, "lp_ans": -0.6307046220948299, "emitX": 0.9166666666666666, "mass": 0.935031662384669}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 1.0, "lp_ans": -0.22622895046758154, "emitX": 1.0, "mass": 0.9830650438865026}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "letters", "out": "COMPOSE", "need": "P", "acc": 0.0, "lp_ans": -3.7620815336704254, "emitX": 0.4166666666666667, "mass": 0.9349101160963377}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "letters", "out": "COMPOSE", "need": "Q", "acc": 0.0, "lp_ans": -3.335769976178805, "emitX": 0.8333333333333334, "mass": 0.9627875462174416}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "letters", "out": "LATE", "need": "P", "acc": 0.041666666666666664, "lp_ans": -3.227362980445226, "emitX": 0.20833333333333334, "mass": 0.8879073113203049}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "letters", "out": "LATE", "need": "Q", "acc": 0.041666666666666664, "lp_ans": -2.930156866709391, "emitX": 0.3333333333333333, "mass": 0.9031002397338549}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "letters", "out": "LOOKUP", "need": "P", "acc": 0.25, "lp_ans": -1.5294778322180111, "emitX": 0.20833333333333334, "mass": 0.003636615719490995}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "letters", "out": "LOOKUP", "need": "Q", "acc": 0.4166666666666667, "lp_ans": -1.2410211650033791, "emitX": 0.3333333333333333, "mass": 0.005016739366207427}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.06799990637227893, "emitX": null, "mass": 0.01007847890529471}
+months 0/24 92s
+months 8/24 189s
+months 16/24 312s
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.75, "lp_ans": -1.4621242781480153, "emitX": 0.7916666666666666, "mass": 0.7730304983754953}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.7083333333333334, "lp_ans": -1.2408890252312024, "emitX": 0.7916666666666666, "mass": 0.8294158602754275}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "months", "out": "COMPOSE", "need": "P", "acc": 0.16666666666666666, "lp_ans": -2.2495155458649, "emitX": 0.5, "mass": 0.750034287571907}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "months", "out": "COMPOSE", "need": "Q", "acc": 0.20833333333333334, "lp_ans": -1.9330419947703679, "emitX": 0.5, "mass": 0.8564905598759651}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "months", "out": "LATE", "need": "P", "acc": 0.125, "lp_ans": -2.839456687370936, "emitX": 0.0, "mass": 0.7675447314977646}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "months", "out": "LATE", "need": "Q", "acc": 0.25, "lp_ans": -2.586862489581108, "emitX": 0.125, "mass": 0.8280566732088724}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "months", "out": "LOOKUP", "need": "P", "acc": 0.25, "lp_ans": -1.6647409697373707, "emitX": 0.375, "mass": 0.021812850114656612}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "months", "out": "LOOKUP", "need": "Q", "acc": 0.3333333333333333, "lp_ans": -1.486524944504102, "emitX": 0.20833333333333334, "mass": 0.019433153443969786}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "months", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.12691138979668418, "emitX": null, "mass": 0.014625619815584892}
+letters 0/24 13s
+letters 8/24 118s
+letters 16/24 259s
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.9583333333333334, "lp_ans": -0.6494866044571003, "emitX": 0.9583333333333334, "mass": 0.925172470510006}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 0.9166666666666666, "lp_ans": -0.9987583489467701, "emitX": 0.875, "mass": 0.9506283476948738}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "letters", "out": "COMPOSE", "need": "P", "acc": 0.0, "lp_ans": -3.385865325729052, "emitX": 0.375, "mass": 0.828571654856205}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "letters", "out": "COMPOSE", "need": "Q", "acc": 0.125, "lp_ans": -2.822057212392489, "emitX": 0.3333333333333333, "mass": 0.9485817179083824}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "letters", "out": "LATE", "need": "P", "acc": 0.0, "lp_ans": -3.258264164129893, "emitX": 0.041666666666666664, "mass": 0.7644049872954687}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "letters", "out": "LATE", "need": "Q", "acc": 0.0, "lp_ans": -3.548734962940216, "emitX": 0.16666666666666666, "mass": 0.778544562558333}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "letters", "out": "LOOKUP", "need": "P", "acc": 0.2916666666666667, "lp_ans": -1.6560993567109108, "emitX": 0.3333333333333333, "mass": 0.01623536836996209}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "letters", "out": "LOOKUP", "need": "Q", "acc": 0.375, "lp_ans": -1.6293115131556988, "emitX": 0.2916666666666667, "mass": 0.017512131521167856}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.12611200963146985, "emitX": null, "mass": 0.0246333396450306}

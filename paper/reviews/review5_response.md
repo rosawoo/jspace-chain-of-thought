@@ -96,7 +96,7 @@ Each point of the review is listed with what was changed and where to check it i
 
 | Issue | Status |
 |---|---|
-| ?? in behaviour screen / Table 9 | Pending the `132c_screen_all` job; checked by the MISSING-macro check in `make_results.py` |
+| ?? in behaviour screen / Table 9 | Filled: all 10 models screened (24 items per domain); 6 pass the gate in both domains, 8 in at least one; no MISSING macros |
 | Table 2 / Table 5 overflow | Fixed: wide tables use `table*`; no overfull boxes in the log |
 | Unresolved ?? reference | Fixed (`tab:need` exists; no undefined references) |
 | Fourth addendum (v3.5) missing | Reported in App. K and §4.3 |
