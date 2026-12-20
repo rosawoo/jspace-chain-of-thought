@@ -23,20 +23,20 @@ We keep apart three questions that a lens readout alone conflates:
 question & finding\\
 \midrule
 Where is the successor \emph{readable}? & At the operand and the token after it, about as strongly as in the identity control; faintly in the filler; strongly at the cue, late in depth (\cref{sec:readable}).\\
-Which positions does the answer \emph{depend} on? & The needed operand token, read late in depth; not the token after it, not the filler (\cref{sec:depend,sec:when}).\\
-Where is the step \emph{applied}? & Not settled: a pre-registered transplant test was uninterpretable, because the models rarely perform the alternative operation it needs (\cref{sec:where}).\\
+Which positions does the answer \emph{depend} on? & The needed operand token, read late in depth; not the token after it, and at most weakly the filler (\cref{sec:depend,sec:when}).\\
+Where is the step \emph{applied}? & Not settled: a pre-registered transplant test was uninterpretable, because too few prompts were answered correctly under both operations (\cref{sec:where}).\\
 \bottomrule
 \end{tabular}
 \end{center}
 
 The first two answers disagree (\cref{fig:route}).
-At the token after the operand (the full stop in \texttt{\dots after March.}) the lenses read the successor, yet blocking the cue's attention to that token changes accuracy by at most \locPnDropMax{}, and overwriting its state with that of a prompt whose operand differs shifts the log-odds towards the other answer by at most \loPnMax{} nats.
-The same interventions on the operand token drop accuracy to at most \locKoOnMax{} and shift the log-odds by \loOnMin{}--\loOnMax{} nats.
+At the token after the operand (the full stop in \texttt{\dots after March.}) the lenses read the successor, yet blocking the cue's attention to that token changes accuracy by at most \locPnDropMax{}, and overwriting its state with that of a prompt whose operand differs shifts the log-odds towards that prompt's answer by at most \loPnMax{} nats.
+The same interventions on the operand token drop accuracy to \locKoOnMax{} in every condition and shift the log-odds by \loOnMin{}--\loOnMax{} nats.
 When the operand is hidden, the model does not fall back on a value stored elsewhere: it answers with the \emph{other} variable's successor (October) in \locKoOnOtherMin{}--\locKoOnOtherMax{} of prompts, as if the step were applied to whichever operand the cue can read.
 
 \paragraph{Contributions.}
 \textbf{(1) A question-first paradigm} whose cue does not name the variable, with minimal contrasts for need and value, an identity control, and metrics that check whether the model follows the question (\cref{sec:task}).
-\textbf{(2) A dissociation between readability and dependence} (\cref{sec:readable,sec:depend}): the positions where lenses read the successor before the cue are not on the route to the answer, which runs through the needed operand token; hiding that token redirects the answer to the other operand's successor.
-\textbf{(3) A layer-resolved localisation} (\cref{sec:when}): the cue's access to the operand matters only in a band of late layers, roughly two thirds to seven eighths of the way up, and not in the first half; knockout controls show that the dependence is concentrated on the operand, with a weaker contribution from the rest of its definition.
-\textbf{(4) A test of where the step is applied} (\cref{sec:where}), transplanting the operand's state between prompts that apply different operations to the same operand.
-Each experiment was pre-registered before it was run; analyses added later are labelled as such (\cref{app:prereg}).
+\textbf{(2) A dissociation between readability and dependence} (\cref{sec:readable,sec:depend}): the token after the operand and the filler, where lenses read the successor before the cue, are not needed for the answer, which depends on the needed operand token; hiding that token redirects the answer to the other operand's successor.
+\textbf{(3) A layer-resolved localisation} (\cref{sec:when}): the cue's access to the operand matters late in depth, most in the seventh eighth of the layers, and not in the first half; knockout controls show that the dependence is concentrated on the operand, with a weaker contribution from the rest of its definition.
+\textbf{(4) A pre-registered test of where the step is applied} (\cref{sec:where}), transplanting the operand's state between prompts that apply different operations to the same operand; in our models it was uninterpretable, and we report why.
+The main experiments were pre-registered before they were run on test items; exploratory and post hoc analyses are listed as such in \cref{app:prereg}.

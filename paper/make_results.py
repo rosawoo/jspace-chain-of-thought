@@ -1112,7 +1112,7 @@ def relation_results():
     lines = [r"\begin{tabular}{ll c cc c cc}", r"\toprule",
              r" & & & \multicolumn{2}{c}{``before'' prompt} & sees only $O_n$ & \multicolumn{2}{c}{patched: $\to X^-$}\\",
              r"\cmidrule(lr){4-5}\cmidrule(lr){7-8}",
-             r"model & dom. & thr. & $X^-$ & other var. & $X^-$ & $O_n$ & $R$\\", r"\midrule"] + rrows + \
+             r"model & dom. & thr. & $X^-$ & other var. & $X^-$ & $O_n$ & rel.\\", r"\midrule"] + rrows + \
             [r"\bottomrule", r"\end{tabular}"]
     open(R("paper", "tab_relation.tex"), "w").write("\n".join(lines) + "\n")
 
@@ -1154,7 +1154,7 @@ def need_results():
     for k, nm in (("mid", "Mid"), ("C", "C"), ("D", "D"), ("Dn", "Dn"), ("Do", "Do"), ("pC", "PatchC")):
         mac(f"needSw{nm}Min", min(vals[k])); mac(f"needSw{nm}Max", max(vals[k]))
     lines = [r"\begin{tabular}{llc ccc ccccc c}", r"\toprule",
-             r" & & & & \multicolumn{2}{c}{cue blocked from} & \multicolumn{5}{c}{blocked from $H_q$; patched from \texttt{Find Q.}: $\to$ other} & \\",
+             r" & & & & \multicolumn{2}{c}{cue blocked from} & \multicolumn{5}{c}{blocked from $H_q$; patched from other-question prompt: $\to$ other} & \\",
              r"\cmidrule(lr){5-6}\cmidrule(lr){7-11}",
              r"model & dom. & $n$ & clean & $H_q$ & $H_q$+car. & all & car. & defs & $D_n$ & $D_o$ & car.\\", r"\midrule"] + rows + \
             [r"\bottomrule", r"\end{tabular}"]
@@ -1454,6 +1454,7 @@ def controls_results():
     ctl_dacc, ctl_oth, oo_gain, early, lt_half, ge_late, lt_late = [], [], [], [], [], [], []
     tp_n, tp_rel = [], None
     peak_bins, peak_frac, off_peak, oo_peak, pk_lo, pk_hi = set(), [], [], [], [], []
+    pk_lab, last_bin = {}, []
     nn_dacc, nn_oth, on_dacc, on_oth, rest_dacc, rest_oth, tp_dev = [], [], [], [], [], [], []
     heat = {}
     tp_cells = tp_san = c1 = c2 = 0
@@ -1500,6 +1501,8 @@ def controls_results():
             early += [abs(A(f"bin_On_{b}") - clean) for b in range(4)]
             bd = [A(f"bin_On_{b}") - clean for b in range(8)]
             pb = int(np.argmin(bd)); peak_bins.add(pb); pk_lo.append(bins[pb]); pk_hi.append(bins[pb + 1] - 1)
+            pk_lab.setdefault(disp, set()).add(f"{bins[pb]}--{bins[pb + 1] - 1} of {L}")
+            last_bin.append(bd[7])
             peak_frac.append(bd[pb] / (kon - clean))
             off_peak += [abs(x) for j, x in enumerate(bd) if j != pb]
             oo_peak.append(A(f"bin_Oo_{pb}") - clean)
@@ -1546,7 +1549,8 @@ def controls_results():
     mac("hmPeakSame", "yes" if len(peak_bins) == 1 else "no", "{}")
     mac("hmPeakFracMin", min(peak_frac)); mac("hmOffPeakMax", max(off_peak))
     mac("hmOoPeakMin", min(oo_peak), "{:+.2f}"); mac("hmOoPeakMax", max(oo_peak), "{:+.2f}")
-    mac("hmPeakLayers", ", ".join(sorted({f"{a}--{b}" for a, b in zip(pk_lo, pk_hi)})), "{}")
+    mac("hmPeakLayers", "; ".join(f"{', '.join(sorted(v))} in {k}" for k, v in pk_lab.items()), "{}")
+    mac("hmLastMin", min(last_bin), "{:+.2f}"); mac("hmLastMax", max(last_bin), "{:+.2f}")
     mac("hmCells", str(n_c), "{}"); mac("hmTprime", str(tpr), "{}")
     mac("hmEarlyMax", max(early)); mac("hmLtHalfMin", min(lt_half), "{:+.2f}"); mac("hmLtHalfMax", max(lt_half), "{:+.2f}")
     mac("hmGeLateMax", max(ge_late)); mac("hmLtLateMin", min(lt_late), "{:+.2f}"); mac("hmLtLateMax", max(lt_late), "{:+.2f}")
@@ -1591,6 +1595,27 @@ def controls_results():
                  r"model & dom. & alt. & $n$ & $O_n$ all & $O_n{<}L/2$ & $O_n{\ge}3L/4$ & $P_n$ all & $\Delta$ ($O_n$)\\",
                  r"\midrule"] + trow + [r"\bottomrule", r"\end{tabular}"]
         open(R("paper", "tab_transplant.tex"), "w").write("\n".join(lines) + "\n")
+
+
+def feas_results():
+    """Dev-split feasibility of alternative relations (v3.6 relation choice)."""
+    vals = {}
+    for t, _, disp in MODELS:
+        f = R("results_v2", "opswap_feas", f"{t}.json")
+        if not os.path.exists(f):
+            continue
+        for k, v in json.load(open(f)).items():
+            dm, rel = k.split("/")
+            vals.setdefault(rel, []).append((v["acc"], v["n"], disp, dm))
+    if not vals:
+        return
+    mac("feasTwoAfterMax", max(a for a, *_ in vals["two_after"]))
+    mac("feasTwoBeforeMax", max(a for a, *_ in vals["two_before"]))
+    mac("feasBeforeNMin", str(min(n for _, n, *_ in vals["before"])), "{}")
+    mac("feasBeforeNMax", str(max(n for _, n, *_ in vals["before"])), "{}")
+    ex = [f"{d} {dm}" for a, n, d, dm in vals["before"] if a <= CHANCE[dm] + GATE]
+    mac("feasExcluded", ", ".join(ex) if ex else "none", "{}")
+    mac("feasExcludedAcc", min(a for a, n, d, dm in vals["before"] if a <= CHANCE[dm] + GATE) if ex else 0.0)
 
 
 def bench_results():
@@ -1664,6 +1689,7 @@ if __name__ == "__main__":
     review_results()
     controls_results()
     bench_results()
+    feas_results()
     fig_layers_split("bare", "need_layers_bare.pdf")
     fig_layers_split("main", "need_layers_std.pdf")
     fig_route()

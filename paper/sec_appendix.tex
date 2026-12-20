@@ -1,6 +1,6 @@
 \section{Pre-registration status and deviations}
 \label{app:prereg}
-The pre-registration (\texttt{PREREG\_v3.md}) was committed before any main-run result was inspected, and each addendum (v3.2--v3.6) before its runs on test items.
+The pre-registration was committed to version control before any main-run result was inspected, and each addendum (v3.2--v3.6) before its runs on test items; it will be released with the code.
 \Cref{tab:prereg} lists every experiment, its status and its outcome by the pre-registered readings.
 
 \begin{table}[h]
@@ -12,13 +12,13 @@ The pre-registration (\texttt{PREREG\_v3.md}) was committed before any main-run 
 experiment & status & outcome\\
 \midrule
 Standard cue (v3): carrier need and definition effects in the middle band (H1, H2), carrier patches (H3), cue onset (H4) & pre-registered & H1, H2 within margin but the band readout misses even the written operand (uninformative); H3: \carValidStdFlips{} of \carValidStdN{} switches where controls pass, controls pass in \ctrlPass{} of \ctrlCells{}; H4 holds\\
-Last-quarter readouts, $k$-profile, need probe, question-use test (standard cue) & exploratory & \cref{app:standard}\\
-Bare cue, identity control, relay knockout (v3.2) & pre-registered & relay: accuracy at chance in every condition; two predictions failed (\cref{app:standard})\\
-Localisation within the definition (v3.3): R1 (cue reads $P_n$), R2 ($O_n$ suffices) & pre-registered & R1 \locRone{} of \locCells{}; R2 \locRtwo{} of \locCells{}\\
-Relation swap S1--S3, late read T (v3.4) & pre-registered & sanity \relSanity{} of \relCells{} (S1--S3 uninterpretable); T \relT{} of \relCells{}\\
+Last-quarter readouts, $k$-profile, need probe, question-use test (standard cue; dev split) & exploratory & \cref{app:standard}\\
+Bare cue, identity control, relay knockout (v3.2) & pre-registered & relay: accuracy at or below chance in every condition; B1 and B2 predictions failed (\cref{app:standard})\\
+Localisation within the definition (v3.3): R1 (cue reads $P_n$), R2 ($O_n$ suffices) & pre-registered & knockout sanity (keeping only $D_n$ costs $\le 0.15$) \locKeepOk{} of \locCells{}; R1 \locRone{} of \locCells{}; R2 \locRtwo{} of \locCells{}\\
+Relation swap S1--S3, late read T (v3.4) & pre-registered & sanity \relSanity{} of \relCells{} (S1--S3 uninterpretable); T \relT{} of \relCells{} (\cref{tab:timing})\\
 Question route V1, V2 (v3.5) & pre-registered & sanity \needSanity{} of \needCells{}; V1 \needVone{}; V2 \needVtwo{}\\
 Knockout controls K1, K2; late read T$'$; transplant C1, C2 (v3.6) & pre-registered & K1 \kcKone{} of \kcCells{}; K2 \kcKtwo{}; T$'$ \hmTprime{} of \hmCells{}; transplant sanity \tpSanity{} of \tpCells{}, C1 \tpCone{}, C2 \tpCtwo{}\\
-Selection metrics, decoding, log-odds shifts, ratio components, both-correct subset, clustered CIs, onset persistence & post hoc (after external review) & \cref{sec:results}, \cref{app:both,app:stats}\\
+Selection metrics, decoding, log-odds shifts, ratio components, definition-token readouts, other-value rate under the operand knockout, both-correct subset, clustered CIs, onset persistence & post hoc & \cref{sec:results}, \cref{app:both,app:stats}\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -28,14 +28,14 @@ Selection metrics, decoding, log-odds shifts, ratio components, both-correct sub
 (2) \emph{Exploratory analyses} after the first model's results: the $k$-profile, the need probe and the question-use test.
 (3) \emph{Incomplete patches.} Patching block outputs does not replace the layer-0 input embeddings, so patches of positions whose tokens differ between donor and recipient (question line, definition line, cue letter, operand) are incomplete and likely underestimate. Carrier patches are unaffected (identical tokens).
 (4) \emph{Statistics.} The two needs of an item are averaged before resampling items; control switch rates are computed among correctly answered prompts, as pre-registered; per-layer CIs are percentile-bootstrap; binomial bounds treat prompts as independent; late-layer carrier need effects are tested with two-sided bootstrap $p$-values and Holm correction across conditions.
-(5) \emph{Behaviour screen.} The final screen uses item seed 1, independent of the main-run items.
+(5) \emph{Behaviour screen and gate.} The final screen uses item seed 1, independent of the main-run items. The v3 pre-registration required a model to pass the gate in both domains; from v3.2 on we apply the gate per model--domain condition, so a model passing in one domain contributes that condition only. The standard-cue main runs and the question-use test used dev-split items; all bare-cue runs (v3.2--v3.6) used test-split items.
 (6) \emph{Bare-cue amendment (v3.2).} Before running, the cue was amended from \texttt{Answer:} to \texttt{Answer: the month is}, because a feasibility check gave chance accuracy on months with the former. The pre-registered relay reading conditions on prompts that stay correct under the knockout and applies only above chance${}+0.20$, which happens in no condition (at most \koNcorrMax{} of \koN{} prompts correct); the two pre-registered runs combining the knockout with carrier patches are, by construction, the counterfactual prompt under the knockout, and we report the comparison as the relay measure.
 (7) \emph{After an internal review} (post hoc): readouts at the needed definition's tokens; log-probabilities of the carrier patches; the margin between answer and other value under the knockout. They motivated v3.3, run on the same items with new interventions.
 (8) \emph{v3.3.} The other-value rate under the operand knockout, the bare-versus-identity profile at the operand, and the gain from blocking the other definition are post hoc. Where a model had no lens fit for the bare design, eligibility uses a behaviour-only run of the same items.
 (9) \emph{v3.4.} The layer-restricted knockouts were run on the prompts admitted by the relation-swap rule (up to \relSkipMax{} of $64$ per condition excluded); v3.6 repeats them on all prompts. The other-value rate under the relation swap is post hoc.
-(10) \emph{After an external review} (post hoc, on existing data): selection metrics, decoding metrics, log-odds shifts, the separate value and operand components of the profile ratio, the both-correct subset, operand-pair bootstrap and leave-one-value-out, onset with a three-layer persistence criterion. The review also motivated v3.6. Relation feasibility for v3.6 was measured on dev items only.
+(10) \emph{After an external review} (post hoc, on existing data): selection metrics, decoding metrics, log-odds shifts, the separate value and operand components of the profile ratio, the both-correct subset, operand-pair bootstrap and leave-one-value-out, onset with a three-layer persistence criterion. The review also motivated v3.6. Relation feasibility for v3.6 was measured on dev items only; v3.6 was run before the remaining v3.4--v3.5 runs for compute reasons.
 (11) \emph{Dropped.} The exploratory lag decomposition was implemented and verified but not run on task data.
-(12) \emph{Models.} v3.3--v3.6 apply to every eligible condition; we report the models whose runs completed (\locModelList{}); models deferred for compute are listed in \cref{app:screen}.
+(12) \emph{Models.} v3.2--v3.6 apply to every eligible condition; we report the conditions whose runs completed: v3.2--v3.4 and the v3.6 knockouts on \locModelList{}, v3.5 on \needModelList{}, and the v3.6 transplant on the \tpCells{} conditions that passed the dev rule. Qwen2.5-3B and the other eligible models were not run with the bare cue for lack of compute (\cref{app:screen}).
 
 \section{Candidate-restricted J-lens rows}
 \label{app:restricted}
@@ -45,14 +45,14 @@ The readout $v_t^\top h$ reproduces the lens logits up to the positive factor $1
 The identity for one-hot cotangents underlies the reference implementation and is proved by \citet{wang2026cotcache}; we only apply it to dense candidate cotangents ($38=12+26$ for months and all letters).
 
 \paragraph{Checks.}
-(i) In fp64 at $T=48$ on Pythia-70M (LayerNorm) and SmolLM2-135M (RMSNorm), restricted rows equal $c_t^\top J_\ell$ from the full $d\times d$ fit with relative error $<10^{-5}$ at every layer, and reconstructed lens logits match the reference implementation to relative tolerance $10^{-6}$.
+(i) In fp64 on $48$-token prompts with Pythia-70M (LayerNorm) and SmolLM2-135M (RMSNorm), restricted rows equal $c_t^\top J_\ell$ from the full $d\times d$ fit with relative error $<10^{-5}$ at every layer, and reconstructed lens logits match the reference implementation to relative tolerance $10^{-6}$.
 (ii) Per model, the candidate logits equal $(Ch)/\mathrm{rms}(h)$ up to one positive scalar, with relative error below \checkHeadMax{} (fp32) and \checkHeadMaxBf{} (bf16).
-(iii) \emph{Benchmark} (\texttt{jcot/bench\_restricted.py}): on one $128$-token prompt with \benchModel{} (fp32, $d=\benchD{}$, all source layers, \benchThreads{} CPU threads), the restricted rows took \benchTimeR{}\,s versus \benchTimeF{}\,s for the full per-prompt Jacobian (\benchSpeedup{}$\times$), with similar peak memory increase (\benchRssR{} versus \benchRssF{}\,MB; both are dominated by the stored activations, so the saving is in time, not memory), and matched $c_t^\top J_\ell$ from the full Jacobian to relative error below \benchErr{} (fp32).
+(iii) \emph{Benchmark}: on one $128$-token prompt with \benchModel{} (fp32, $d=\benchD{}$, all source layers, \benchThreads{} CPU threads), the restricted rows took \benchTimeR{}\,s versus \benchTimeF{}\,s for the full per-prompt Jacobian (\benchSpeedup{}$\times$), with similar peak memory increase (\benchRssR{} versus \benchRssF{}\,MB; both are dominated by the stored activations, so the saving is in time, not memory), and matched $c_t^\top J_\ell$ from the full Jacobian to relative error below \benchErr{} (fp32).
 
 \section{Lens reliability}
 \label{app:splithalf}
 Each J-lens is fit on 24 FineWeb prompts.
-\Cref{tab:splithalf} gives, for lenses fit on prompts 1--12 and 13--24, the median over candidates of the cosine between candidate-centred restricted rows; the per-layer need-effect curves of the two half-lenses differ by at most \dABmax{} $z$ at any layer and position.
+\Cref{tab:splithalf} gives, for lenses fit on prompts 1--12 and 13--24, the median over candidates of the cosine between candidate-centred restricted rows; the per-layer need-effect curves of the two half-lenses differ by at most \dABmax{} $z$ at any layer and analysed position (standard cue).
 \begin{table}[h]
 \caption{Split-half reliability of the restricted J-lens rows.}
 \label{tab:splithalf}
@@ -62,7 +62,7 @@ Each J-lens is fit on 24 FineWeb prompts.
 
 \section{Prompt construction and leak checks}
 \label{app:prompts}
-Every rendered prompt is checked (\texttt{fm2.check\_prompted}) for the absence of both computed values, every answer and their $\pm1$ neighbours other than the two operands (case-sensitive word check splitting on whitespace, full stops and commas), any test-domain month word other than the operands (months) and any standalone capital letter other than the variable names and operands (letters).
+Every rendered prompt is checked automatically for the absence of both computed values, every answer and their $\pm1$ neighbours other than the two operands (case-sensitive word check splitting on whitespace, full stops and commas), any test-domain month word other than the operands (months) and any standalone capital letter other than the variable names and operands (letters).
 Carrier token ids are asserted identical across all prompts of an item; the counterfactual prompt replaces one operand token and is asserted to have the same length and positions.
 One standard-cue carrier sentence contains \emph{marched}, which passes the word-level check but resembles \emph{March}.
 
@@ -77,15 +77,15 @@ One standard-cue carrier sentence contains \emph{marched}, which passes the word
 \centering\scriptsize
 \input{tab_screen}
 \end{table*}
-\Cref{tab:screen} uses the standard cue. \screenPassAny{} of \screenModels{} models pass the gate in at least one domain. We ran the lens and intervention experiments on \modelList{}; the other eligible models (\screenDeferred{}) were deferred for lack of compute (all runs are on a 4-core CPU).
+\Cref{tab:screen} uses the standard cue. \screenPassAny{} of \screenModels{} models pass the gate in at least one domain. We ran the standard-cue lens and patching experiments on \modelList{} and the bare-cue experiments on \bareModelList{}; the other models that pass the gate in at least one domain (\screenDeferred{}) were deferred for lack of compute (all runs are on a 4-core CPU).
 
 \section{Standard-cue design}
 \label{app:standard}
-With the cue \texttt{Answer: P is} (96 items per domain, first 48 for patching), the question is redundant (\cref{tab:question}).
+With the cue \texttt{Answer: P is} (96 dev-split items per domain, first 48 for patching), the question is largely redundant (\cref{tab:question}).
 \Cref{tab:main} gives the pre-registered statistics, \cref{fig:layersstd} the per-layer need effect, \cref{fig:patch} the patching switch rates, \cref{tab:carlp} the carrier patches' log-probabilities, and \cref{fig:kprofile} the readout of neighbouring values.
-In the last quarter of layers the carrier need effect is small but positive (CI above zero in \lateNsig{} of \nCells{} conditions, \lateNholm{} after Holm correction; at most \lateNkZeroMax{} $z$) and peaks at the operand ($k={-1}$) in \carPeakOperand{} of \nCells{}; at the cue it peaks at the value in \cuePeakValue{} of \nCells{}.
+In the last quarter of layers the carrier need effect is small but positive (CI above zero in \lateNsig{} of \nCells{} conditions, \lateNholm{} after Holm correction; at most \lateNkZeroMax{} $z$) ; the carrier definition effect $D(k)$ peaks at the operand ($k={-1}$) in \carPeakOperand{} of \nCells{}, and at the cue $D(k)$ peaks at the value in \cuePeakValue{} of \nCells{}.
 A probe recovers the asked variable from the carriers (\probeMidMin{}--\probeMidMax{} in the middle band), but already at \probeEarlyMin{}--\probeEarlyMax{} in the first quarter, so it likely reads the asked letter.
-In the bare design, two pre-registered predictions failed: the late carrier need effect exceeded 5\% of the cue effect in \bareRatioPtOverFive{} of \bareNCells{} conditions (point estimate up to \bareRatioPtPct\%), and the carrier profile ratio exceeded the identity control's in all \bareBtwoPos{} conditions; the component analysis in \cref{sec:readable} shows that this excess comes from a weaker operand component.
+In the bare design, two pre-registered predictions failed: the late carrier need effect exceeded 5\% of the cue effect in \bareRatioPtOverFive{} of \bareNCells{} conditions by point estimate (up to \bareRatioPtPct\%) and in \bareRatioOverFive{} by the upper CI bound (up to \bareRatioPct\%; the pre-registration does not say which), and the carrier profile ratio exceeded the identity control's in all \bareBtwoPos{} conditions; the component analysis in \cref{sec:readable} shows that this excess comes from a weaker operand component.
 
 \begin{table*}[h]
 \caption{Standard cue (J-lens, $z$ units; item-bootstrap 95\% CI). \emph{acc}: accuracy. Carrier need effect $N$ and definition effect $D$ in the pre-registered middle band, and $N$ in the last quarter (post hoc). \emph{$N$ peak}: maximum over layers at the final cue position; \emph{onset}: relative depth of the first layer whose CI there excludes zero. Patching: fraction of correct prompts switching to the donor's answer.}
@@ -118,7 +118,7 @@ In the bare design, two pre-registered predictions failed: the late carrier need
 \input{tab_question}
 \end{table}
 \begin{table}[h]
-\caption{Carrier patch from the counterfactual prompt: change in log-probability of the answer and of $X^\ast$ (nats; item-bootstrap 95\% CIs).}
+\caption{Carrier patch from the counterfactual prompt: change in log-probability of the answer and of $X^\ast$ (nats; item-bootstrap 95\% CIs). \emph{controls pass}: the pre-registered positive controls (standard cue: definition and cue-letter patches; bare cue: definition patch) switch at least half of the correct answers.}
 \label{tab:carlp}
 \centering\scriptsize
 \input{tab_carlp}
@@ -126,6 +126,7 @@ In the bare design, two pre-registered predictions failed: the late carrier need
 
 \section{Readouts at the definition tokens and decoding}
 \label{app:defs}
+\Cref{tab:defs} gives the late-layer readouts at $P_n$ behind \cref{sec:readable}, and \cref{tab:decodefull} the full decoding metrics.
 \begin{table}[h]
 \caption{Readouts at the token after the needed operand, last quarter of layers (J-lens, bare cue and identity control; item-bootstrap 95\% CIs). $N$: need effect for the value and the operand; $D(0)$: definition effect for the value; $D(0)/D(-1)$: profile ratio; last column: paired difference of the ratio, successor minus identity.}
 \label{tab:defs}
@@ -144,7 +145,7 @@ In the bare design, two pre-registered predictions failed: the late carrier need
 \label{app:both}
 \Cref{tab:both} repeats the main interventions on items whose two needs are both answered correctly; \cref{tab:logodds} gives the log-odds shifts on all prompts.
 \begin{table*}[h]
-\caption{Both-correct subset (bare cue). KO $O_n$: accuracy with the cue blocked from the operand; $\to$ other: rate of the other variable's value under it; sw.: switch rate to $X^\ast$ when patching $O_n$ or $P_n$; relay KO: accuracy with the cue blocked from the question and definitions; car.\ sw.: switch rate of carrier patches; last column: accuracy with the operand blocked before / from layer $\lfloor 3L/4\rfloor$ (v3.4 prompts).}
+\caption{Both-correct subset (bare cue). KO $O_n$: accuracy with the cue blocked from the operand; $\to$ other: rate of the other variable's value under it; sw.: switch rate to $X^\ast$ when patching $O_n$ or $P_n$; relay KO: accuracy with the cue blocked from the question and definitions; car.\ sw.: switch rate of carrier patches; last column: accuracy with the operand blocked before / from layer $\lfloor 3L/4\rfloor$ (v3.4 prompts). Clean accuracy is $1$ by construction, so \emph{KO $P_n$} is the accuracy with the cue blocked from $P_n$.}
 \label{tab:both}
 \centering\scriptsize
 \input{tab_both}
@@ -179,7 +180,7 @@ For the onset of the need effect at the cue, requiring the CI to exclude zero fo
 
 \section{How the asked variable reaches the cue (v3.5)}
 \label{app:need}
-Addendum v3.5 asks how the asked variable reaches the cue when the cue cannot attend to the question line. The \emph{other-question prompt} differs only in the question letter. Under the question knockout, states at a set of positions are taken from the other-question prompt; if that set carries which variable was asked, the answer switches to the other variable's value. Pre-registered readings: sanity (the knockout costs at most $0.15$ accuracy and patching every position between question and cue switches at least half of the answers), V1 (carriers switch $\ge 0.25$), V2 (definition line switches $\ge 0.25$). The sanity criterion holds in \needSanity{} of \needCells{} conditions; there V2 holds in \needVtwo{} and V1 in \needVone{} (\cref{tab:need}). The definition sentences can attend to the question, so the question's information is carried forward at the definitions, not at the carriers. The run completed for \needModelList{}; runs for the other models were queued after the v3.6 runs and are not reported.
+Addendum v3.5 asks how the asked variable reaches the cue when the cue cannot attend to the question line. The \emph{other-question prompt} differs only in the question letter. Under the question knockout, states at a set of positions are taken from the other-question prompt; if that set carries which variable was asked, the answer switches to the other variable's value. Pre-registered readings: sanity (the knockout costs at most $0.15$ accuracy and patching every position between question and cue switches at least half of the answers), V1 (carriers switch $\ge 0.25$), V2 (definition line switches $\ge 0.25$). The sanity criterion holds in \needSanity{} of \needCells{} conditions (letters; months fails because patching every position switches only \needSwMidMin{} of answers); there V2 holds in \needVtwo{} and V1 in \needVone{} (\cref{tab:need}). The definition sentences can attend to the question, so the question's information is carried forward at the definitions, not at the carriers. The run completed for \needModelList{}; runs for the other models were queued after the v3.6 runs and are not reported.
 \begin{table*}[h]
 \caption{Question route (v3.5; bare cue). Accuracy clean and with the cue blocked from the question line ($H_q$) or from it and the carriers; under the $H_q$ knockout, switch rate to the other variable's value when positions are patched from the prompt with the other question (\emph{all}: every position between question and cue); last column: carrier patch without knockout.}
 \label{tab:need}
@@ -189,9 +190,9 @@ Addendum v3.5 asks how the asked variable reaches the cue when the cue cannot at
 
 \section{Operand transplant (v3.6)}
 \label{app:transplant}
-Addendum v3.6 transplants the needed operand's states (all layers, only before $\lfloor L/2\rfloor$, or only from $\lfloor 3L/4\rfloor$) from a prompt in which every definition and exemplar uses an alternative relation into the original successor prompt, and records whether the answer switches to the alternative prompt's answer $X_2$. The relation was chosen on dev-split items by the pre-registered rule (highest minimum accuracy across domains among \emph{before}, \emph{two after} and \emph{two before}); \emph{two after} and \emph{two before} were at or near zero. On test items the alternative prompt yields $X_2$ in only \tpAltMin{}--\tpAltMax{} of prompts, and only \tpNMin{}--\tpNMax{} prompts per condition are both clean-correct and alternative-correct, short of the pre-registered $16$. The sanity check therefore fails in every condition and we do not interpret the switch rates in \cref{tab:transplant}; they are reported for completeness only.
+Addendum v3.6 transplants the needed operand's states (all layers, only before $\lfloor L/2\rfloor$, or only from $\lfloor 3L/4\rfloor$) from a prompt in which every definition and exemplar uses an alternative relation into the original successor prompt, and records whether the answer switches to the alternative prompt's answer $X_2$. The relation was chosen on dev-split items by the pre-registered rule (highest minimum accuracy across domains among \emph{before}, \emph{two after} and \emph{two before}); \emph{two after} reached at most \feasTwoAfterMax{} and \emph{two before} \feasTwoBeforeMax{}. On test items the alternative prompt yields $X_2$ in only \tpAltMin{}--\tpAltMax{} of prompts, and only \tpNMin{}--\tpNMax{} prompts per condition are both clean-correct and alternative-correct, short of the pre-registered $16$; the transplant was not run for \feasExcluded{}, where \emph{before} reached only \feasExcludedAcc{} on dev items, below the gate. The sanity check therefore fails in every condition run and we do not interpret the switch rates in \cref{tab:transplant}; they are reported for completeness only.
 \begin{table}[h]
-\caption{Operand transplant from the alternative-operation prompt (v3.6). \emph{alt.}: rate at which the alternative-operation prompt yields its answer $X_2$; $n$: prompts entering the switch rates; switch rate to $X_2$ when $O_n$ (or $P_n$) states are transplanted at all layers, only before $\lfloor L/2\rfloor$, or only from $\lfloor 3L/4\rfloor$.}
+\caption{Operand transplant from the alternative-operation prompt (v3.6). \emph{alt.}: rate at which the alternative-operation prompt yields its answer $X_2$; $n$: prompts entering the switch rates; switch rate to $X_2$ when $O_n$ (or $P_n$) states are transplanted at all layers, only before $\lfloor L/2\rfloor$, or only from $\lfloor 3L/4\rfloor$; $\Delta$ ($O_n$): log-odds shift towards $X_2$ (\cref{eq:logodds}) under the all-layer $O_n$ transplant.}
 \label{tab:transplant}
 \centering\scriptsize\setlength{\tabcolsep}{2.5pt}
 \input{tab_transplant}

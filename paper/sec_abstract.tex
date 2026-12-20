@@ -1,9 +1,9 @@
 \begin{abstract}
 When a language model knows the question before the information needed to answer it, does it compute the answer in advance?
-We study a question-first task: the model learns which of two variables is asked (\texttt{Find P.}), reads two definitions (\texttt{P is the month after March.}), filler, and a cue that does not name the variable.
+We study, in two small open models, a question-first task: the model learns which of two variables is asked (\texttt{Find P.}), reads two definitions (\texttt{P is the month after March.}), filler, and a cue that does not name the variable.
 The logit and Jacobian lenses read the successor at the needed definition and faintly in the filler, but an identity control (\texttt{P is March.}) yields a comparable readout, so the signal largely reflects association with the operand.
-Blocking the cue's attention to the needed operand drops accuracy to at most \locKoOnMax{} and makes the model answer with the other operand's successor; blocking or patching the next token, where the successor is readable, has almost no effect.
-The cue needs this access only in a band of late layers, roughly two thirds to seven eighths of the way up.
+Blocking the cue's attention to the needed operand drops accuracy to \locKoOnMax{} and makes the model answer with the other operand's successor; blocking or patching the next token, where the successor is readable, has almost no effect.
+The cue needs this access late in depth, mostly in the seventh eighth of the layers, and not in the first half.
 Whether the successor is computed at the cue or prepared at the operand in a form the lenses miss remains open.
-Where a lens makes an answer visible need not be where the model reads it from.
+In this setting, where a lens makes an answer visible is not where the model reads it from.
 \end{abstract}

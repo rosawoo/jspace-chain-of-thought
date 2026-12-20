@@ -8,7 +8,7 @@ Three in-context exemplars from the \emph{other} domain (letters for a months te
 Constraints, all asserted in code: the two values are at least two steps apart and no successor of one value equals the other value or its operand; the needed value is stratified over admissible values; definition order is randomised; carrier sentences are sampled per item from pools disjoint from the exemplar carriers; dev and test splits use disjoint carrier pools and item seeds; every rendered prompt passes a word-level leak check (\cref{app:prompts}).
 We use $64$ test-split items per domain for readouts and the first $32$ for interventions, each with both needs ($P$ and $Q$).
 \emph{Identity control}: the same items with identity definitions (\texttt{P is March.}), in which the operand is the answer and nothing has to be computed.
-\emph{Standard cue}: an earlier design whose cue names the variable (\texttt{Answer: P is}), which makes the question redundant; we report it as a comparison (\cref{sec:standard}, \cref{app:standard}).
+\emph{Standard cue}: an earlier design whose cue names the variable (\texttt{Answer: P is}), which makes the question largely redundant; we report it as a comparison (\cref{sec:standard}, \cref{app:standard}).
 
 \begin{table}[t]
 \caption{Running example and notation.}
@@ -50,7 +50,7 @@ D=\tfrac12\big[Z_a(X)-Z_b(X)+Z_b(X^\ast)-Z_a(X^\ast)\big].
 \end{equation}
 Both are symmetrised, so value priors, operand presence, position and definition order cancel.
 A positive $D$ means that changing the operand moves the readout towards the corresponding new value.
-$D(k)$ and $N(k)$ read $X{+}k$ and $X^\ast{+}k$ instead (so $D({-}1)$ reads the operand itself), and the profile ratio $R=D(0)/D({-}1)$ compares value and operand.
+$D(k)$ reads $X{+}k$ and $X^\ast{+}k$ instead, and $N(k)$ reads $X_P{+}k$ and $X_Q{+}k$ (so $D({-}1)$ reads the operand itself), and the profile ratio $R=D(0)/D({-}1)$ compares value and operand.
 We average over the last quarter of the layers, $[\lfloor 3L/4\rfloor,L)$, where the readout detects even the written operand (\cref{app:prereg} explains why the pre-registered middle band is uninformative), and report item-bootstrap 95\% CIs.
 As decoding metrics we also report the rank of $X$ among the candidates (top-1 rate) and the \emph{pairwise} rate at which $X$ outscores $X_o$.
 
