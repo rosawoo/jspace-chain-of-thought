@@ -17,7 +17,7 @@ Each point of the review is listed with what was changed and where to check it i
 - **Done.** The sentence "We find no sign that small models compute it in advance…" was removed. `grep "no sign"` returns nothing.
 - **Done, outcome negative.** The operation-swap transplant (addendum v3.6, pre-registered before any test run) ran.
   - The pre-registered rule, applied on dev items, chose *before*. *Two after* and *two before* scored 0–0.13 on dev.
-  - On test items the alternative prompt is answered correctly in only 0.35–0.41 of prompts.
+  - On test items the alternative prompt is answered correctly in only 0.23–0.41 of prompts.
   - Only 3–11 prompts per condition qualify, short of the pre-registered 16. The sanity check fails and the transplant is reported as uninterpretable (§4.5, App. L).
   - Larger, more capable models were not feasible on this hardware (CPU, 15 GB).
 
