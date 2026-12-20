@@ -114,6 +114,12 @@ def screen_table():
     if done:
         mac("screenModels", str(len(done)), "{}")
         mac("screenPass", str(sum(all(c[dm]["emit"] > CHANCE[dm] + GATE for dm in DOMAINS) for _, c in done)), "{}")
+        passing = [d for d, c in done if any(c[dm]["emit"] > CHANCE[dm] + GATE for dm in DOMAINS)]
+        ran = {disp for t, _, disp in MODELS if os.path.exists(R("results_v2", "main", t, "summary_months.json"))}
+        deferred = [d for d in passing if d not in ran]
+        mac("screenPassAny", str(len(passing)), "{}")
+        mac("screenDeferred", ", ".join(deferred) if deferred else "none", "{}")
+        mac("screenDeferredN", str(len(deferred)), "{}")
         # best two-hop accuracy relative to the same model's one-hop accuracy
         mac("compOverEmitMax", max(c[dm]["comp"] / c[dm]["emit"] for _, c in done for dm in DOMAINS
                                    if c[dm]["emit"] > CHANCE[dm] + GATE))
