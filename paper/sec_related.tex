@@ -11,6 +11,6 @@ Self-only and future-only lens variants \citep{gurnee2026verbalizable}, the conc
 \paragraph{When are silent intermediates computed?}
 Latent multi-hop reasoning is limited and often resolved late in depth \citep{yang2024latentmultihop,biran2024hopping,balesni2024twohop}.
 \citet{kudo2024thinktotalk} place the question last and find that an unneeded variable is poorly decodable before the chain of thought.
-\citet{gurnee2026verbalizable} show that a question preceding a passage changes what enters J-space while it is read, in a frontier model.
+\citet{gurnee2026verbalizable} show that a question preceding a passage changes what enters J-space while it is read, in a frontier model; behaviourally, question-first ordering also changes what linear-attention models retain \citep{aegerter2026questionsfirst}.
 J-readable content can nevertheless be causally inert away from the output \citep{oneill2026entityjspace}, and silently computed sub-answers are often not relayed through intermediate positions \citep{shalevmerin2026copied}; \citet{zahedi2026microlens} report a readable but unused bridge entity.
 We combine a question-first need manipulation with exact lens readouts and carrier patching, across several open model families.
