@@ -1,1 +1,18 @@
 months 0/96 19s
+months 8/96 149s
+months 16/96 267s
+months 24/96 380s
+months 32/96 497s
+months 40/96 628s
+months 48/96 726s
+months 56/96 762s
+months 64/96 798s
+months 72/96 835s
+months 80/96 923s
+months 88/96 1052s
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.9791666666666666, "lp_ans": -0.6462280367074223, "emitX": 0.9895833333333334, "mass": 0.8561922459542378}
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.8645833333333334, "lp_ans": -0.8423168378067203, "emitX": 0.9166666666666666, "mass": 0.818351903775086}
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.1439325374085456, "emitX": null, "mass": 0.002623130066460533}
+letters 0/96 14s
+letters 8/96 224s
+letters 16/96 366s
