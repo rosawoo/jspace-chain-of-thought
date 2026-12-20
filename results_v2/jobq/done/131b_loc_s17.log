@@ -6,3 +6,4 @@ months 16/32 2162s skipped=0
 months 20/32 2390s skipped=0
 months 24/32 2623s skipped=0
 months 28/32 2929s skipped=0
+{"domain": "months", "n": 64, "skipped": 0, "clean": 0.484, "full_mask": 0.484, "ko_all": 0.047, "ko_On": 0.0, "ko_Pn": 0.453, "ko_Dn": 0.0, "ko_Do": 0.812, "keep_Pn": 0.078, "patch_Pn_cf": 0.516, "keep_On": 0.594, "patch_On_cf": 0.0, "keep_Dn": 0.797, "patch_Dn_cf": 0.0}
