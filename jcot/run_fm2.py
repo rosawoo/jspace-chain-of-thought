@@ -15,7 +15,8 @@ import argparse, json, os, time
 import torch
 
 from jcot.models import load, encode, candidate_ids
-from jcot.fm2 import CELLS, OUTPUTS, DOMAINS, make_set, build, readout_values, check_prompted
+from jcot.fm2 import (CELLS, OUTPUTS, DOMAINS, make_set, build, readout_values, check_prompted,
+                      counterfactual)
 from jcot.interventions import patch_positions
 from jlens.hooks import ActivationRecorder
 
@@ -85,6 +86,8 @@ def main():
     ap.add_argument("--patch", action="store_true")
     ap.add_argument("--behaviour-only", action="store_true")
     ap.add_argument("--outputs", default="EMIT,COMPOSE,LATE,LOOKUP")
+    ap.add_argument("--patch-n", type=int, default=10 ** 9, help="patch only the first N items")
+    ap.add_argument("--no-cf", action="store_true", help="skip operand-counterfactual cells")
     ap.add_argument("--out", required=True)
     ap.add_argument("--dtype", default="float32", choices=["float32", "bfloat16"])
     args = ap.parse_args()
@@ -116,14 +119,21 @@ def main():
             check_prompted(p)
             it = p.item
             acts, car_ids, cells = {}, None, {}
-            for out, need in [c for c in CELLS if c[0] in args.outputs.split(",") + ["NEITHER"]]:
-                prompt = build(p, out, need)
+            todo = [(o, n, p) for o, n in CELLS if o in args.outputs.split(",") + ["NEITHER"]]
+            if "EMIT" in args.outputs.split(",") and not args.no_cf:
+                todo += [("EMIT_CF", n, counterfactual(p, n, f"{args.split}-{args.seed}-{idx}")[0]) for n in ("P", "Q")]
+            do_patch = args.patch and idx < args.patch_n
+            for out, need, pp in todo:
+                it = pp.item
+                rout = "EMIT" if out == "EMIT_CF" else out
+                prompt = build(pp, rout, need)
                 ids = encode(tok, prompt)
                 T = ids.shape[1]
-                labs = label_tokens(tok, prompt, T, args.d, out, False)
+                labs = label_tokens(tok, prompt, T, args.d, rout, False)
                 pos = [q for q in range(T) if labs[q] not in ("prefix", "head")]
                 car = [q for q in range(T) if labs[q] == "carrier"]
                 hdp = [q for q in range(T) if labs[q] == "head"]
+                dfp = [q for q in range(T) if labs[q] == "defs"]
                 cid = ids[0, car].tolist()
                 if car_ids is None:
                     car_ids = cid
@@ -133,8 +143,8 @@ def main():
                 hs = [rec.activations[l][0] for l in range(L)]
                 last = logits[-1]
                 lpv = last.log_softmax(-1)
-                ans = it.answer(out, need)
-                at = tok.encode(it.answer_text(out, need), add_special_tokens=False)
+                ans = it.answer(rout, need)
+                at = tok.encode(it.answer_text(rout, need), add_special_tokens=False)
                 ans_tok = cand_all[ans] if ans is not None else at[0]
                 cl = last[cand]
                 r = dict(i=idx, domain=domain, out=out, need=need, first=it.first,
@@ -169,16 +179,13 @@ def main():
                 store.append(dict(zl=zl.half(), zj=zj.half(), zA=zA.half(), zB=zB.half(),
                                   top10=top10.short() if top10.max() < 32767 else top10.int(),
                                   res_car=res_car, res_last=res_last))
-                if args.patch and out != "NEITHER":
+                if do_patch:
                     acts[(out, need)] = {l: rec.activations[l].detach() for l in range(L)}
-                    cells[(out, need)] = (ids, car, ans_tok, hdp)
-                if args.patch and out == "NEITHER":
-                    acts[("NEITHER", "-")] = {l: rec.activations[l].detach() for l in range(L)}
-                    cells[("NEITHER", "-")] = (ids, car, ans_tok, hdp)
-            if args.patch:
+                    cells[(out, need)] = (ids, car, ans_tok, hdp, dfp)
+            if do_patch:
                 for out in [o for o in OUTPUTS if o in args.outputs.split(",")]:
                     for need in ("P", "Q"):
-                        ids, car, ans_tok, hdp = cells[(out, need)]
+                        ids, car, ans_tok, hdp, dfp = cells[(out, need)]
                         oth = "Q" if need == "P" else "P"
                         res = {}
                         for src_name, src_key in (("other", (out, oth)), ("neither", ("NEITHER", "-"))):
@@ -191,7 +198,7 @@ def main():
                                 lg = hf(ids).logits[0, -1].float().log_softmax(-1)
                             res[src_name] = dict(lp_ans=float(lg[ans_tok]), top1=int(lg.argmax()))
                         # positive control: patch the instruction line from the other-need prompt
-                        o_ids, _, o_ans, o_hdp = cells[(out, oth)]
+                        o_ids, _, o_ans, o_hdp, _ = cells[(out, oth)]
                         assert o_hdp == hdp
                         with torch.inference_mode(), patch_positions(lm.layers, acts[(out, oth)], hdp):
                             lg = hf(ids).logits[0, -1].float().log_softmax(-1)
@@ -204,6 +211,14 @@ def main():
                                 lg = hf(ids).logits[0, -1].float().log_softmax(-1)
                             res["cueletter_other"] = dict(lp_ans=float(lg[ans_tok]), top1=int(lg.argmax()),
                                                           lp_other=float(lg[o_ans]))
+                            if ("EMIT_CF", need) in cells:
+                                c_ids, c_car, c_ans, _, c_dfp = cells[("EMIT_CF", need)]
+                                assert c_ids.shape == ids.shape and c_car == car and c_dfp == dfp
+                                for nm, ps in (("carrier_cf", car), ("defs_cf", dfp)):
+                                    with torch.inference_mode(), patch_positions(lm.layers, acts[("EMIT_CF", need)], ps):
+                                        lg = hf(ids).logits[0, -1].float().log_softmax(-1)
+                                    res[nm] = dict(lp_ans=float(lg[ans_tok]), top1=int(lg.argmax()),
+                                                   lp_other=float(lg[c_ans]), other_tok=int(c_ans))
                         recs.append(dict(i=idx, domain=domain, out=out, need=need, kind="patch", **res))
             if idx % 8 == 0:
                 print(f"{domain} {idx}/{len(items)} {time.time()-t0:.0f}s", flush=True)

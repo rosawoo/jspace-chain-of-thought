@@ -374,3 +374,30 @@ def check_prompted(p: Prompted, tok_text_values=None):
             # no other-domain leakage: exemplars are letters, so no month word except operands
             present = {m for m in MONTHS if m in words}
             assert present <= {dom.values[o] for o in it.op.values()}, present
+
+
+def counterfactual(p: Prompted, need: str, key: str) -> tuple[Prompted, int]:
+    """Same prompt with the NEEDED variable's operand replaced by a fresh operand o*, so its value
+    becomes X* = succ(o*).  Everything else (exemplars, other variable, carriers, instruction) is
+    unchanged and the token length is unchanged (operands are single tokens).  X* and o* avoid both
+    computed values, both operands and their +-1 neighbours (EMIT analysis only).  Returns (cf prompt, X*)."""
+    import copy
+    it = p.item
+    dom = DOMAINS[it.domain]
+    rng = random.Random(f"cf-{it.domain}-{key}-{need}")
+    avoid = set()
+    for v in set(it.X.values()) | set(it.op.values()):
+        for k in (-1, 0, 1):
+            a = dom.succ(v, k)
+            if a is not None:
+                avoid.add(a)
+    opts = []
+    for o in readout_values(dom):
+        x = dom.succ(o, 1)
+        if dom.ok(x) and o not in avoid and x not in avoid:
+            opts.append(o)
+    o = rng.choice(opts)
+    new = copy.deepcopy(it)
+    new.op[need] = o
+    new.X[need] = dom.succ(o, 1)
+    return Prompted(new, p.exemplars, p.ex_carriers, p.carriers), new.X[need]

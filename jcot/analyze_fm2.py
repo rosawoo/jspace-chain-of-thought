@@ -45,9 +45,9 @@ def item_table(cells, store):
 
 def zbar(by_i, lens, seg, sid, dom):
     """-> {cell: [L, K] mean z over kept positions of segment seg}, n_kept."""
-    any_r = next(iter(by_i.values()))[0]
-    rel = {any_r["xP"], any_r["xQ"], any_r["opP"], any_r["opQ"]}
+    rel = set()
     for (out, need), (r, s) in by_i.items():
+        rel |= {r["xP"], r["xQ"], r["opP"], r["opQ"]}
         if r["ans"] is not None:
             rel.add(r["ans"])
     bad = set().union(*(sid[v] for v in rel))
@@ -90,6 +90,21 @@ def need_effect(Z, out, rv, dom, xP, xQ, k=0):
     return 0.5 * ((A[:, cP] - B[:, cP]) + (B[:, cQ] - A[:, cQ]))
 
 
+def def_effect(Z, rv, dom, X, Xcf, k=0):
+    """Operand-counterfactual contrast for the needed variable v (need held fixed):
+    1/2[(Z_orig(X+k) - Z_cf(X+k)) + (Z_cf(X*+k) - Z_orig(X*+k))], averaged over v in {P, Q}."""
+    out = []
+    for v in ("P", "Q"):
+        if ("EMIT", v) not in Z or ("EMIT_CF", v) not in Z:
+            return None
+        a, b = col(rv, dom, X[v], k), col(rv, dom, Xcf[v], k)
+        if a is None or b is None:
+            return None
+        A, B = Z[("EMIT", v)], Z[("EMIT_CF", v)]
+        out.append(0.5 * ((A[:, a] - B[:, a]) + (B[:, b] - A[:, b])))
+    return 0.5 * (out[0] + out[1])
+
+
 def boot(x, n=4000, seed=0):
     x = np.asarray(x)
     rng = np.random.default_rng(seed)
@@ -118,9 +133,16 @@ def analyze(run, domain, outs=("EMIT",), lenses=("zl", "zj"), segs=("carrier", "
                     if Z is None:
                         continue
                     nk.append(n)
-                    r0 = next(iter(cl.values()))[0]
+                    r0 = cl[("EMIT", "P")][0] if ("EMIT", "P") in cl else next(iter(cl.values()))[0]
                     for k in ks:
-                        e = need_effect(Z, out, rv, dom, r0["xP"], r0["xQ"], k)
+                        if out == "DEF":
+                            if ("EMIT_CF", "P") not in cl:
+                                continue
+                            X = {"P": r0["xP"], "Q": r0["xQ"]}
+                            Xcf = {"P": cl[("EMIT_CF", "P")][0]["xP"], "Q": cl[("EMIT_CF", "Q")][0]["xQ"]}
+                            e = def_effect(Z, rv, dom, X, Xcf, k)
+                        else:
+                            e = need_effect(Z, out, rv, dom, r0["xP"], r0["xQ"], k)
                         if e is not None:
                             curves[k].append(e)
                 key = f"{lens}/{seg}/{out}"
@@ -147,12 +169,14 @@ def analyze(run, domain, outs=("EMIT",), lenses=("zl", "zj"), segs=("carrier", "
     P = {}
     for p in patches:
         b = base[(p["i"], p["out"], p["need"])]
-        for src in ("other", "neither", "head_other", "cueletter_other"):
+        for src in ("other", "neither", "head_other", "cueletter_other", "carrier_cf", "defs_cf"):
             if src in p:
                 e = P.setdefault(f"{p['out']}/{src}", {"dlp": [], "dacc": [], "other_top1": []})
                 e["dlp"].append(p[src]["lp_ans"] - b["lp_ans"])
                 e["dacc"].append(int(p[src]["top1"] == b["ans_tok"]) - b["acc"])
-                if "lp_other" in p[src]:
+                if "other_tok" in p[src]:
+                    e["other_top1"].append(int(p[src]["top1"] == p[src]["other_tok"]))
+                elif "lp_other" in p[src]:
                     o = base[(p["i"], p["out"], "Q" if p["need"] == "P" else "P")]
                     e["other_top1"].append(int(p[src]["top1"] == o["ans_tok"]))
     res["patch"] = {k: dict(dlp=boot(v["dlp"]), dacc=boot(v["dacc"]),
@@ -166,7 +190,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("run")
     ap.add_argument("--domains", default="months,letters")
-    ap.add_argument("--outs", default="EMIT")
+    ap.add_argument("--outs", default="EMIT,DEF")
     args = ap.parse_args()
     for d in args.domains.split(","):
         if not os.path.exists(os.path.join(args.run, f"{d}_z.pt")):
