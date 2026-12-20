@@ -17,7 +17,8 @@ A second contrast replaces one operand to test whether the carriers encode the \
 \textbf{(1) A leak-checked, question-first minimal-contrast paradigm} for silent one-hop computation in two domains (months, letters), with symmetrised contrasts that cancel value priors, operand presence, position and order (\cref{sec:task}).
 \textbf{(2) Two exact tools for the J-lens} (\cref{sec:method}): candidate-restricted lens rows that reproduce within-candidate J-lens scores exactly at a small fraction of the cost of a full fit, and an unbiased \emph{additive} decomposition of the lens by source--target lag.
 \textbf{(3) Results.}
-Across all eligible models and both domains, the carrier positions show no need effect and no definition effect: every 95\% CI lies within $\pm\carrierCIbound$ standard units, at most \ratioBoundPct\% of the need effect that appears at the answer cue.
+Across all eligible models and both domains, the carrier states encode which variable was asked and the operands, but not the needed value.
+In the late layers, where the same readout clearly detects the operand, the need effect at the carriers stays within $\pm\lateCarBound$ standard units, at most \lateRatioPct\% of the effect at the answer cue.
 Overwriting all carrier states with those of a counterfactual prompt does not change the answer, while the same intervention on the definition line or the cue letter does.
 The needed value first becomes readable at the cue, and only in the later layers.
 The J-lens, which reads states through their effect on future outputs, finds nothing at the carriers that the logit lens misses.

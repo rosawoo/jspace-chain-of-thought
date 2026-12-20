@@ -137,6 +137,7 @@ def main_results():
            r"model & dom. & acc & $N$ & $D$ & $N$ & $N$ peak & onset & car.$\leftarrow$cf & def.$\leftarrow$cf & cue$\leftarrow$oth.\\",
            r"\midrule"]
     worst_hi, ratios, cuemax_all, late_hi, late_ratio, ons, ons_half = 0.0, [], [], 0.0, [], [], []
+    op_band, op_late = [], []
     for t, name, disp in avail:
         for dm in DOMAINS:
             S = summ(t, dm)
@@ -152,6 +153,9 @@ def main_results():
             worst_hi = max(worst_hi, hi)
             ratios.append(hi / cmax)
             late_hi = max(late_hi, max(abs(x) for x in lJ[1:]))
+            op = ent(S, "zj/carrier/DEF", -1)                  # operand, present in the text: calibration
+            op_band.append(op["band"][0])
+            op_late.append(op["late"][0])
             late_ratio.append(max(abs(x) for x in lJ[1:]) / ent(S, "zj/cue_last/EMIT")["late"][0])
             o = onset(S, "zj/cue_last/EMIT")
             ons.append(o)
@@ -169,6 +173,9 @@ def main_results():
         mac("cueMaxMin", min(cuemax_all))
         mac("lateCarBound", late_hi, "{:.3f}")
         mac("lateRatioPct", 100 * max(late_ratio), "{:.1f}")
+        mac("opBandMax", max(op_band), "{:.3f}")
+        mac("opLateMin", min(op_late))
+        mac("opLateMax", max(op_late))
         mac("onsetMin", min(ons))
         mac("onsetMax", max(ons))
         mac("onsetHalfMin", min(ons_half))
@@ -412,35 +419,65 @@ def patch_numbers(avail):
 
 
 def lag_results():
+    """Exploratory lag decomposition: (a) lag-0 share of readout energy on held-out FineWeb text,
+    (b) top-1 agreement of the lag-0 part with the full lens, (c) cue need effect split by lag bin."""
     files = sorted(glob.glob(R("results_v2", "lag", "*.json")))
     if not files:
         return
     disp = {"s360": "SmolLM2-360M", "q05": "Qwen2.5-0.5B", "q15": "Qwen2.5-1.5B"}
-    fig, axes = plt.subplots(1, 2, figsize=(6.75, 1.9))
-    cols = [BLUE, ORANGE, AQUA]
-    self_mid = []
-    for c, f in zip(cols, files):
+    fig, axes = plt.subplots(1, 3, figsize=(6.75, 1.8))
+    self_mid, top1_mid = [], []
+    task = None
+    for c, f in zip(PAL, files):
         tag = os.path.basename(f)[:-5]
         r = json.load(open(f))
-        fw = r["fineweb"]["months"]
-        sh = np.array(fw["signed_share"])            # [L-1, B]
-        x = (np.arange(len(sh)) + 1) / (len(sh) + 1)
-        axes[0].plot(x, sh[:, 0], "-", color=c, lw=1.2, label=f"{disp.get(tag, tag)}: lag 0")
-        axes[0].plot(x, sh[:, 1:].sum(1), "--", color=c, lw=0.9, label=f"{disp.get(tag, tag)}: lag $\\geq$1")
-        axes[1].plot(x, fw["top1_0"], "-", color=c, lw=1.2, label=disp.get(tag, tag))
-        L1 = len(sh)
-        self_mid.append(float(sh[L1 // 4: 3 * L1 // 4, 0].mean()))
-    axes[0].set_ylabel("share of readout energy")
-    axes[1].set_ylabel("top-1 agreement (lag 0 vs full)")
-    for ax in axes:
+        edges = r["lag_edges"]
+        for dm, ls in zip(DOMAINS, ("-", "--")):
+            fw = r["fineweb"][dm]
+            sh = np.array(fw["signed_share"])            # [L-1, B]
+            x = (np.arange(len(sh)) + 1) / (len(sh) + 1)
+            axes[0].plot(x, sh[:, 0], ls, color=c, lw=1.0, label=disp.get(tag, tag) if dm == DOMAINS[0] else None)
+            axes[1].plot(x, fw["top1_0"], ls, color=c, lw=1.0)
+            L1 = len(sh)
+            self_mid.append(float(sh[L1 // 4: 3 * L1 // 4, 0].mean()))
+            top1_mid.append(float(np.mean(fw["top1_0"][L1 // 4: 3 * L1 // 4])))
+        if "task" in r:
+            task = (tag, r)
+    axes[0].set_ylabel("lag-0 share of\nreadout energy")
+    axes[1].set_ylabel("top-1 agreement,\nlag 0 vs full lens")
+    for ax in axes[:2]:
         ax.set_xlabel("relative depth")
+        ax.set_ylim(0, 1)
+    axes[0].legend(frameon=False, fontsize=5)
+    mac("lagSelfMidMin", 100 * min(self_mid), "{:.0f}")
+    mac("lagSelfMidMax", 100 * max(self_mid), "{:.0f}")
+    mac("lagTopMidMin", 100 * min(top1_mid), "{:.0f}")
+    mac("lagTopMidMax", 100 * max(top1_mid), "{:.0f}")
+    if task:
+        tag, r = task
+        names = ["0"] + [f"[{a},{b})" for a, b in zip(edges[1:], edges[2:])] + [f"$\\geq${edges[-1]}"]
+        w = 0.38
+        shares = []
+        for j, dm in enumerate(DOMAINS):
+            m = np.array(r["task"][dm]["pos-1"]["mean"])          # [L-1, B]
+            L1 = m.shape[0]
+            late = m[3 * L1 // 4:].mean(0)
+            axes[2].bar(np.arange(len(late)) + (j - 0.5) * w, late, width=w * 0.9, color=[BLUE, ORANGE][j],
+                        label=dm, edgecolor="white", linewidth=0.5)
+            shares.append(late[0] / late.sum())
+        axes[2].set_xticks(range(len(names)))
+        axes[2].set_xticklabels(names[:len(late)], rotation=30)
+        axes[2].set_xlabel("lag bin")
+        axes[2].set_ylabel("cue need effect,\nlast quarter ($z$)")
+        axes[2].set_title(disp.get(tag, tag))
+        axes[2].legend(frameon=False, fontsize=5)
+        mac("lagCueSelfMin", 100 * min(shares), "{:.0f}")
+        mac("lagCueSelfMax", 100 * max(shares), "{:.0f}")
+    for ax in axes:
         ax.spines[["top", "right"]].set_visible(False)
-    axes[0].legend(frameon=False, ncol=1, fontsize=5)
     fig.tight_layout()
     fig.savefig(os.path.join(FIG, "lag.pdf"), bbox_inches="tight")
     plt.close(fig)
-    mac("lagSelfMidMin", 100 * min(self_mid), "{:.0f}")
-    mac("lagSelfMidMax", 100 * max(self_mid), "{:.0f}")
 
 
 def head_checks():
