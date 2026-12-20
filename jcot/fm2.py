@@ -370,6 +370,10 @@ def check_prompted(p: Prompted, tok_text_values=None):
         words = set(txt.replace(".", " ").replace(",", " ").replace("\n", " ").split())
         for b in banned:
             assert dom.values[b] not in words, (dom.values[b], out, need)
+        if dom.name == "letters":
+            import re
+            singles = set(re.findall(r"\b[A-Z]\b", txt))
+            assert singles <= {"P", "Q"} | {dom.values[o] for o in it.op.values()}, singles
         if dom.name == "months":
             # no other-domain leakage: exemplars are letters, so no month word except operands
             present = {m for m in MONTHS if m in words}

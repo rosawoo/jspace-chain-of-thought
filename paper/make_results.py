@@ -109,8 +109,9 @@ def screen_table():
     # pooled two-hop accuracy across all screened models/domains
     comp = [c[dm]["comp"] for _, c in rows for dm in DOMAINS if c[dm] and not np.isnan(c[dm]["comp"])]
     compx = [c[dm]["comp_x"] for _, c in rows for dm in DOMAINS if c[dm] and not np.isnan(c[dm]["comp_x"])]
-    mac("compAccMax", max(comp))
-    mac("compEmitXMax", max(compx))
+    if comp:
+        mac("compAccMax", max(comp))
+        mac("compEmitXMax", max(compx))
 
 
 # ------------------------------------------------------------------ main results
@@ -270,7 +271,22 @@ def lag_results():
     mac("lagSelfMidMax", 100 * max(self_mid), "{:.0f}")
 
 
+def head_checks():
+    import re
+    vals = {"float32": [], "bfloat16": []}
+    for f in glob.glob(R("results_v2", "jobq", "done", "01*_check_heads*.log")):
+        for line in open(f):
+            m = re.search(r"^(\S+) kind=\S+ scalar=\S+ max_rel_err=(\S+)", line)
+            if m:
+                bf = any(k in m.group(1) for k in ("2.5-3B", "SmolLM3", "Falcon3"))
+                vals["bfloat16" if bf else "float32"].append(float(m.group(2)))
+    if vals["float32"]:
+        mac("checkHeadMax", "$" + f"{max(vals['float32']):.0e}".replace("e-0", "\\times10^{-") + "}$")
+        mac("checkHeadMaxBf", "$" + f"{max(vals['bfloat16']):.0e}".replace("e-0", "\\times10^{-") + "}$")
+
+
 if __name__ == "__main__":
+    head_checks()
     screen_table()
     avail = main_results()
     fig_layers(avail)
