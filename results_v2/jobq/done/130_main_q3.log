@@ -16,3 +16,15 @@ months 88/96 1052s
 letters 0/96 14s
 letters 8/96 224s
 letters 16/96 366s
+letters 24/96 498s
+letters 32/96 622s
+letters 40/96 752s
+letters 48/96 865s
+letters 56/96 904s
+letters 64/96 941s
+letters 72/96 981s
+letters 80/96 1022s
+letters 88/96 1060s
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.90625, "lp_ans": -0.45741974397484836, "emitX": 0.9479166666666666, "mass": 0.9145734527458748}
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 0.96875, "lp_ans": -0.37800816966531176, "emitX": 0.9583333333333334, "mass": 0.9183303335060676}
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 0.9791666666666666, "lp_ans": -0.13281779097936428, "emitX": null, "mass": 0.004382460986865529}
