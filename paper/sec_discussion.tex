@@ -17,7 +17,7 @@ Our relation swap, designed to separate the two, failed because the models rarel
 Lens readouts at intermediate positions can show the very value a model will later produce while being causally irrelevant to producing it, and in our setting they do so for an uninteresting reason: the needed value is a frequent neighbour of the written operand.
 A value-like readout before the output is therefore not evidence that the model has computed, or will use, the value there.
 Two cheap checks guard against this reading: a control in which the same tokens appear but nothing needs to be computed, and a knockout or patch that tests whether the position is on the route to the output.
-The J-lens is designed to surface content that matters for future outputs, yet at the carriers and the cue it agrees with the logit lens to within \carJLmax{} standard units and $r\ge\rJLmin{}$; averaging over future positions does not, in these models, reveal a held intermediate that the logit lens misses, although it reads the written operand more strongly at the definition line.
+The J-lens is designed to surface content that matters for future outputs, yet at the carriers it agrees with the logit lens to within \carJLmax{} standard units, and at the cue the two per-layer curves correlate at $r\ge\rJLmin{}$; averaging over future positions does not, in these models, reveal a held intermediate that the logit lens misses, although it reads the written operand more strongly at the definition line.
 
 \paragraph{Limitations.}
 (i) \emph{Scale and task.}
