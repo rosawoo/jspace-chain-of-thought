@@ -1157,7 +1157,7 @@ def need_results():
 
 def review_results():
     """Analyses added after external review (results_v2/review, jcot/review_analyses.py; post hoc)."""
-    srows, drows, lrows, brows = [], [], [], []
+    srows, drows, lrows, brows, dfull = [], [], [], [], []
     sel = {k: [] for k in ("acc", "paired", "sensitivity", "cond_select", "other_value", "first_def")}
     selstd = {k: [] for k in ("acc", "paired", "sensitivity", "cond_select")}
     dec = {}
@@ -1212,6 +1212,18 @@ def review_results():
                 row.append(f"{D['zj/cue'].get('on_correct', {}).get('top1', float('nan')):.2f}")
                 row.append(f"{D['zj/On']['chance_top1']:.2f}")
                 drows.append(" & ".join(row) + r"\\")
+            for run_, DD in (("succ.", D), ("ident.", C)):
+                for lens in ("zj", "zl"):
+                    if not DD:
+                        continue
+                    cells_ = []
+                    for seg in ("On", "Pn", "car", "cue"):
+                        e = DD.get(f"{lens}/{seg}")
+                        if e is None or (run_ == "ident." and seg == "cue"):
+                            cells_.append("--")
+                        else:
+                            cells_.append(f"{e['top1']:.2f} / {e['top3']:.2f} / {e['rr']:.2f} / {e['pair']:.2f}")
+                    dfull.append(" & ".join([disp, dm, run_, {"zj": "J", "zl": "logit"}[lens]] + cells_) + r"\\")
             L_ = d.get("logodds", {})
             if "patch_On" in L_:
                 for k in lo:
@@ -1307,6 +1319,11 @@ def review_results():
                  r"model & dom. & succ. & ident. & succ. & ident. & carriers & cue & cue (correct) & chance\\",
                  r"\midrule"] + drows + [r"\bottomrule", r"\end{tabular}"]
         open(R("paper", "tab_decode.tex"), "w").write("\n".join(lines) + "\n")
+    if dfull:
+        lines = [r"\begin{tabular}{llll cccc}", r"\toprule",
+                 r"model & dom. & defs & lens & $O_n$ & $P_n$ & carriers & cue\\", r"\midrule"] + dfull + \
+                [r"\bottomrule", r"\end{tabular}"]
+        open(R("paper", "tab_decode_full.tex"), "w").write("\n".join(lines) + "\n")
     if lrows:
         lines = [r"\begin{tabular}{ll ccc ccc}", r"\toprule",
                  r" & & \multicolumn{3}{c}{patched from cf: log-odds shift towards $X^\ast$} & \multicolumn{3}{c}{cue blocked from: $\Delta$acc}\\",
