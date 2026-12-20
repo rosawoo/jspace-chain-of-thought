@@ -155,9 +155,14 @@ def analyze(run, domain, outs=("EMIT",), lenses=("zl", "zj", "zA", "zB"),
                         continue
                     C = np.stack(curves[k])                       # [n_items, L]
                     band = C[:, lo:hi].mean(1)
+                    bi = np.random.default_rng(1).integers(0, len(C), (2000, len(C)))
+                    bm = C[bi].mean(1)                            # [2000, L] bootstrap layer means
                     ent[k] = dict(n=len(band), band=boot(band),
+                                  late=boot(C[:, hi:].mean(1)),   # post hoc: layers [3L/4, L)
                                   layer=[float(x) for x in C.mean(0)],
-                                  layer_se=[float(x) for x in C.std(0, ddof=1) / np.sqrt(len(C))])
+                                  layer_se=[float(x) for x in C.std(0, ddof=1) / np.sqrt(len(C))],
+                                  layer_lo=[float(x) for x in np.percentile(bm, 2.5, axis=0)],
+                                  layer_hi=[float(x) for x in np.percentile(bm, 97.5, axis=0)])
                 ent["n_kept_pos"] = float(np.mean(nk)) if nk and nk[0] is not None else None
                 res[key] = ent
     # behaviour

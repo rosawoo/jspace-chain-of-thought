@@ -1,0 +1,1 @@
+{"model": "Qwen/Qwen2.5-1.5B", "lens": "results_v2/lenses/qwen2.5-1.5b_ml24.pt", "domains": "months,letters", "n": 96, "d": 4, "split": "dev", "seed": 0, "kshot": 3, "patch": true, "behaviour_only": false, "outputs": "EMIT", "patch_n": 48, "no_cf": false, "out": "results_v2/main/q15", "dtype": "float32", "n_layers": 28, "d_model": 1536}
