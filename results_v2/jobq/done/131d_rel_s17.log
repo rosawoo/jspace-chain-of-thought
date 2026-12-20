@@ -1,2 +1,18 @@
 months 0/32 78s skipped={}
 months 4/32 745s skipped={}
+months 8/32 1084s skipped={}
+months 12/32 1450s skipped={}
+months 16/32 1803s skipped={}
+months 20/32 2157s skipped={}
+months 24/32 2510s skipped={}
+months 28/32 2986s skipped={}
+{"domain": "months", "n": 64, "skipped": {}, "clean": [0.484, 0.078], "full_mask": [0.484, 0.078], "rel_clean": [0.125, 0.078], "ko_Hq": [0.5, 0.047], "ko_On": [0.0, 0.0], "keep_On": [0.594, 0.031], "keep_On_rel": [0.328, 0.141], "patch_On_rel": [0.156, 0.094], "patch_R_rel": [0.125, 0.078], "ko_On_ge_0": [0.0, 0.0], "ko_On_lt_0": [0.484, 0.078], "ko_On_ge_6": [0.0, 0.0], "ko_On_lt_6": [0.484, 0.078], "ko_On_ge_12": [0.0, 0.0], "ko_On_lt_12": [0.484, 0.078], "ko_On_ge_18": [0.016, 0.016], "ko_On_lt_18": [0.188, 0.078], "ko_On_ge_24": [0.484, 0.078], "ko_On_lt_24": [0.0, 0.0]}
+letters 0/32 101s skipped={}
+letters 4/32 354s skipped={'pred': 2}
+letters 8/32 700s skipped={'pred': 2}
+letters 12/32 1056s skipped={'pred': 2}
+letters 16/32 1341s skipped={'pred': 4}
+letters 20/32 1584s skipped={'pred': 6}
+letters 24/32 1702s skipped={'pred': 11}
+letters 28/32 1896s skipped={'pred': 14}
+{"domain": "letters", "n": 47, "skipped": {"pred": 17}, "clean": [0.426, 0.064], "full_mask": [0.426, 0.064], "rel_clean": [0.191, 0.085], "ko_Hq": [0.426, 0.064], "ko_On": [0.0, 0.043], "keep_On": [0.085, 0.0], "keep_On_rel": [0.043, 0.0], "patch_On_rel": [0.191, 0.085], "patch_R_rel": [0.191, 0.085], "ko_On_ge_0": [0.0, 0.043], "ko_On_lt_0": [0.426, 0.064], "ko_On_ge_6": [0.0, 0.043], "ko_On_lt_6": [0.426, 0.064], "ko_On_ge_12": [0.0, 0.043], "ko_On_lt_12": [0.447, 0.064], "ko_On_ge_18": [0.021, 0.064], "ko_On_lt_18": [0.255, 0.064], "ko_On_ge_24": [0.426, 0.064], "ko_On_lt_24": [0.0, 0.043]}

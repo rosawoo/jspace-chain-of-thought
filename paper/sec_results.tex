@@ -153,13 +153,14 @@ $O_n$: needed operand token(s); $P_n$: tokens after it to the end of its sentenc
 
 \paragraph{The operand is read late (third addendum).}
 A third pre-registered addendum blocks the cue from the needed operand at only some layers (\cref{tab:timing}; \relModelList{}, \relCells{} cells; same items as above, except up to \relSkipMax{} of $64$ prompts per cell excluded by the relation-swap rule below).
-Blocking it from layer $\lfloor 3L/4\rfloor$ on drops accuracy to at most \relGeLateMax{}, while blocking it at every earlier layer changes accuracy by \relLtLateDiffMin{} to \relLtLateDiffMax{}; the pre-registered late-read reading holds in \relT{} of \relCells{} cells.
-The read of the operand that the answer depends on thus happens in the last quarter of the network, consistent with the late rise of the need effect at the cue (H4).
+Blocking it from layer $\lfloor 3L/4\rfloor$ on drops accuracy to at most \relGeLateMax{} in every cell, while blocking it at every layer before $\lfloor L/2\rfloor$ changes accuracy by \relLtMidDiffMin{} to \relLtMidDiffMax{}.
+Blocking it at every layer before $\lfloor 3L/4\rfloor$ is harmless in Qwen2.5-1.5B but lowers accuracy by up to \relLtLateDiffMin{} in SmolLM2-1.7B, so the pre-registered late-read reading holds in \relT{} of \relCells{} cells.
+The read of the operand that the answer depends on thus happens in the second half of the network, and its last-quarter part is necessary in every cell, consistent with the late rise of the need effect at the cue (H4).
 
 The same addendum tried to tell whether the cue applies the step itself or copies a successor already formed at the operand position, by changing the needed definition's relation word from \emph{after} to \emph{before} (\cref{tab:relation}).
 With the full prompt, the predecessor is the top output in only \relXmMin{}--\relXmMax{} of prompts, and the pre-registered sanity criterion holds in \relSanity{} of \relCells{} cells, so the readings that depend on it cannot be interpreted.
 The model most often answers with the \emph{other} variable's value instead (\relOthMin{}--\relOthMax{}), as if the relation word, and not only the variable letter, guided which definition is used.
-Two descriptive results point towards the operand position: when the operand is the only token of the question and definitions the cue can see, the ``before'' prompt yields the predecessor in \relKeepXmMin{}--\relKeepXmMax{} of prompts, and patching only the operand from the ``before'' prompt switches \relSwOnMin{}--\relSwOnMax{} of correct answers to it.
+Descriptive results are mixed: when the operand is the only token of the question and definitions the cue can see, the ``before'' prompt yields the predecessor in \relKeepXmMin{}--\relKeepXmMax{} of prompts (above chance${}+0.20$ only in Qwen2.5-1.5B months), and patching only the operand from the ``before'' prompt switches \relSwOnMin{}--\relSwOnMax{} of correct answers to it.
 Because the sanity criterion fails, we do not interpret them; where the successor is formed, at the cue or partly at the operand, remains open.
 Finally, blocking the cue from the question line alone changes accuracy by only \relHqDiffMin{} to \relHqDiffMax{} (pre-registered as descriptive): which variable was asked reaches the cue through positions after the question.
 %NEED

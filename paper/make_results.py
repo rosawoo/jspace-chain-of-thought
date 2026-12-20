@@ -1047,6 +1047,7 @@ def relation_results():
     mac("relGeLateMax", max(ge_late)); mac("relGeMidMax", max(ge_mid)); mac("relGeEarlyMax", max(ge_early))
     mac("relLtLateDiffMin", min(lt_late_diff), "{:+.2f}"); mac("relLtLateDiffMax", max(lt_late_diff), "{:+.2f}")
     mac("relLtMidDiffMin", min(lt_mid_diff), "{:+.2f}")
+    mac("relLtMidDiffMax", max(lt_mid_diff), "{:+.2f}")
     mac("relXmMin", min(xm)); mac("relXmMax", max(xm))
     mac("relOthMin", min(oth_rel)); mac("relOthMax", max(oth_rel))
     mac("relKeepXmMin", min(keep_rel_xm)); mac("relKeepXmMax", max(keep_rel_xm))

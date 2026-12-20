@@ -3,7 +3,7 @@
 
 \paragraph{Where the hop happens.}
 Even when the question announces which value will be needed, we find no sign that small models compute it in advance in a form their answer depends on.
-The answer depends on the cue reading the needed operand's token (\cref{tab:locate}), and in \relModelList{} on reading it in the last quarter of the layers (\cref{tab:timing}), where the value also becomes readable at the cue (\cref{fig:layers}).
+The answer depends on the cue reading the needed operand's token (\cref{tab:locate}), and on reading it in the second half of the layers, with the last quarter necessary (\cref{tab:timing}); this is also where the value becomes readable at the cue (\cref{fig:layers}).
 When the needed operand is hidden from the cue, the model does not fall back on a value stored elsewhere; it answers with the other variable's value.
 The positions that a lens would point to are not on this route.
 The token that ends the definition reads as the value largely because the operand is associated with its successor, as the identity control shows (with a residual value-leaning component in \pnRpos{} of \pnCells{} cells), and blocking or overwriting it has almost no effect.
@@ -11,7 +11,7 @@ The carriers hold a faint trace of the value beyond that control, but overwritin
 %NEEDDISC
 Whether this trace is a partial computation or a statistical association we cannot tell; the model does not rely on it.
 Where the successor itself is formed remains open: the cue may apply the step to the operand's identity, or the operand position may partly prepare it in a format the lens does not read.
-Our relation swap, designed to separate the two, was uninterpretable because the ``before'' prompt mostly elicits the other variable's value; descriptive results lean towards the operand position, and a task family with reliable inverse relations would allow a clean test.
+Our relation swap, designed to separate the two, was uninterpretable because the ``before'' prompt mostly elicits the other variable's value; descriptive results are mixed, and a task family with reliable inverse relations would allow a clean test.
 
 \paragraph{Implications for lens-based monitoring.}
 Lens readouts at intermediate positions can show the very value a model will later produce while being causally irrelevant to producing it, and in our setting they do so largely for a mundane reason: the needed value is a frequent neighbour of the written operand.

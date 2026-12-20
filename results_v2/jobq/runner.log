@@ -53,3 +53,6 @@
 12:23:07 start 131c_rel_q15
 13:30:33 end 131c_rel_q15 rc=0
 13:30:33 start 131d_rel_s17
+15:00:41 end 131d_rel_s17 rc=0
+16:41:15 runner restarted after container restart (131e re-queued)
+16:41:15 start 131e_need_q15
