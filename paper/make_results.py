@@ -183,6 +183,7 @@ def main_results():
         mac("lateNsig", str(sum(late_pos)), "{}")
         mac("lateNkZeroMax", max(late_k0), "{:.3f}")
         mac("lateNkOpMin", min(late_km1), "{:.3f}")
+        mac("lateKzeroBelowOp", str(sum(a < b for a, b in zip(late_k0, late_km1))), "{}")
         mac("lateNkOpMax", max(late_km1), "{:.3f}")
         mac("lateAllBound", late_all_hi, "{:.3f}")
         mac("opLateMin", min(op_late))
@@ -278,6 +279,7 @@ def v32_results():
     """Addendum v3.2: bare cue (question necessary), identity-definition control, relay knockout."""
     rows, b1_ratio, b1_k0_hi, b2_hi, ko_acc, koc_acc, ko_cf, ko_oth, base_acc = [], [], [], [], [], [], [], [], []
     ko_dlp, ko_excess, ko_ncorr = [], [], []
+    bare_patch, b2_lo, b1_k0_vs_km, ko_dom = {}, [], [], []
     holm_p = []
     n_cells = 0
     for t, _, disp in MODELS:
@@ -293,6 +295,9 @@ def v32_results():
                 rows.append(" & ".join([disp, dm, f"{acc:.2f}"] + ["\\multicolumn{7}{c}{below gate}"]) + r"\\")
                 continue
             n_cells += 1
+            pt = B["patch"]
+            for k in ("head_other", "carrier_cf", "defs_cf"):
+                bare_patch.setdefault(k, []).append(pt[f"EMIT/{k}"])
             nk0 = ent(B, "zj/carrier/EMIT", 0)["late"]
             nkm = ent(B, "zj/carrier/EMIT", -1)["late"]
             cue = ent(B, "zj/cue_last/EMIT", 0)["late"][0]
@@ -313,7 +318,8 @@ def v32_results():
             d = M[:, 0] / M[:, 1] - M[:, 2] / M[:, 3]
             r0 = A.mean(0)
             b2 = (float(r0[0] / r0[1] - r0[2] / r0[3]), float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5)))
-            b2_hi.append(b2[2])
+            b2_hi.append(b2[2]); b2_lo.append(b2[1])
+            b1_k0_vs_km.append(nk0[0] < nkm[0])
             # B3: relay knockout, from the patch records
             recs = jl(R("results_v2", "bare", t, f"{dm}.jsonl"))
             base = {(r["i"], r["need"]): r for r in recs if r.get("kind") != "patch" and r["out"] == "EMIT"}
@@ -334,7 +340,7 @@ def v32_results():
                               for k in ("ko_carrier_cf", "ko_carrier_other")))
             ko_excess.append(max(f_cf - f_cf0, f_oth - f_oth0))
             ko_ncorr.append(sum(r["ko"]["top1"] == x["ans_tok"] for r, x in zip(pr, okb)))
-            base_acc.append(a_base); ko_acc.append(a_ko); koc_acc.append(a_koc); ko_cf.append(f_cf); ko_oth.append(f_oth)
+            ko_dom.append(dm); base_acc.append(a_base); ko_acc.append(a_ko); koc_acc.append(a_koc); ko_cf.append(f_cf); ko_oth.append(f_oth)
             c = lambda v, f="{:+.3f}": (f + " [" + f + ", " + f + "]").format(*v)
             rows.append(" & ".join([disp, dm, f"{acc:.2f}", c(nk0), c(nkm), f"{cue:.2f}", c(b2, "{:+.2f}"),
                                     f"{a_base:.2f} / {a_ko:.2f} / {a_koc:.2f}", f"{f_cf:.2f} ({f_cf0:.2f})", f"{f_oth:.2f} ({f_oth0:.2f})"]) + r"\\")
@@ -360,7 +366,21 @@ def v32_results():
         mac("bareAccMin", min(base_acc)); mac("bareAccMax", max(base_acc))
         mac("koAccMin", min(ko_acc)); mac("koAccMax", max(ko_acc))
         mac("koCtrlAccMin", min(koc_acc)); mac("koCtrlAccMax", max(koc_acc))
+        mac("koCtrlDropMax", max(a - c for a, c in zip(base_acc, koc_acc)))
+        mac("koChanceMax", max(k - CHANCE[d] for k, d in zip(ko_acc, ko_dom)), "{:+.2f}")
         mac("koCfMin", min(ko_cf)); mac("koCfMax", max(ko_cf))
+        mac("bareRatioOverFive", str(sum(r > 0.05 for r in b1_ratio)), "{}")
+        mac("bareKzeroBelowOp", str(sum(b1_k0_vs_km)), "{}")
+        mac("bareBtwoPos", str(sum(l > 0 for l in b2_lo)), "{}")
+        mac("bareBtwoLoMin", min(b2_lo), "{:+.2f}")
+        hp = bare_patch["head_other"]
+        mac("bareHeadFlipMin", min(p["flip_correct"] for p in hp)); mac("bareHeadFlipMax", max(p["flip_correct"] for p in hp))
+        cp = bare_patch["carrier_cf"]
+        kk = int(round(sum(p["flip_correct"] * p["n_correct"] for p in cp))); nn = sum(p["n_correct"] for p in cp)
+        from scipy.stats import beta
+        mac("bareCarFlips", str(kk), "{}"); mac("bareCarN", str(nn), "{}")
+        mac("bareCarUpper", 100 * float(beta.ppf(0.95, kk + 1, nn - kk)), "{:.1f}")
+        mac("bareDefsFlipMin", min(p["flip_correct"] for p in bare_patch["defs_cf"]))
         mac("koExcessMax", max(ko_excess), "{:+.3f}")
         mac("koDlpMax", max(ko_dlp), "{:.3f}")
         mac("koNcorrMax", str(max(ko_ncorr)), "{}")

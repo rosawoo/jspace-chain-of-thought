@@ -2,16 +2,18 @@
 \label{sec:discussion}
 
 \paragraph{Just-in-time computation.}
-Even when the question announces which value will be needed, small models do not compute it in advance.
-The question is represented downstream, but it barely affects the answer.
-The value is assembled in a narrow band of late layers at the cue, and the operand is retrieved alongside it (\cref{fig:layers,fig:kprofile}).
-This is the economical strategy for a model that cannot know whether a cue will come.
-It also agrees with the failure of every model on a second silent hop: if the first hop is computed only at the output position, there is no earlier position at which a second hop could build on it.
+Even when the question announces which value will be needed, small models do not compute it in advance in a form they later use.
+The value is assembled in a narrow band of late layers at the cue, which reads the question and the definitions directly (\cref{fig:layers,tab:bare}).
+The intervening states are not empty: they encode the question and lean towards the needed operand, and a small part of their need effect looks like the value itself.
+Our identity-definition control rules out simple spill-over from the written operand as the whole explanation, but it cannot tell whether this residue is a partial computation or a statistical association between the operand and its successor.
+Either way, the model does not rely on it.
+This is the economical strategy for a model that cannot know whether a cue will come, and it agrees with the failure of every model on a second silent hop: if the first hop is computed only at the output position, there is no earlier position at which a second hop could build on it.
 
 \paragraph{Implications for lens-based monitoring.}
-A monitor that reads intermediate positions would find nothing here before the answer is produced, under either lens, even though a probe shows that the task is known.
-The absence of a lens signal before the output is therefore weak evidence that a model will not produce a given answer.
-The J-lens is designed to surface content that matters for future outputs, yet it agrees with the logit lens to $r\ge\rJLmin{}$; in these models, its averaging over future positions does not reveal held intermediates, because none are held.
+A monitor that reads intermediate positions would see, at best, a faint trace of the needed value, an order of magnitude weaker than at the output, under either lens.
+Such a trace is real but causally inert, so a lens signal before the output is not evidence that the model has computed, or will use, the value there; and the absence of a strong signal is weak evidence that the model will not produce it.
+Relay knockouts of the kind we use here are a cheap way to check whether lens-readable content is load-bearing.
+The J-lens is designed to surface content that matters for future outputs, yet it agrees with the logit lens to $r\ge\rJLmin{}$; in these models, its averaging over future positions reveals no held intermediate that the logit lens misses.
 
 \paragraph{Limitations.}
 (i) \emph{Scale and task.}
@@ -20,10 +22,12 @@ We study 1.5--3B base models on synthetic one-hop relations in two domains.
 Our paradigm and the restricted-row estimator are designed to make that test cheap.
 (ii) \emph{Readout format.}
 Lens readouts only see a value in the unembedding's candidate basis.
-The carrier patch is format-agnostic, however: it replaces the entire carrier state at every layer, so any held value, in whatever format, would have had to change the answer.
+The carrier patch and the relay knockout are format-agnostic, however: any value held at the carriers, in whatever format, and used by the cue would have had to change the answer.
 (iii) \emph{Analysis choices.}
 The pre-registered layer band ends before the depth at which the value appears even at the cue.
 We therefore also report every layer and the last quarter, and we label those analyses, the probe, the late-layer profile and the question-use test as post hoc.
 The deviations are listed in \cref{app:deviations}.
 (iv) \emph{Sample size.}
-We use 96 items per domain (48 for patching), so the equivalence bounds are only as tight as the reported CIs.
+We use 96 items per domain in the main runs and 64 in the follow-up (48 and 32 for patching), so the bounds are only as tight as the reported CIs.
+(v) \emph{Knockout.}
+Blocking attention changes the attention distribution of the cue tokens and not only the information they can reach; the control knockout of the carriers bounds this effect, costing at most \koCtrlDropMax{} in accuracy.
