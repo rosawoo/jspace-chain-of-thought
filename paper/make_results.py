@@ -110,6 +110,13 @@ def screen_table():
     # pooled two-hop accuracy across all screened models/domains
     comp = [c[dm]["comp"] for _, c in rows for dm in DOMAINS if c[dm] and not np.isnan(c[dm]["comp"])]
     compx = [c[dm]["comp_x"] for _, c in rows for dm in DOMAINS if c[dm] and not np.isnan(c[dm]["comp_x"])]
+    done = [(d, c) for d, c in rows if all(c[dm] for dm in DOMAINS)]
+    if done:
+        mac("screenModels", str(len(done)), "{}")
+        mac("screenPass", str(sum(all(c[dm]["emit"] > CHANCE[dm] + GATE for dm in DOMAINS) for _, c in done)), "{}")
+        # best two-hop accuracy relative to the same model's one-hop accuracy
+        mac("compOverEmitMax", max(c[dm]["comp"] / c[dm]["emit"] for _, c in done for dm in DOMAINS
+                                   if c[dm]["emit"] > CHANCE[dm] + GATE))
     if comp:
         mac("compAccMax", max(comp))
         mac("compEmitXMax", max(compx))
@@ -280,6 +287,7 @@ def v32_results():
     rows, b1_ratio, b1_k0_hi, b2_hi, ko_acc, koc_acc, ko_cf, ko_oth, base_acc = [], [], [], [], [], [], [], [], []
     ko_dlp, ko_excess, ko_ncorr = [], [], []
     bare_patch, b2_lo, b1_k0_vs_km, ko_dom = {}, [], [], []
+    b1_pt, full_acc = [], []
     holm_p = []
     n_cells = 0
     for t, _, disp in MODELS:
@@ -292,7 +300,7 @@ def v32_results():
             b = B["behaviour"]
             acc = 0.5 * (b["EMIT/P"]["acc"] + b["EMIT/Q"]["acc"])
             if acc <= CHANCE[dm] + GATE:
-                rows.append(" & ".join([disp, dm, f"{acc:.2f}"] + ["\\multicolumn{7}{c}{below gate}"]) + r"\\")
+                rows.append(" & ".join([disp, dm, f"{acc:.2f}"] + ["\\multicolumn{5}{c}{below gate}"]) + r"\\")
                 continue
             n_cells += 1
             pt = B["patch"]
@@ -303,7 +311,8 @@ def v32_results():
             cue = ent(B, "zj/cue_last/EMIT", 0)["late"][0]
             b1_ratio.append(max(abs(nk0[1]), abs(nk0[2])) / cue)
             b1_k0_hi.append(max(abs(nk0[1]), abs(nk0[2])))
-            # one-sided bootstrap p for N(k=0) > 0, for Holm across cells
+            b1_pt.append(nk0[0] / cue); full_acc.append(acc)
+            # two-sided bootstrap p for N(k=0) != 0, for Holm across cells
             it = np.array([v for _, v in ent(B, "zj/carrier/EMIT", 0)["late_items"]])
             bm = it[np.random.default_rng(0).integers(0, len(it), (4000, len(it)))].mean(1)
             holm_p.append(float(min(1.0, 2 * min((bm <= 0).mean(), (bm >= 0).mean()))))
@@ -343,14 +352,14 @@ def v32_results():
             ko_dom.append(dm); base_acc.append(a_base); ko_acc.append(a_ko); koc_acc.append(a_koc); ko_cf.append(f_cf); ko_oth.append(f_oth)
             c = lambda v, f="{:+.3f}": (f + " [" + f + ", " + f + "]").format(*v)
             rows.append(" & ".join([disp, dm, f"{acc:.2f}", c(nk0), c(nkm), f"{cue:.2f}", c(b2, "{:+.2f}"),
-                                    f"{a_base:.2f} / {a_ko:.2f} / {a_koc:.2f}", f"{f_cf:.2f} ({f_cf0:.2f})", f"{f_oth:.2f} ({f_oth0:.2f})"]) + r"\\")
+                                    f"{a_base:.2f} / {a_ko:.2f} / {a_koc:.2f}"]) + r"\\")
     if not rows:
         open(R("paper", "tab_bare.tex"), "w").write("\\textbf{??} (v3.2 results missing)\n")
         return
-    lines = [r"\begin{tabular}{ll c cc c c c cc}", r"\toprule",
-             r" & & & \multicolumn{2}{c}{carriers, late: $N$} & cue & carriers, late & relay: acc & \multicolumn{2}{c}{relay: switch to donor (KO alone)}\\",
-             r"\cmidrule(lr){4-5}\cmidrule(lr){9-10}",
-             r"model & dom. & acc & value $k{=}0$ & operand $k{=}{-1}$ & $N$ & $R_{\text{bare}}-R_{\text{copy}}$ & clean / KO / KO-ctrl & car.$\leftarrow$cf & car.$\leftarrow$oth.\\",
+    lines = [r"\begin{tabular}{ll c cc c c c}", r"\toprule",
+             r" & & & \multicolumn{2}{c}{carriers, late: $N$} & cue & carriers, late & relay: acc\\",
+             r"\cmidrule(lr){4-5}",
+             r"model & dom. & acc & value $k{=}0$ & operand $k{=}{-1}$ & $N$ & $R_{\text{bare}}-R_{\text{copy}}$ & clean / KO / KO-ctrl\\",
              r"\midrule"] + rows + [r"\bottomrule", r"\end{tabular}"]
     open(R("paper", "tab_bare.tex"), "w").write("\n".join(lines) + "\n")
     if n_cells:
@@ -370,6 +379,9 @@ def v32_results():
         mac("koChanceMax", max(k - CHANCE[d] for k, d in zip(ko_acc, ko_dom)), "{:+.2f}")
         mac("koCfMin", min(ko_cf)); mac("koCfMax", max(ko_cf))
         mac("bareRatioOverFive", str(sum(r > 0.05 for r in b1_ratio)), "{}")
+        mac("bareRatioPtPct", 100 * max(b1_pt), "{:.1f}")
+        mac("bareRatioPtOverFive", str(sum(r > 0.05 for r in b1_pt)), "{}")
+        mac("bareAccFullMin", min(full_acc)); mac("bareAccFullMax", max(full_acc))
         mac("bareKzeroBelowOp", str(sum(b1_k0_vs_km)), "{}")
         mac("bareBtwoPos", str(sum(l > 0 for l in b2_lo)), "{}")
         mac("bareBtwoLoMin", min(b2_lo), "{:+.2f}")
@@ -381,6 +393,7 @@ def v32_results():
         mac("bareCarFlips", str(kk), "{}"); mac("bareCarN", str(nn), "{}")
         mac("bareCarUpper", 100 * float(beta.ppf(0.95, kk + 1, nn - kk)), "{:.1f}")
         mac("bareDefsFlipMin", min(p["flip_correct"] for p in bare_patch["defs_cf"]))
+        mac("bareDefsFail", str(sum(p["flip_correct"] < 0.5 for p in bare_patch["defs_cf"])), "{}")
         mac("koExcessMax", max(ko_excess), "{:+.3f}")
         mac("koDlpMax", max(ko_dlp), "{:.3f}")
         mac("koNcorrMax", str(max(ko_ncorr)), "{}")

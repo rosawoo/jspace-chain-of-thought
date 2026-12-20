@@ -22,12 +22,13 @@ We study 1.5--3B base models on synthetic one-hop relations in two domains.
 Our paradigm and the restricted-row estimator are designed to make that test cheap.
 (ii) \emph{Readout format.}
 Lens readouts only see a value in the unembedding's candidate basis.
-The carrier patch and the relay knockout are format-agnostic, however: any value held at the carriers, in whatever format, and used by the cue would have had to change the answer.
+The relay knockout is format-agnostic, however: with the question and definitions out of the cue's reach, any usable information at the carriers, in whatever format, would have kept accuracy above chance.
 (iii) \emph{Analysis choices.}
 The pre-registered layer band ends before the depth at which the value appears even at the cue.
-We therefore also report every layer and the last quarter, and we label those analyses, the probe, the late-layer profile and the question-use test as post hoc.
+We therefore also report every layer and the last quarter; for the main runs these, the probe, the late-layer profile and the question-use test are post hoc, as are the definition-token analyses added after an internal review.
 The deviations are listed in \cref{app:deviations}.
 (iv) \emph{Sample size.}
 We use 96 items per domain in the main runs and 64 in the follow-up (48 and 32 for patching), so the bounds are only as tight as the reported CIs.
 (v) \emph{Knockout.}
-Blocking attention changes the attention distribution of the cue tokens and not only the information they can reach; the control knockout of the carriers bounds this effect, costing at most \koCtrlDropMax{} in accuracy.
+Blocking attention changes the attention distribution of the cue tokens, not only the information they can reach.
+Blocking a different set of tokens, the carriers, changes accuracy by only \koCtrlDiffMin{} to \koCtrlDiffMax{}, so the mask does not by itself disable the computation, but it does not bound this effect for the question and definition lines.
