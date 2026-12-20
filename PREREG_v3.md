@@ -127,3 +127,30 @@ Committed before any v3.2 readout or patching result was inspected. Seen beforeh
 - **R1 (read from the post-operand token):** `keep_Pn` accuracy > chance + 0.20 **and** `patch_Pn_cf` switches ≥ 25% of clean-correct prompts to X*.
 - **R2 (operand route):** `keep_On` accuracy > chance + 0.20.
 - Neither reading alone separates a value computed at `Pn` from operand information copied into `Pn`; for that we report, descriptively, the late-layer k-profile at `Pn` in bare vs copy runs.
+
+# Addendum v3.4: does the cue apply the step, or read a successor prepared at the operand? (committed before any v3.4 run)
+
+**Motivation.** An internal review of the v3.3 results noted that every v3.3 intervention acts on whole positions at all layers. "The cue reads the operand token" therefore cannot separate (a) the cue reading the operand's identity and applying the relation itself from (b) the cue copying a successor that the operand position (which follows `the month after`) has already computed. In `keep_On` the cue also cannot see the relation word, so it must take the relation from the operand's residual stream or from the exemplars. The review also noted that the v3.2 knockout margin cannot show whether the carriers relay *which variable was asked*. This addendum adds a relation swap, layer-restricted operand knockouts and a question-only knockout.
+
+**Design.**
+- Same prompts as v3.3: `bare` style, test split, seed 0, generated with n=64, first 32 items, both domains, `EMIT`, both needs. Models: every model × domain that passes the v3.2 eligibility rule.
+- **Relation-swap prompt** ("before"): the needed definition's relation word is changed, `P is the month after March.` → `P is the month before March.`; the answer becomes the predecessor X⁻ of the operand. Nothing else changes. An item × need is skipped (and counted) if X⁻ is not a readout value (e.g. a banned letter), coincides with either operand or either computed value, or if the token sequences differ anywhere but at the relation token(s) (the set `R`).
+- Conditions on the original ("after") prompt, unless stated:
+  - `rel_clean`: the "before" prompt itself, no intervention.
+  - `patch_On_rel`: residual stream at `On` replaced, at every layer, by that of the "before" prompt.
+  - `patch_R_rel`: residual stream at `R` (the relation token) replaced, at every layer, by that of the "before" prompt.
+  - `keep_On_rel`: the "before" prompt, cue blocked from the question and both definitions except `On` (as v3.3 `keep_On`).
+  - `keep_On`: as v3.3 (replication).
+  - Layer-restricted `ko_On`: cue tokens blocked from `On` only at layers in [ℓ, L) (`ko_On_ge_ℓ`) or only in [0, ℓ) (`ko_On_lt_ℓ`), for ℓ ∈ {⌊L/4⌋, ⌊L/2⌋, ⌊3L/4⌋}; implemented by passing the block mask to the model and restoring the unmodified causal mask at the other layers. Check: blocking at all layers reproduces v3.3 `ko_On`; blocking at no layer reproduces clean.
+  - `ko_Hq`: cue blocked from the question line only.
+
+**Measures.** Top-1 accuracy (answer = successor X); the rate at which the top-1 output is X⁻ (predecessor) and, for `ko_Hq`, the rate of the other variable's value; for patches, the fraction of clean-correct prompts whose output becomes X⁻; mean Δlog p; item bootstrap.
+
+**Pre-stated readings** (per model × domain cell):
+- **Sanity (relation):** `rel_clean` accuracy for X⁻ > chance + 0.20. Cells failing this are reported but the relation readings S1–S3 are uninterpretable for them.
+- **S1 (step prepared at the operand position):** `patch_On_rel` switches ≥ 25% of clean-correct prompts to X⁻.
+- **S2 (relation read by the cue from the relation token):** `patch_R_rel` switches ≥ 25% of clean-correct prompts to X⁻.
+- **S3 (relation carried in the operand's residual stream):** under `keep_On_rel`, the X⁻ rate > chance + 0.20.
+- **T (late read):** `ko_On_ge_⌊3L/4⌋` accuracy ≤ chance + 0.10 **and** `ko_On_lt_⌊3L/4⌋` accuracy ≥ clean − 0.15: the read of the operand that matters happens in the last quarter. Other ℓ are descriptive.
+- **Q (question relayed):** descriptive only: `ko_Hq` accuracy and other-value rate vs clean.
+- S1 and S2 are not mutually exclusive; if both fail, neither account is supported.
