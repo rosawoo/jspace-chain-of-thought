@@ -524,14 +524,33 @@ def fig_layers(avail):
     plt.close(fig)
 
 
+def _flipc_items(run, t, dm, src):
+    """Per item: 0/1 switches to the donor's answer, among prompts answered correctly without patching
+    (the pre-registered control metric; same definition as analyze_fm2's flip_correct)."""
+    recs = jl(R("results_v2", run, t, f"{dm}.jsonl"))
+    base = {(r["i"], r["out"], r["need"]): r for r in recs if r.get("kind") != "patch"}
+    out = {}
+    for p in recs:
+        if p.get("kind") != "patch" or p["out"] != "EMIT" or src not in p:
+            continue
+        b = base[(p["i"], "EMIT", p["need"])]
+        if not b["acc"]:
+            continue
+        donor = p[src]["other_tok"] if "other_tok" in p[src] else \
+            base[(p["i"], "EMIT", "Q" if p["need"] == "P" else "P")]["ans_tok"]
+        out.setdefault(p["i"], []).append(int(p[src]["top1"] == donor))
+    return out
+
+
 def fig_patch(avail):
-    """Rate at which the top-1 output switches to the donor prompt's answer, per patch, with item-bootstrap CI."""
+    """Switch rate to the donor prompt's answer among clean-correct prompts (as in tab_main and the text),
+    with item-bootstrap CI."""
     if not avail:
         return
-    kinds = [("EMIT/carrier_cf", "carriers $\\leftarrow$ cf. definition", INK2),
-             ("EMIT/other", "carriers $\\leftarrow$ other question", "#aaaaaa"),
-             ("EMIT/defs_cf", "definition line $\\leftarrow$ cf. (control)", BLUE),
-             ("EMIT/cueletter_other", "cue letter $\\leftarrow$ other (control)", ORANGE)]
+    kinds = [("carrier_cf", "carriers $\\leftarrow$ cf. definition", INK2),
+             ("other", "carriers $\\leftarrow$ other question", "#aaaaaa"),
+             ("defs_cf", "definition line $\\leftarrow$ cf. (control)", BLUE),
+             ("cueletter_other", "cue letter $\\leftarrow$ other (control)", ORANGE)]
     fig, axes = plt.subplots(1, 2, figsize=(6.75, 1.9), sharey=True)
     w = 0.8 / len(kinds)
     for i, dm in enumerate(DOMAINS):
@@ -539,14 +558,17 @@ def fig_patch(avail):
         for k, (key, lab, col) in enumerate(kinds):
             xs, ys, err = [], [], [[], []]
             for j, (t, _, disp) in enumerate(avail):
-                P = summ(t, dm)["patch"].get(key)
-                if not P:
+                it = _flipc_items("main", t, dm, key)
+                if not it:
                     continue
-                m, lo, hi = P["flip_ci"]
+                m, lo, hi = _item_boot({a: np.mean(v) for a, v in it.items()})
+                # point estimate pooled over prompts, as reported in the text and tab_main
+                m = float(np.mean([x for v in it.values() for x in v]))
+                assert abs(m - summ(t, dm)["patch"][f"EMIT/{key}"]["flip_correct"]) < 1e-9, (t, dm, key)
                 xs.append(j + (k - 1.5) * w)
                 ys.append(m)
-                err[0].append(m - lo)
-                err[1].append(hi - m)
+                err[0].append(max(0.0, m - lo))
+                err[1].append(max(0.0, hi - m))
             ax.bar(xs, ys, width=w * 0.85, color=col, label=lab, edgecolor="white", linewidth=0.5,
                    yerr=err, error_kw=dict(lw=0.6, capsize=0, ecolor=INK))
         ax.set_xticks(range(len(avail)))
@@ -554,7 +576,7 @@ def fig_patch(avail):
         ax.set_ylim(0, 1)
         ax.set_title(dm)
         ax.spines[["top", "right"]].set_visible(False)
-    axes[0].set_ylabel("output switches to donor answer")
+    axes[0].set_ylabel("correct answers switched\nto donor answer")
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.22))
     fig.tight_layout()

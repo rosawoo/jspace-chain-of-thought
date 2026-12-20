@@ -98,6 +98,8 @@ class Item:
         x = self.X[need]
         if out == "EMIT" and STYLE == "copy":
             return self.op[need]
+        if out == "EMIT" and REL is not None:
+            return dom.succ(self.op[need], REL[0])
         return {"EMIT": x, "COMPOSE": dom.succ(x, 1), "LATE": dom.succ(x, self.r)}[out]
 
     def relevant(self) -> set[int]:
@@ -291,12 +293,17 @@ CARRIER_POOLS = {"exemplar": _CARRIERS[:32], "dev": _CARRIERS[32:64], "test": _C
 #   "copy" : as "bare" but the definitions are identities ("P is March."), the answer is the operand;
 #            a control for how a value that is written in the text spreads to its neighbours at the carriers.
 STYLE = "std"
+# Optional relation override (addendum v3.6): (k, phrase), e.g. (-1, "the {noun} before") or
+# (2, "two {noun}s after"); used consistently in the test block and the exemplars. None = "the {noun} after".
+REL = None
 
 
 def _defs(dom: Domain, it: Item) -> str:
     order = (it.first, "Q" if it.first == "P" else "P")
     if STYLE == "copy":
         return " ".join(f"{v} is {dom.values[it.op[v]]}." for v in order)
+    if REL is not None:
+        return " ".join(f"{v} is {REL[1].format(noun=dom.noun)} {dom.values[it.op[v]]}." for v in order)
     return " ".join(f"{v} is the {dom.noun} after {dom.values[it.op[v]]}." for v in order)
 
 
