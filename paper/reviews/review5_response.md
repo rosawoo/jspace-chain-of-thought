@@ -16,9 +16,9 @@ Each point of the review is listed with what was changed and where to check it i
   - The discussion names both mechanisms (late application at the cue; a successor prepared at the operand in a format the lenses miss) and says the evidence does not distinguish them.
 - **Done.** The sentence "We find no sign that small models compute it in advance…" was removed. `grep "no sign"` returns nothing.
 - **Done, outcome negative.** The operation-swap transplant (addendum v3.6, pre-registered before any test run) ran.
-  - The pre-registered rule, applied on dev items, chose *before*. *Two after* and *two before* scored 0–0.13 on dev.
+  - The pre-registered rule, applied on dev items, chose *before*. On dev, *two after* reached at most 0.19 and *two before* 0. SmolLM2 letters fell below the gate for *before* (0.08), so its transplant was not run.
   - On test items the alternative prompt is answered correctly in only 0.23–0.41 of prompts.
-  - Only 3–11 prompts per condition qualify, short of the pre-registered 16. The sanity check fails and the transplant is reported as uninterpretable (§4.5, App. L).
+  - Only 3–11 prompts per condition qualify (correct under both operations), short of the pre-registered 16. The sanity check fails in all 3 conditions run, and the transplant is reported as uninterpretable (§4.5, App. L).
   - Larger, more capable models were not feasible on this hardware (CPU, 15 GB).
 
 ## Weakness 2: "readable but unused" is too strong
@@ -43,7 +43,7 @@ Each point of the review is listed with what was changed and where to check it i
 
 - **Done.** Paired accuracy, question sensitivity and conditional selection are reported for every condition (Table `tab:select`, §4.1).
   - Paired accuracy is 0.11–0.64. The text says plainly that the models use the question only partly.
-- **Done.** All causal analyses are repeated on items answered correctly for both needs (App. H). The same pattern holds.
+- **Partly done.** The main knockouts and patches are repeated on items answered correctly for both needs (App. H; 2–24 items per condition). The operand knockout and the redirection are unchanged; smaller effects differ on the tiniest subsets (the P_n knockout costs up to 0.50 on 2 items). The discussion calls this check weak.
 
 ## Weakness 5: bare cue as the centrepiece
 
@@ -90,7 +90,7 @@ Each point of the review is listed with what was changed and where to check it i
 
 ## 4.5 Decoding metrics
 
-- **Done.** Table `tab:decode` reports top-1, top-3, MRR and pairwise accuracy at O_n, P_n, the carriers and the cue, for the successor and identity conditions. The appendix version also splits by correct and incorrect answers.
+- **Mostly done.** Table `tab:decode` and App. Table `tab:decodefull` report top-1, top-3, MRR and pairwise accuracy at O_n, P_n, the carriers and the cue, for the successor and identity conditions and both lenses. The correct/incorrect split is reported only for the cue (top-1 on correctly answered prompts).
 
 ## 5. Submission issues
 
@@ -134,3 +134,44 @@ Each point of the review is listed with what was changed and where to check it i
 3. **Precomputed versus cue computation:** attempted and uninterpretable (failed sanity check); stated as open.
 4. **Association-breaking controls:** the identity control and the ratio components are reported. Arbitrary mappings were not done; this is a limitation.
 5. **Continuous effects:** yes. The operand patch effect is at least 61 times the P_n effect; carrier effects are ≤ 0.028 nats.
+
+## Independent audit (after the revision)
+
+An independent audit agent re-checked the revised draft against `numbers.tex`, the generated tables and the result files. All of its findings were fixed except the two listed under "Not changed" at the end. The main ones:
+
+- **Numbers and wording that didn't match the data:**
+  - the ratio is higher in 3 of 4 conditions, not all;
+  - the standard-cue onset is at relative depth 0.71–0.78;
+  - the last-eighth effect is now reported;
+  - the dev/test splits are stated;
+  - the *two after* range is corrected;
+  - the transplant failure is attributed correctly (too few prompts correct under both operations);
+  - "61×" is stated as a lower bound;
+  - k-profile peaks are about D, not N;
+  - "mostly elicits" is fixed;
+  - carrier value components are "at or below zero".
+- **Overclaims:**
+  - contribution 2 and the discussion no longer say that the definition (which contains O_n) is not needed;
+  - a small successor-specific readout at O_n (bare minus identity, CI above zero in 3 of 4 conditions) is now reported;
+  - the abstract says "two small open models";
+  - the limitations say the causal results come from two 1.5–1.7B models;
+  - the transplant is described as uninterpretable wherever it appears;
+  - the probe claim is hedged;
+  - "redundant" became "largely redundant", with the accuracy change from swapping the question;
+  - the monitoring advice is scoped.
+- **Pre-registration:**
+  - post hoc analyses are labelled in the main text;
+  - "each experiment was pre-registered" was corrected;
+  - the v3.5 months sanity failure is stated in the main text;
+  - the main-text carrier bound uses the 87 prompts that pass the controls;
+  - the per-condition gate deviation is listed;
+  - B1 is reported both by point estimate and by CI;
+  - the v3.3 knockout sanity check was added to the status table.
+- **Inconsistencies:** model coverage is stated per addendum; table captions document every column; the figure caption for the dotted line is fixed; unreferenced floats are now referenced.
+- **Anonymity:**
+  - internal file and function names were removed from the PDF;
+  - the PDF metadata title was fixed and the author field is "Anonymous Authors";
+  - the AI-use statement names the assistant (Claude); **the author should confirm this wording**.
+- **Not changed:**
+  - the symbol overlaps D vs D_n and N vs N_n (subscripted, defined in Table 1);
+  - a rounding display in the question-use table (0.23→0.26 vs +0.02; the true difference is 0.021).
