@@ -10,7 +10,7 @@ Output: <run>/probe_need_<domain>.json
 """
 from __future__ import annotations
 
-import argparse, json, os
+import argparse, json, os, warnings
 import numpy as np
 from sklearn.linear_model import LogisticRegression
 from sklearn.model_selection import GroupKFold
@@ -18,6 +18,8 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from jcot.analyze_fm2 import load, item_table
+
+warnings.filterwarnings("ignore", category=FutureWarning)
 
 
 def cv_acc(X, y, g, C=0.01, folds=8):

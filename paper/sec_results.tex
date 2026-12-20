@@ -1,0 +1,65 @@
+\section{Results}
+\label{sec:results}
+
+\paragraph{Models and behaviour.}
+\Cref{tab:screen} screens ten base models with the final generator (\screenN{} items per domain and format).
+Models from 1.5B parameters upward perform the single silent hop (\texttt{EMIT}); the smaller models and two others fail the pre-registered gate (accuracy above chance${}+0.20$ in both domains).
+No model composes a second silent hop: when asked for \texttt{the month after P} (\texttt{COMPOSE}), accuracy is at most \compAccMax{}, and models instead emit the intermediate $X_P$ itself in up to \compEmitXMax{} of items; two further two-hop variants (\texttt{LATE}: the step size is given after the carriers; \texttt{LOOKUP}: a colour table keyed by the values is given after the carriers) also stay far below one-hop accuracy.
+We therefore study the one-hop case in the \nModels{} eligible models, with $96$ items per domain (\cref{tab:main}).
+
+\begin{table*}[t]
+\centering\scriptsize
+\input{tab_main}
+\caption{Main results (J-lens, $z$ units; brackets: item-bootstrap 95\% CI).
+\emph{acc}: \texttt{EMIT} accuracy.
+Carrier need effect $N$ and definition effect $D$ averaged over the pre-registered middle band of layers $[L/4,3L/4)$, and $N$ over the last quarter of layers (post hoc).
+\emph{$N$ peak}: maximum over layers of the need effect at the final cue position; \emph{onset}: relative depth of the first layer whose CI at that position excludes zero.
+Patching: fraction of correctly answered prompts whose output switches to the donor's answer when the block outputs at the carriers, the definition line, or the cue letter are replaced at every layer.}
+\label{tab:main}
+\end{table*}
+
+\paragraph{Carriers hold neither the need nor the value (H1, H2).}
+In every model and domain the carrier need effect and definition effect are indistinguishable from zero within the pre-registered margin: all band-averaged 95\% CIs lie within $\pm\carrierCIbound$, at most \ratioBoundPct\% of the peak need effect at the cue (\cref{tab:main,fig:layers}).
+This holds for the J-lens and the logit lens alike.
+
+\paragraph{The value appears only at the cue, late in depth (H4).}
+At the final cue position the need effect is zero through most of the network and then rises abruptly, reaching \cueMaxMin{}--\,$2$ standard units (\cref{fig:layers}).
+Its CI first excludes zero at relative depth \onsetMin{}--\onsetMax{}, and it exceeds $0.5$ from depth \onsetHalfMin{}--\onsetHalfMax{}.
+Because this onset falls after the pre-registered band, we also report the last quarter of layers (post hoc): there the carrier need effect stays within $\pm\lateCarBound$, at most \lateRatioPct\% of the cue effect at the same layers.
+The cue positions before the last one (\texttt{:}, \texttt{P}) show the same late onset with smaller effects.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/need_layers.pdf}
+\caption{Need effect $N$ by layer at the carriers and at the three cue positions, J-lens (solid) and logit lens (dashed). Grey: pre-registered band. The needed value becomes readable only at the cue and only late; the carriers stay at zero.}
+\label{fig:layers}
+\end{figure*}
+
+\paragraph{What the carriers do contain: the operand and the question.}
+Late carrier states are not empty.
+Reading out the neighbours $X{+}k$ of the computed value separates operand from answer (\cref{fig:kprofile}): at the carriers the definition effect peaks at $k={-1}$, the \emph{operand} that is present in the text, in \carPeakOperand{} of \nCells{} model--domain cells, whereas at the cue it peaks at the computed value $k=0$ in \cuePeakValue{} of \nCells{}.
+The question is also represented: a linear probe recovers which variable was asked from the mean carrier state with cross-validated accuracy \probeMidMin{}--\probeMidMax{} in the middle band and at least \probeLateMin{} in the last quarter (95th percentile of a permutation null: \probeNullMax{}; exploratory).
+The models thus carry \emph{what} was asked and \emph{what} was given, but not the answer.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figs/kprofile.pdf}
+\caption{Late-layer readout of the values $X{+}k$ around the needed value (solid: months, dashed: letters). At the carriers the definition effect $D$ peaks at the operand ($k={-1}$); at the cue it peaks at the computed value ($k=0$).}
+\label{fig:kprofile}
+\end{figure*}
+
+\paragraph{Carriers are not used; the cue letter is (H3).}
+Replacing all carrier states, at every layer, with those of the counterfactual-definition prompt never changes the answer (at most \carCfMaxFlip{} of correct prompts switch; $\Delta\log p\in[\carCfDlpLo,\carCfDlpHi]$), and neither does replacing them with those of the other-question prompt (at most \carOtherMaxFlip{}).
+Both positive controls succeed: patching the definition line switches at least \defsCfMinFlip{} of correct answers to $X^\ast$, and patching only the variable letter in the cue switches \cueLetterMinFlip{}--\cueLetterMaxFlip{} to the other variable's value (\cref{fig:patch}).
+Strikingly, patching the \emph{question} line with that of the other question switches at most \headMaxFlip{} of answers and even raises the log-probability of the original answer ($\Delta\log p$ \headDlpMin{} to \headDlpMax{}): the answer is determined by the letter in the cue, and the advance question, although decodable downstream, is not used.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/patching.pdf}
+\caption{Activation patching at every layer: fraction of prompts whose top-1 output becomes the donor prompt's answer (item-bootstrap 95\% CI).}
+\label{fig:patch}
+\end{figure}
+
+\paragraph{The J-lens agrees with the logit lens.}
+Per-layer need-effect curves from the J-lens and the logit lens correlate at $r\ge\rJLmin{}$ at the cue and differ by at most \dJLmax{} standard units at any layer and position; J-lenses fit on disjoint halves of the fitting prompts differ by at most \dABmax{}.
+Reading states through their average effect on future outputs therefore reveals no held intermediate that the direct readout misses.

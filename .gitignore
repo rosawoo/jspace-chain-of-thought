@@ -18,3 +18,4 @@ results/*.log
 results/gates/*.log
 NOTES.md
 report/report_iclr.pdf
+results_v2/main/*/probe.log

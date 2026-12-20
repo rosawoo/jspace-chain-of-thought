@@ -1,6 +1,10 @@
-\begin{tabular}{llrrrrrrr}
+\begin{tabular}{ll c cc c c c ccc}
 \toprule
-model & dom. & acc & $N_{\text{car}}^{J}$ & $N_{\text{car}}^{\text{logit}}$ & $D_{\text{car}}^{J}$ & $N_{\text{cue}}^{J}$ max & bound & $\Delta\log p$ car$\leftarrow$cf\\
+ & & & \multicolumn{2}{c}{carriers, mid band (pre-reg.)} & carriers, late & cue `is' & & \multicolumn{3}{c}{patching: flip to donor}\\
+\cmidrule(lr){4-5}\cmidrule(lr){10-12}
+model & dom. & acc & $N$ & $D$ & $N$ & $N$ peak & onset & car.$\leftarrow$cf & def.$\leftarrow$cf & cue$\leftarrow$oth.\\
 \midrule
+Qwen2.5-1.5B & months & 0.73 & -0.001 [-0.002, +0.000] & +0.005 [+0.004, +0.005] & +0.020 [+0.013, +0.027] & 1.81 & 0.71 & 0.00 & 0.82 & 0.59\\
+ & letters & 0.86 & -0.000 [-0.001, +0.001] & -0.001 [-0.002, -0.001] & +0.002 [+0.000, +0.004] & 1.39 & 0.75 & 0.00 & 0.80 & 0.69\\
 \bottomrule
 \end{tabular}

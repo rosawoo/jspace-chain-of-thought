@@ -37,6 +37,7 @@ DOMAINS = ("months", "letters")
 CHANCE = {"months": 1 / 12, "letters": 1 / 22}
 GATE = 0.20                      # eligibility: EMIT accuracy > chance + 0.20 (pre-declared)
 BLUE, ORANGE, AQUA = "#257de0", "#f47230", "#00b894"
+PAL = ["#257de0", "#f47230", "#00b894", "#9b59b6", "#c0392b", "#7f8c8d"]   # fixed model order
 INK, INK2 = "#191919", "#666666"
 
 plt.rcParams.update({"font.size": 7, "axes.titlesize": 7, "axes.labelsize": 7,
@@ -115,39 +116,142 @@ def screen_table():
 
 
 # ------------------------------------------------------------------ main results
+def onset(S, key, thr=None):
+    """First layer (relative depth (l+1)/L) whose per-layer bootstrap CI excludes 0 from above
+    (pre-registered H4), or whose mean exceeds thr."""
+    e = ent(S, key)
+    L = len(e["layer"])
+    for l in range(L):
+        if (thr is None and e["layer_lo"][l] > 0) or (thr is not None and e["layer"][l] > thr):
+            return (l + 1) / L
+    return float("nan")
+
+
 def main_results():
     avail = [(t, n, d) for t, n, d in MODELS if all(summ(t, dm) for dm in DOMAINS)]
     mac("nModels", str(len(avail)), "{}")
-    tab = [r"\begin{tabular}{llrrrrrrr}", r"\toprule",
-           r"model & dom. & acc & $N_{\text{car}}^{J}$ & $N_{\text{car}}^{\text{logit}}$ & $D_{\text{car}}^{J}$ & $N_{\text{cue}}^{J}$ max & bound & $\Delta\log p$ car$\leftarrow$cf\\",
+    ci = lambda v, f="{:+.3f}": (f + " [" + f + ", " + f + "]").format(*v)
+    tab = [r"\begin{tabular}{ll c cc c c c ccc}", r"\toprule",
+           r" & & & \multicolumn{2}{c}{carriers, mid band (pre-reg.)} & carriers, late & cue `is' & & \multicolumn{3}{c}{patching: flip to donor}\\",
+           r"\cmidrule(lr){4-5}\cmidrule(lr){10-12}",
+           r"model & dom. & acc & $N$ & $D$ & $N$ & $N$ peak & onset & car.$\leftarrow$cf & def.$\leftarrow$cf & cue$\leftarrow$oth.\\",
            r"\midrule"]
-    worst_hi, ratios, cuemax_all = 0.0, [], []
+    worst_hi, ratios, cuemax_all, late_hi, late_ratio, ons, ons_half = 0.0, [], [], 0.0, [], [], []
     for t, name, disp in avail:
         for dm in DOMAINS:
             S = summ(t, dm)
             b = S["behaviour"]
             acc = 0.5 * (b["EMIT/P"]["acc"] + b["EMIT/Q"]["acc"])
-            nJ = ent(S, "zj/carrier/EMIT")["band"]
-            nL = ent(S, "zl/carrier/EMIT")["band"]
-            dJ = ent(S, "zj/carrier/DEF")["band"]
+            nJ, nL = ent(S, "zj/carrier/EMIT")["band"], ent(S, "zl/carrier/EMIT")["band"]
+            dJ, dL = ent(S, "zj/carrier/DEF")["band"], ent(S, "zl/carrier/DEF")["band"]
+            lJ = ent(S, "zj/carrier/EMIT")["late"]
             cue = np.array(ent(S, "zj/cue_last/EMIT")["layer"])
             cmax = float(cue.max())
             cuemax_all.append(cmax)
-            hi = max(abs(nJ[1]), abs(nJ[2]), abs(dJ[1]), abs(dJ[2]), abs(nL[1]), abs(nL[2]))
+            hi = max(abs(x) for v in (nJ, nL, dJ, dL) for x in v[1:])
             worst_hi = max(worst_hi, hi)
             ratios.append(hi / cmax)
-            pc = S["patch"].get("EMIT/carrier_cf", {}).get("dlp", [float("nan")] * 3)
-            ci = lambda v: f"{v[0]:+.3f} [{v[1]:+.3f},{v[2]:+.3f}]"
-            tab.append(" & ".join([disp if dm == "months" else "", dm, f"{acc:.2f}",
-                                   ci(nJ), ci(nL), ci(dJ), f"{cmax:.2f}", f"{100 * hi / cmax:.1f}\\%",
-                                   ci(pc)]) + r"\\")
+            late_hi = max(late_hi, max(abs(x) for x in lJ[1:]))
+            late_ratio.append(max(abs(x) for x in lJ[1:]) / ent(S, "zj/cue_last/EMIT")["late"][0])
+            o = onset(S, "zj/cue_last/EMIT")
+            ons.append(o)
+            ons_half.append(onset(S, "zj/cue_last/EMIT", thr=0.5))
+            P = S["patch"]
+            fc = lambda k: f"{P[k]['flip_correct']:.2f}"
+            tab.append(" & ".join([disp if dm == DOMAINS[0] else "", dm, f"{acc:.2f}", ci(nJ), ci(dJ),
+                                   ci(lJ), f"{cmax:.2f}", f"{o:.2f}",
+                                   fc("EMIT/carrier_cf"), fc("EMIT/defs_cf"), fc("EMIT/cueletter_other")]) + r"\\")
     tab += [r"\bottomrule", r"\end{tabular}"]
     open(R("paper", "tab_main.tex"), "w").write("\n".join(tab) + "\n")
     if avail:
         mac("carrierCIbound", worst_hi, "{:.3f}")
         mac("ratioBoundPct", 100 * max(ratios), "{:.1f}")
         mac("cueMaxMin", min(cuemax_all))
+        mac("lateCarBound", late_hi, "{:.3f}")
+        mac("lateRatioPct", 100 * max(late_ratio), "{:.1f}")
+        mac("onsetMin", min(ons))
+        mac("onsetMax", max(ons))
+        mac("onsetHalfMin", min(ons_half))
+        mac("onsetHalfMax", max(ons_half))
     return avail
+
+
+def fig_kprofile(avail):
+    """Late-layer (last quarter) readout of values X+k: carriers vs cue, definition contrast D and need N."""
+    if not avail:
+        return
+    ks = [-3, -2, -1, 0, 1, 2, 3]
+    fig, axes = plt.subplots(1, 4, figsize=(6.75, 1.7), sharex=True)
+    panels = [("carrier", "DEF", "carriers: $D$"), ("cue_last", "DEF", "cue `is': $D$"),
+              ("carrier", "EMIT", "carriers: $N$"), ("cue_last", "EMIT", "cue `is': $N$")]
+    peaks = {"carrier": [], "cue_last": []}
+    for a, (seg, out, title) in enumerate(panels):
+        ax = axes[a]
+        for j, (t, _, disp) in enumerate(avail):
+            for dm, ls in zip(DOMAINS, ("-", "--")):
+                S = summ(t, dm)
+                e = S[f"zj/{seg}/{out}"]
+                kk = [k for k in ks if str(k) in e]
+                y = [e[str(k)]["late"][0] for k in kk]
+                ax.plot(kk, y, ls, color=PAL[j % len(PAL)], lw=1.0, marker="o", ms=2,
+                        label=disp if dm == DOMAINS[0] else None)
+                if out == "DEF":
+                    peaks[seg].append(kk[int(np.argmax(y))])
+        ax.axhline(0, color=INK2, lw=0.4)
+        ax.axvline(0, color=INK2, lw=0.4, ls=":")
+        ax.set_title(title)
+        ax.set_xlabel("readout value $X{+}k$")
+        ax.spines[["top", "right"]].set_visible(False)
+    axes[0].set_ylabel("late layers ($z$)")
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=len(avail), frameon=False, bbox_to_anchor=(0.5, -0.2))
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG, "kprofile.pdf"), bbox_inches="tight")
+    plt.close(fig)
+    mac("carPeakOperand", str(sum(p == -1 for p in peaks["carrier"])), "{}")
+    mac("cuePeakValue", str(sum(p == 0 for p in peaks["cue_last"])), "{}")
+    mac("nCells", str(len(peaks["carrier"])), "{}")
+
+
+def lens_agreement(avail):
+    """J-lens vs logit lens and split-half J-lenses: agreement of per-layer need-effect curves."""
+    rJL, dJL, dAB = [], [], []
+    for t, _, _ in avail:
+        for dm in DOMAINS:
+            S = summ(t, dm)
+            for seg in ("cue_last", "cue-2", "cue-3", "carrier"):
+                j = np.array(ent(S, f"zj/{seg}/EMIT")["layer"])
+                g = np.array(ent(S, f"zl/{seg}/EMIT")["layer"])
+                a = np.array(ent(S, f"zA/{seg}/EMIT")["layer"])
+                b = np.array(ent(S, f"zB/{seg}/EMIT")["layer"])
+                dJL.append(float(np.abs(j - g).max()))
+                dAB.append(float(np.abs(a - b).max()))
+                if seg == "cue_last":
+                    rJL.append(float(np.corrcoef(j, g)[0, 1]))
+    if rJL:
+        mac("rJLmin", min(rJL), "{:.3f}")
+        mac("dJLmax", max(dJL))
+        mac("dABmax", max(dAB))
+
+
+def probe_results(avail):
+    accs_mid, accs_late, nulls = [], [], []
+    for t, _, _ in avail:
+        for dm in DOMAINS:
+            p = R("results_v2", "main", t, f"probe_need_{dm}.json")
+            if not os.path.exists(p):
+                return
+            r = json.load(open(p))
+            a = np.array(r["acc"])
+            L = len(a)
+            accs_mid.append(a[L // 4: 3 * L // 4].mean())
+            accs_late.append(a[3 * L // 4:].mean())
+            nulls.append(max(n[1] for n in r["null"]))
+    if accs_mid:
+        mac("probeMidMin", min(accs_mid))
+        mac("probeMidMax", max(accs_mid))
+        mac("probeLateMin", min(accs_late))
+        mac("probeNullMax", max(nulls))
 
 
 def fig_layers(avail):
@@ -224,21 +328,25 @@ def fig_patch(avail):
 
 
 def patch_numbers(avail):
-    car, defs, cuel = [], [], []
+    P = {k: [] for k in ("carrier_cf", "defs_cf", "cueletter_other", "head_other", "other")}
     for t, _, _ in avail:
         for dm in DOMAINS:
-            P = summ(t, dm)["patch"]
-            car.append(P["EMIT/carrier_cf"])
-            defs.append(P["EMIT/defs_cf"])
-            cuel.append(P["EMIT/cueletter_other"])
-    if not car:
+            for k in P:
+                P[k].append(summ(t, dm)["patch"][f"EMIT/{k}"])
+    if not P["carrier_cf"]:
         return
+    car = P["carrier_cf"]
     mac("carCfMaxAbsDacc", max(max(abs(p["dacc"][1]), abs(p["dacc"][2])) for p in car))
-    mac("carCfMaxFlip", max(p["flip_to_other"] for p in car))
-    mac("defsCfMinFlip", min(p["flip_to_other"] for p in defs))
-    mac("cueLetterMinFlip", min(p["flip_to_other"] for p in cuel))
+    mac("carCfMaxFlip", max(p["flip_correct"] for p in car))
     mac("carCfDlpLo", min(p["dlp"][1] for p in car), "{:+.3f}")
     mac("carCfDlpHi", max(p["dlp"][2] for p in car), "{:+.3f}")
+    mac("carOtherMaxFlip", max(p["flip_correct"] for p in P["other"]))
+    mac("defsCfMinFlip", min(p["flip_correct"] for p in P["defs_cf"]))
+    mac("cueLetterMinFlip", min(p["flip_correct"] for p in P["cueletter_other"]))
+    mac("cueLetterMaxFlip", max(p["flip_correct"] for p in P["cueletter_other"]))
+    mac("headMaxFlip", max(p["flip_correct"] for p in P["head_other"]))
+    mac("headDlpMin", min(p["dlp"][0] for p in P["head_other"]), "{:+.2f}")
+    mac("headDlpMax", max(p["dlp"][0] for p in P["head_other"]), "{:+.2f}")
 
 
 def lag_results():
@@ -300,6 +408,9 @@ if __name__ == "__main__":
     avail = main_results()
     fig_layers(avail)
     fig_patch(avail)
+    fig_kprofile(avail)
+    lens_agreement(avail)
+    probe_results(avail)
     patch_numbers(avail)
     lag_results()
     with open(R("paper", "numbers.tex"), "w") as f:
