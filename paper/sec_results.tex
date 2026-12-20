@@ -151,8 +151,34 @@ $O_n$: needed operand token(s); $P_n$: tokens after it to the end of its sentenc
 \label{tab:locate}
 \end{table*}
 
-\paragraph{Relation swap and timing (third addendum).}\label{sec:relation}
-%RELATION
+\paragraph{The operand is read late (third addendum).}\label{sec:relation}
+A third pre-registered addendum blocks the cue from the needed operand at only some layers (\cref{tab:timing}; same items as above, \relCells{} cells).
+Blocking it from layer $\lfloor 3L/4\rfloor$ on drops accuracy to at most \relGeLateMax{}, while blocking it at every earlier layer changes accuracy by \relLtLateDiffMin{} to \relLtLateDiffMax{}; the pre-registered reading T holds in \relT{} of \relCells{} cells.
+The read of the operand that the answer depends on thus happens in the last quarter of the network, where the value also becomes readable at the cue (H4: relative depth \onsetMin{}--\onsetMax{} and later).
+
+The same addendum tried to tell whether the cue applies the step itself or copies a successor already formed at the operand position, by changing the needed definition's relation word from \emph{after} to \emph{before} (\cref{tab:relation}).
+The models largely fail this variant: the predecessor is the top output in only \relXmMin{}--\relXmMax{} of prompts, and the pre-registered sanity criterion holds in \relSanity{} of \relCells{} cells, so the readings that depended on it (S1--S3) cannot be interpreted.
+Instead, the models most often answer with the \emph{other} variable's value (\relOthMin{}--\relOthMax{}), as if the relation word, and not only the variable letter, guided which definition is used.
+Where the successor is formed, at the cue or partly at the operand, therefore remains open.
+Finally, blocking the cue from the question line alone lowers accuracy by only \relHqDropMin{} to \relHqDropMax{}: which variable was asked reaches the cue through positions after the question, which \cref{sec:need} examines.
+%NEED
+
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\input{tab_timing}
+\caption{Layer-restricted knockout of attention from the cue to the needed operand $O_n$ (pre-registered third addendum; top-1 accuracy).
+Entries $a\,/\,b$: blocked only in layers $[0,\ell)$ / only in $[\ell,L)$. \emph{no $H_q$}: cue blocked from the question line only. \emph{all}: blocked at every layer.}
+\label{tab:timing}
+\end{table}
+
+\begin{table}[t]
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\input{tab_relation}
+\caption{Relation swap (third addendum): the needed definition reads \emph{before} instead of \emph{after}, so the answer is the predecessor $X^-$.
+thr.: pre-registered sanity threshold for the $X^-$ rate (chance${}+0.20$). \emph{other var.}: rate of the other variable's value. \emph{sees only $O_n$}: ``before'' prompt with the cue blocked from the question and definitions except the operand.
+\emph{patched}: fraction of clean-correct prompts that switch to $X^-$ when the residual stream at $O_n$ or at the relation token $R$ is replaced by that of the ``before'' prompt at every layer (patching $R$ also changes what every later position reads, so it largely reproduces the ``before'' prompt). Because the sanity criterion fails, these columns are descriptive.}
+\label{tab:relation}
+\end{table}
 
 
 \paragraph{The J-lens agrees with the logit lens at the carriers and the cue.}

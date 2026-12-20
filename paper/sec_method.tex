@@ -1,4 +1,4 @@
-\section{The Jacobian lens and two exact estimators}
+\section{The Jacobian lens and an exact restricted estimator}
 \label{sec:method}
 
 \paragraph{Setup.}
@@ -20,16 +20,3 @@ The readout $v_t^\top h$ then reproduces the lens logits up to a single positive
 The cost is $|C|/d$ of a full fit (e.g.\ $38$ instead of $1536$ cotangents for Qwen2.5-1.5B).
 The identity for one-hot cotangents underlies the reference implementation and is proved in \citet{wang2026cotcache}; our contribution is only its use with dense candidate cotangents.
 We verify it numerically (\cref{app:tests}): in fp64, restricted rows match $c_t^\top J_\ell$ from a full fit to relative error $<10^{-5}$ on two architectures, and per model the head identity holds to $<10^{-4}$ (fp32).
-
-\paragraph{Unbiased lag decomposition.}
-Writing $K(p,\tau)=\partial h_T[p+\tau]/\partial h_\ell[p]$ and exchanging the sums in \cref{eq:jlens},
-\begin{equation}
-J_\ell=\mathbb{E}_{t'\sim\mathcal{U}(S)}\Big[\sum_{p\in S,\,p\le t'}K(p,t'-p)\Big]
-=\sum_{b}J_\ell^{(b)},\qquad
-J_\ell^{(b)}=\mathbb{E}_{t'}\Big[\sum_{p\le t',\;t'-p\in\mathcal{B}_b}K(p,t'-p)\Big],
-\label{eq:lag}
-\end{equation}
-for any partition of lags into bins $\mathcal{B}_b$.
-Placing the cotangent at a single sampled target $t'$ and splitting the resulting gradient by source position therefore gives an unbiased, \emph{additive} decomposition of the lens into a self part ($\tau=0$) and future parts ($\tau\ge1$).
-Unlike self-only/future-only lenses \citep{gurnee2026verbalizable} or lag-weighted lenses \citep{ostrow2026mathematical}, the bins sum exactly to the standard lens, so any readout contrast can be attributed to lags without changing the object being studied.
-We use bins $\{0\},[1,4),[4,16),[16,64),[64,\infty)$, targets sampled without replacement, and prompts disjoint from the main fit; the bins sum to the restricted rows to $10^{-6}$ when all targets are used (\cref{app:tests}).

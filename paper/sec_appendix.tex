@@ -1,10 +1,9 @@
-\section{Numerical checks of the estimators}
+\section{Numerical checks of the estimator}
 \label{app:tests}
 All checks are in the repository (\texttt{jcot\_tests/}).
 (i) \emph{Restricted rows vs.\ full lens} (\texttt{test\_restricted.py}): in fp64 at $T=48$ on Pythia-70M (LayerNorm) and SmolLM2-135M (RMSNorm), the restricted rows equal $c_t^\top J_\ell$ computed from the full $d\times d$ fit with relative error $<10^{-5}$ at every layer, and the lens logits reconstructed from the rows (with the exact LayerNorm offsets and the true shared scale) match the reference implementation to relative tolerance $10^{-6}$.
-(ii) \emph{Lag decomposition} (\texttt{test\_restricted.py}): with all targets used, the lag-binned rows sum to the restricted rows to $10^{-6}$.
-(iii) \emph{Head identity per model} (\texttt{check\_head.py}): at real positions, the model's candidate logits equal $(C h)/\mathrm{rms}(h)$ up to a single positive scalar, with maximum relative error below \checkHeadMax{} in fp32 models and below \checkHeadMaxBf{} in bf16 models (bf16 rounding).
-(iv) \emph{Lens reliability}: readouts with lenses fit on disjoint halves of the fitting prompts are reported alongside the full lens (\cref{app:splithalf}).
+(ii) \emph{Head identity per model} (\texttt{check\_head.py}): at real positions, the model's candidate logits equal $(C h)/\mathrm{rms}(h)$ up to a single positive scalar, with maximum relative error below \checkHeadMax{} in fp32 models and below \checkHeadMaxBf{} in bf16 models (bf16 rounding).
+(iii) \emph{Lens reliability}: readouts with lenses fit on disjoint halves of the fitting prompts are reported alongside the full lens (\cref{app:splithalf}).
 
 \section{Prompt construction and leak checks}
 \label{app:prompts}

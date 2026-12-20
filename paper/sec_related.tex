@@ -6,7 +6,7 @@ The logit lens \citep{nostalgebraist2020logitlens} and tuned lens \citep{belrose
 The J-lens \citep{gurnee2026verbalizable} averages the Jacobian from an intermediate state to present and future final states.
 Its reference implementation seeds one-hot cotangents at all target positions, and \citet{wang2026cotcache} prove this yields exact rows of $J_\ell$; we use the same linearity with dense candidate cotangents.
 Candidate-set readouts have previously been taken from a fully fitted $J$ \citep{oneill2026entityjspace,lin2026keepinmind,dimofte2026loudness}.
-Self-only and future-only lens variants \citep{gurnee2026verbalizable}, the concentration of Jacobian energy on diagonal and broadcast position pairs \citep{yan2026shorthorizons}, and lag-weighted $\omega$-lenses \citep{ostrow2026mathematical} motivate our additive lag decomposition, which attributes a readout to self vs.\ future positions without altering the lens.
+Variants restrict or reweight the source--target lag \citep{gurnee2026verbalizable,ostrow2026mathematical}, and Jacobian energy concentrates on diagonal and broadcast position pairs \citep{yan2026shorthorizons}.
 
 \paragraph{When are silent intermediates computed?}
 Latent multi-hop reasoning is limited and often resolved late in depth \citep{yang2024latentmultihop,biran2024hopping,balesni2024twohop}.

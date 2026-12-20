@@ -2,14 +2,16 @@
 \label{sec:discussion}
 
 \paragraph{Where the hop happens.}
-Even when the question announces which value will be needed, small models do not compute it in advance in a form they later use.
-The answer cue selects an operand according to the question, reads that operand's own token, and produces its successor in the last quarter of the layers (\cref{tab:locate,fig:layers}).
-When the needed operand is hidden from the cue, the model does not fall back on a value stored elsewhere; it applies the step to the other operand.
+Even when the question announces which value will be needed, we find no sign that small models compute it in advance in a form they later use.
+The answer depends on the cue reading the needed operand's token, and on reading it in the last quarter of the layers (\cref{tab:locate,tab:timing}), the same depth at which the value becomes readable at the cue (\cref{fig:layers}).
+When the needed operand is hidden from the cue, the model does not fall back on a value stored elsewhere; it answers with the other variable's value.
 The positions that a lens would point to are not on this route.
 The token that ends the definition reads as the value mostly because the operand is associated with its successor, as the identity control shows, and blocking or overwriting it has almost no effect.
-The carriers hold a faint trace of the value beyond that control and encode which variable was asked, yet the relay test shows they pass neither on.
+The carriers hold a faint trace of the value beyond that control, but overwriting them does not change the answer, and with the question and definitions out of view they do not support it.
+%NEEDDISC
 Whether this trace is a partial computation or a statistical association we cannot tell; the model does not rely on it.
-Computing at the output is the economical strategy for a model that cannot know whether a cue will come.
+Where the successor itself is formed remains open: the cue may apply the step to the operand's identity, or the operand position may partly prepare it in a format the lens does not read.
+Our relation swap, designed to separate the two, failed because the models rarely compute predecessors; a task family with reliable inverse relations would allow this test.
 
 \paragraph{Implications for lens-based monitoring.}
 Lens readouts at intermediate positions can show the very value a model will later produce while being causally irrelevant to producing it, and in our setting they do so for an uninteresting reason: the needed value is a frequent neighbour of the written operand.
@@ -25,7 +27,7 @@ Our paradigm and the restricted-row estimator are designed to make that test che
 (ii) \emph{Readout format.}
 Lens readouts only see a value in the unembedding's candidate basis.
 The relay knockout is format-agnostic, however: with the question and definitions out of the cue's reach, information at the carriers that the model's own attention can read at the cue, in whatever format, would have kept accuracy above chance.
-Conversely, the localisation shows which token the cue reads, not that nothing is computed there: the successor could be partly prepared at the operand token in a format the lens does not read.
+Conversely, the localisation shows which token the cue reads and when, not that nothing is computed at that token.
 (iii) \emph{Analysis choices.}
 The pre-registered layer band ends before the depth at which the value appears even at the cue.
 We therefore also report every layer and the last quarter; for the main runs these, the probe, the late-layer profile and the question-use test are post hoc, as are the definition-token analyses added after an internal review.

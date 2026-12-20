@@ -17,16 +17,19 @@ The two kinds of evidence disagree, and the disagreement is the point of this pa
 Read with either lens, the needed value is visible well before the answer: at the token that ends its own definition, and faintly at the carriers.
 An identity-definition control (\texttt{P is March.}) shows that much of the first signal is the operand's association with its successor rather than a computed value, while the carrier trace exceeds what the control explains.
 Neither position is used.
-The answer cue reads the needed \emph{operand} token and produces its successor itself, in the last quarter of the network's layers.
+The answer depends on the cue reading the needed \emph{operand} token, and only in the last quarter of the network's layers.
 
 \paragraph{Contributions.}
 \textbf{(1) A leak-checked, question-first minimal-contrast paradigm} for silent one-hop computation in two domains (months, letters), with symmetrised contrasts that cancel value priors, operand presence, position and order, and an identity-definition control that separates computed values from operand spill-over (\cref{sec:task}).
-\textbf{(2) Two exact estimators for the J-lens} (\cref{sec:method}): candidate-restricted lens rows that reproduce within-candidate J-lens scores exactly at a small fraction of the cost of a full fit, and an unbiased \emph{additive} decomposition of the lens by source--target lag.
+\textbf{(2) Exact candidate-restricted J-lens rows} (\cref{sec:method}) that reproduce within-candidate J-lens scores at a small fraction of the cost of a full fit.
 \textbf{(3) A dissociation between readability and use} (\cref{sec:results}).
-In \nModels{} models and both domains, carrier states encode which variable was asked and carry a faint late-layer trace of the value, but overwriting them with those of a counterfactual prompt does not change the answer, while the same intervention on the definition line does.
-In a pre-registered follow-up whose cue does not name the variable, so that the question is needed, blocking the cue from the question and definitions drops accuracy to chance: the carriers relay neither the value nor which variable was asked.
-A second pre-registered addendum localises the read.
-In \locModels{} models, blocking the cue from the needed operand token makes the model answer with the other variable's value, and patching that token alone moves the answer as far as patching the whole definition; the token after the operand, where the lenses read value-like content most clearly, can be blocked or overwritten with almost no effect.
+In \nModels{} models and both domains, carrier states encode which variable was asked and carry a faint late-layer trace of the value, but overwriting them with those of a counterfactual-definition prompt does not change the answer, while the same intervention on the definition line does.
+In a pre-registered follow-up whose cue does not name the variable, so that the question is needed, blocking the cue from the question and definitions drops accuracy to chance: the value is not relayed through the carriers.
 The J-lens, which reads states through their effect on future outputs, finds nothing at the carriers that the logit lens misses.
+\textbf{(4) A pre-registered localisation of the read.}
+Blocking the cue from the needed operand token makes the model answer with the other variable's value, and blocking it only in the last quarter of the layers has the same effect, while blocking it at all earlier layers does not.
+The token after the operand, where the lenses read value-like content most clearly, can be blocked or overwritten with almost no effect.
+%NEEDINTRO
+A relation-swap test meant to show where the successor itself is formed was uninformative, because the models rarely compute predecessors; we report it as such.
 
-Together these results support \emph{just-in-time} rather than eager silent computation in small models, and they show that a lens signal before the output can be real, value-like and still unused.
+Together these results show that in small models a lens signal before the output can be real and value-like and still lie off the route the model takes to its answer: a late read of the written operand at the answer position.

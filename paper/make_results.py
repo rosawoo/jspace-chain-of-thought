@@ -142,7 +142,7 @@ def main_results():
     ci = lambda v, f="{:+.3f}": (f + " [" + f + ", " + f + "]").format(*v)
     tab = [r"\begin{tabular}{ll c cc c c c ccc}", r"\toprule",
            r" & & & \multicolumn{2}{c}{carriers, mid band (pre-reg.)} & carriers, late & cue `is' & & \multicolumn{3}{c}{patching: flip to donor}\\",
-           r"\cmidrule(lr){4-5}\cmidrule(lr){10-12}",
+           r"\cmidrule(lr){4-5}\cmidrule(lr){9-11}",
            r"model & dom. & acc & $N$ & $D$ & $N$ & $N$ peak & onset & car.$\leftarrow$cf & def.$\leftarrow$cf & cue$\leftarrow$oth.\\",
            r"\midrule"]
     worst_hi, ratios, cuemax_all, late_hi, late_ratio, ons, ons_half = 0.0, [], [], 0.0, [], [], []
@@ -291,7 +291,7 @@ def v32_results():
     bare_patch, b2_lo, b1_k0_vs_km, ko_dom = {}, [], [], []
     b1_pt, full_acc = [], []
     holm_p = []
-    n_cells = 0
+    n_cells, bare_models = 0, set()
     for t, _, disp in MODELS:
         for dm in DOMAINS:
             pb = R("results_v2", "bare", t, f"summary_{dm}.json")
@@ -305,6 +305,7 @@ def v32_results():
                 rows.append(" & ".join([disp, dm, f"{acc:.2f}"] + ["\\multicolumn{5}{c}{below gate}"]) + r"\\")
                 continue
             n_cells += 1
+            bare_models.add(t)
             pt = B["patch"]
             for k in ("head_other", "carrier_cf", "defs_cf"):
                 bare_patch.setdefault(k, []).append(pt[f"EMIT/{k}"])
@@ -370,6 +371,7 @@ def v32_results():
         m = len(holm_p)
         adj = [min(1.0, max((m - j) * holm_p[order[j]] for j in range(i + 1))) for i in range(m)]
         mac("bareNCells", str(n_cells), "{}")
+        mac("bareModels", str(len(bare_models)), "{}")
         mac("bareHolmSig", str(sum(a < 0.05 for a in adj)), "{}")
         mac("bareNkZeroBound", max(b1_k0_hi), "{:.3f}")
         mac("bareRatioPct", 100 * max(b1_ratio), "{:.1f}")
