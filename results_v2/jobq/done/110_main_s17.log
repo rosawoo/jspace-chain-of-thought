@@ -7,3 +7,24 @@ months 40/96 2259s
 months 48/96 2971s
 months 56/96 3404s
 months 64/96 3888s
+months 72/96 4404s
+months 80/96 4977s
+months 88/96 5792s
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.4791666666666667, "lp_ans": -2.250348678479592, "emitX": 0.5625, "mass": 0.6812431022990495}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.3020833333333333, "lp_ans": -2.61688080864648, "emitX": 0.4895833333333333, "mass": 0.5852748199831694}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "NEITHER", "need": "-", "acc": 0.8645833333333334, "lp_ans": -0.4586698490505417, "emitX": null, "mass": 0.0034902888916500765}
+letters 0/96 30s
+letters 8/96 285s
+letters 16/96 795s
+letters 24/96 1048s
+letters 32/96 1306s
+letters 40/96 1562s
+letters 48/96 1809s
+letters 56/96 1887s
+letters 64/96 1965s
+letters 72/96 2044s
+letters 80/96 2120s
+letters 88/96 2198s
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.375, "lp_ans": -2.1726869146029153, "emitX": 0.375, "mass": 0.9111870738367239}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 0.4375, "lp_ans": -2.1198141848047576, "emitX": 0.4375, "mass": 0.918828380604585}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 0.9166666666666666, "lp_ans": -0.4257370557946463, "emitX": null, "mass": 0.04587377169324706}

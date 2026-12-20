@@ -1,0 +1,1 @@
+.venv/bin/python -u -m jcot.run_fm2 --model HuggingFaceTB/SmolLM2-1.7B --lens results_v2/lenses/smollm2-1.7b_r24.pt,results_v2/lenses/smollm2-1.7b_l24.pt --n 96 --d 4 --outputs EMIT --patch --patch-n 48 --domains months,letters --split dev --out results_v2/main/s17
