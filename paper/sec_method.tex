@@ -9,7 +9,7 @@ J_\ell \;=\; \frac{1}{|S|}\sum_{p\in S}\;\sum_{t'\in S,\,t'\ge p} \frac{\partial
 \qquad \mathrm{lens}_\ell(h)=\mathrm{head}(J_\ell h),
 \label{eq:jlens}
 \end{equation}
-averaged over generic-text prompts, where $S$ is the set of valid positions (we use the reference settings: FineWeb prompts truncated to $128$ tokens, the first $16$ and the last position excluded, target = final block, fp32).
+averaged over generic-text prompts, where $S$ is the set of valid positions (we follow the reference implementation's settings: prompts truncated to $128$ tokens, the first $16$ and the last position excluded, target = final block; our fitting prompts are drawn from FineWeb \citep{penedo2024fineweb}, and fits run in fp32 for models up to 2B parameters and in bf16 for 3B models).
 The logit lens is $\mathrm{head}(h)$, i.e.\ $J_\ell=I$.
 
 \paragraph{Exact candidate-restricted rows.}

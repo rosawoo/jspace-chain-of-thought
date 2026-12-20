@@ -29,8 +29,8 @@ At every layer and position from the definitions onward we compute logit-lens an
 Primary statistic: the mean of $N$ (or $D$) over a fixed, pre-declared middle band of layers $[\lfloor L/4\rfloor,\lfloor 3L/4\rfloor)$, with item-bootstrap 95\% CIs; per-layer curves are shown in full.
 
 \paragraph{Causal tests (first 48 items per domain).}
-We re-run the needed-$P$ prompt with all block outputs at a set of positions replaced by those of a donor prompt (all layers):
+We re-run each \texttt{EMIT} prompt (both needs) with the block outputs at a set of positions replaced, at every layer, by those of a donor prompt:
 carriers $\leftarrow$ other-need prompt (does the carrier stream carry which value is needed?);
 carriers $\leftarrow$ counterfactual-definition prompt (does it carry the value itself?);
 and, as positive controls, the definition line $\leftarrow$ counterfactual (the answer should follow $X^\ast$) and the cue letter $\leftarrow$ other-need prompt (the answer should follow $X_Q$).
-We report the change in log-probability of the correct answer and the rate at which the top-1 output switches to the donor's answer.
+We report the change in log-probability of the correct answer and the rate at which the top-1 output equals the donor's answer (next to the same rate without patching); the two needs of an item are averaged before item-bootstrap CIs.

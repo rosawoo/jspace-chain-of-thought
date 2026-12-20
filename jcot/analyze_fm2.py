@@ -169,23 +169,31 @@ def analyze(run, domain, outs=("EMIT",), lenses=("zl", "zj", "zA", "zB"),
                                 n=len(v)) for k, v in beh.items()}
     # patching
     base = {(r["i"], r["out"], r["need"]): r for r in cells}
+    # one value per item and patch kind: the two needs (P, Q) of an item are averaged first, so the
+    # bootstrap resamples items (the unit of independence), not prompts
     P = {}
     for p in patches:
         b = base[(p["i"], p["out"], p["need"])]
         for src in ("other", "neither", "head_other", "cueletter_other", "carrier_cf", "defs_cf"):
             if src in p:
-                e = P.setdefault(f"{p['out']}/{src}", {"dlp": [], "dacc": [], "other_top1": []})
+                e = P.setdefault(f"{p['out']}/{src}", {}).setdefault(p["i"], {"dlp": [], "dacc": [], "flip": [], "flip0": []})
                 e["dlp"].append(p[src]["lp_ans"] - b["lp_ans"])
                 e["dacc"].append(int(p[src]["top1"] == b["ans_tok"]) - b["acc"])
-                if "other_tok" in p[src]:
-                    e["other_top1"].append(int(p[src]["top1"] == p[src]["other_tok"]))
-                elif "lp_other" in p[src]:
+                if "other_tok" in p[src]:          # counterfactual donors: donor answer stored
+                    e["flip"].append(int(p[src]["top1"] == p[src]["other_tok"]))
+                    e["flip0"].append(int(b["top1"] == p[src]["other_tok"]))   # clean rate, same donor answer
+                elif src in ("other", "head_other", "cueletter_other"):   # donor = other-need prompt
                     o = base[(p["i"], p["out"], "Q" if p["need"] == "P" else "P")]
-                    e["other_top1"].append(int(p[src]["top1"] == o["ans_tok"]))
-    res["patch"] = {k: dict(dlp=boot(v["dlp"]), dacc=boot(v["dacc"]),
-                            flip_to_other=(float(np.mean(v["other_top1"])) if v["other_top1"] else None),
-                            n=len(v["dlp"]))
-                    for k, v in P.items()}
+                    e["flip"].append(int(p[src]["top1"] == o["ans_tok"]))
+                    e["flip0"].append(int(b["top1"] == o["ans_tok"]))
+    res["patch"] = {}
+    for k, items in P.items():
+        per = {m: [float(np.mean(v[m])) for v in items.values() if v[m]] for m in ("dlp", "dacc", "flip", "flip0")}
+        res["patch"][k] = dict(dlp=boot(per["dlp"]), dacc=boot(per["dacc"]),
+                               flip_to_other=(float(np.mean(per["flip"])) if per["flip"] else None),
+                               flip_ci=(boot(per["flip"]) if per["flip"] else None),
+                               flip_clean=(float(np.mean(per["flip0"])) if per["flip0"] else None),
+                               n_items=len(items), n=sum(len(v["dlp"]) for v in items.values()))
     return res
 
 

@@ -186,34 +186,36 @@ def fig_layers(avail):
 
 
 def fig_patch(avail):
+    """Rate at which the top-1 output switches to the donor prompt's answer, per patch, with item-bootstrap CI."""
     if not avail:
         return
     kinds = [("EMIT/carrier_cf", "carriers $\\leftarrow$ cf. definition", INK2),
-             ("EMIT/other", "carriers $\\leftarrow$ other question", "#999999"),
-             ("EMIT/defs_cf", "definition line $\\leftarrow$ cf.", BLUE),
-             ("EMIT/cueletter_other", "cue letter $\\leftarrow$ other", ORANGE)]
+             ("EMIT/other", "carriers $\\leftarrow$ other question", "#aaaaaa"),
+             ("EMIT/defs_cf", "definition line $\\leftarrow$ cf. (control)", BLUE),
+             ("EMIT/cueletter_other", "cue letter $\\leftarrow$ other (control)", ORANGE)]
     fig, axes = plt.subplots(1, 2, figsize=(6.75, 1.9), sharey=True)
+    w = 0.8 / len(kinds)
     for i, dm in enumerate(DOMAINS):
         ax = axes[i]
-        w = 0.8 / len(kinds)
         for k, (key, lab, col) in enumerate(kinds):
-            xs, ys, lo, hi = [], [], [], []
+            xs, ys, err = [], [], [[], []]
             for j, (t, _, disp) in enumerate(avail):
                 P = summ(t, dm)["patch"].get(key)
-                if not P or P.get("flip_to_other") is None and key not in ("EMIT/other",):
-                    pass
                 if not P:
                     continue
+                m, lo, hi = P["flip_ci"]
                 xs.append(j + (k - 1.5) * w)
-                ys.append(P["dacc"][0])
-            # plot change in accuracy (fraction of items whose top-1 answer is lost)
-            ax.bar(xs, ys, width=w * 0.9, color=col, label=lab, edgecolor="white", linewidth=0.5)
-        ax.axhline(0, color=INK2, lw=0.4)
+                ys.append(m)
+                err[0].append(m - lo)
+                err[1].append(hi - m)
+            ax.bar(xs, ys, width=w * 0.85, color=col, label=lab, edgecolor="white", linewidth=0.5,
+                   yerr=err, error_kw=dict(lw=0.6, capsize=0, ecolor=INK))
         ax.set_xticks(range(len(avail)))
         ax.set_xticklabels([d for _, _, d in avail], rotation=30, ha="right")
+        ax.set_ylim(0, 1)
         ax.set_title(dm)
         ax.spines[["top", "right"]].set_visible(False)
-    axes[0].set_ylabel("$\\Delta$ accuracy (patched $-$ clean)")
+    axes[0].set_ylabel("output switches to donor answer")
     h, l = axes[0].get_legend_handles_labels()
     fig.legend(h, l, loc="lower center", ncol=4, frameon=False, bbox_to_anchor=(0.5, -0.22))
     fig.tight_layout()
@@ -231,7 +233,7 @@ def patch_numbers(avail):
             cuel.append(P["EMIT/cueletter_other"])
     if not car:
         return
-    mac("carCfMaxAbsDacc", max(abs(p["dacc"][1]) for p in car + [] ) if car else 0)
+    mac("carCfMaxAbsDacc", max(max(abs(p["dacc"][1]), abs(p["dacc"][2])) for p in car))
     mac("carCfMaxFlip", max(p["flip_to_other"] for p in car))
     mac("defsCfMinFlip", min(p["flip_to_other"] for p in defs))
     mac("cueLetterMinFlip", min(p["flip_to_other"] for p in cuel))
@@ -280,9 +282,16 @@ def head_checks():
             if m:
                 bf = any(k in m.group(1) for k in ("2.5-3B", "SmolLM3", "Falcon3"))
                 vals["bfloat16" if bf else "float32"].append(float(m.group(2)))
+    def bound(x):  # smallest 1-significant-digit number >= x
+        e = int(np.floor(np.log10(x)))
+        m = int(np.ceil(x / 10 ** e - 1e-12))
+        if m == 10:
+            m, e = 1, e + 1
+        return f"${m}\\times10^{{{e}}}$"
     if vals["float32"]:
-        mac("checkHeadMax", "$" + f"{max(vals['float32']):.0e}".replace("e-0", "\\times10^{-") + "}$")
-        mac("checkHeadMaxBf", "$" + f"{max(vals['bfloat16']):.0e}".replace("e-0", "\\times10^{-") + "}$")
+        mac("checkHeadMax", bound(max(vals["float32"])))
+    if vals["bfloat16"]:
+        mac("checkHeadMaxBf", bound(max(vals["bfloat16"])))
 
 
 if __name__ == "__main__":
