@@ -412,12 +412,14 @@ def boot_mean(x, n=4000, seed=0):
 def question_use(avail):
     """Behavioural question-use test (jcot.question_use): per item, average over the two needs."""
     rows, dm_, dn_, to_, tx_ = [], [], [], [], []
+    qu_models = set()
     for t, _, disp in avail:
         for dm in DOMAINS:
             p = R("results_v2", "question_use", t, f"{dm}.jsonl")
             if not os.path.exists(p):
-                open(R("paper", "tab_question.tex"), "w").write("\\textbf{??} (question-use results missing)\n")
-                return
+                print("question_use: missing", t, dm)
+                continue
+            qu_models.add(t)
             by = {}
             for r in jl(p):
                 by.setdefault(r["i"], {}).setdefault(r["cond"], []).append(r)
@@ -435,6 +437,9 @@ def question_use(avail):
              r"model & dom. & acc (matched) & $\Delta$acc swapped Q & $\Delta$acc no Q & other value (matched) & other value (swapped)\\",
              r"\midrule"] + rows + [r"\bottomrule", r"\end{tabular}"]
     open(R("paper", "tab_question.tex"), "w").write("\n".join(lines) + "\n")
+    if not rows:
+        return
+    mac("quModels", str(len(qu_models)), "{}")
     mac("quMismatchDeltaMin", min(dm_), "{:+.2f}")
     mac("quMismatchDeltaMax", max(dm_), "{:+.2f}")
     mac("quNoqDeltaMin", min(dn_), "{:+.2f}")
