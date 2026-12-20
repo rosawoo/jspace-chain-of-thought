@@ -1,0 +1,1 @@
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "lens": "none", "domains": "months,letters", "n": 24, "d": 4, "split": "dev", "seed": 0, "kshot": 3, "patch": false, "behaviour_only": true, "outputs": "EMIT,COMPOSE,LATE,LOOKUP", "out": "results_v2/pilot_fm2/beh_s17", "n_layers": 24, "d_model": 2048}

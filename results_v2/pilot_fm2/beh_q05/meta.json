@@ -1,0 +1,1 @@
+{"model": "Qwen/Qwen2.5-0.5B", "lens": "none", "domains": "months,letters", "n": 24, "d": 4, "split": "dev", "seed": 0, "kshot": 3, "patch": false, "behaviour_only": true, "out": "results_v2/pilot_fm2/beh_q05", "n_layers": 24, "d_model": 896}

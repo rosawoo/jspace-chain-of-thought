@@ -25,3 +25,5 @@ paper/*.blg
 paper/*.log
 paper/*.out
 paper/main.pdf
+*.partial
+results_v2/jobq/running_*

@@ -1,0 +1,27 @@
+00:06:17 start 010_pilot_read_q15
+00:12:35 end 010_pilot_read_q15 rc=0
+00:12:35 start 011_beh_q3
+00:20:09 end 011_beh_q3 rc=0
+00:20:09 start 012_beh_qw3
+00:36:21 end 012_beh_qw3 rc=0
+00:36:21 start 013_beh_s3
+00:43:20 end 013_beh_s3 rc=0
+00:43:20 start 014_beh_f3
+00:50:23 end 014_beh_f3 rc=0
+00:50:23 start 015_beh_g2
+00:58:23 end 015_beh_g2 rc=0
+00:58:23 start 016_check_heads
+00:58:48 end 016_check_heads rc=0
+00:58:48 start 017_check_heads2
+00:59:13 end 017_check_heads2 rc=0
+00:59:13 start 020_fit_s17_dm
+01:05:38 end 020_fit_s17_dm rc=0
+01:05:38 start 030_fit_q15_ml
+01:19:36 end 030_fit_q15_ml rc=0
+01:19:36 start 040_fit_s17_l
+01:33:49 end 040_fit_s17_l rc=0
+01:34:09 start 100_main_q15
+02:31:07 end 100_main_q15 rc=0
+02:31:07 start 110_main_s17
+04:53:06 end 110_main_s17 rc=0
+04:53:06 start 112_bare_q15

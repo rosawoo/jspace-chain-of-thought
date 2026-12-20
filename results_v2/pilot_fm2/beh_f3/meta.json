@@ -1,0 +1,1 @@
+{"model": "tiiuae/Falcon3-3B-Base", "lens": "none", "domains": "months,letters", "n": 24, "d": 4, "split": "dev", "seed": 0, "kshot": 3, "patch": false, "behaviour_only": true, "outputs": "EMIT,COMPOSE,LOOKUP", "patch_n": 1000000000, "no_cf": false, "out": "results_v2/pilot_fm2/beh_f3", "dtype": "bfloat16", "n_layers": 22, "d_model": 3072}

@@ -1,0 +1,1 @@
+{"model": "Qwen/Qwen2.5-1.5B", "lens": "results_v2/pilot_fm2/q15_lens4.pt", "domains": "months", "n": 32, "d": 4, "split": "dev", "seed": 0, "kshot": 3, "patch": true, "behaviour_only": false, "outputs": "EMIT", "out": "results_v2/pilot_fm2/read_q15", "dtype": "float32", "n_layers": 28, "d_model": 1536}
