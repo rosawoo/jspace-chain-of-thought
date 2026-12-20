@@ -1,0 +1,3 @@
+Qwen/Qwen3-1.7B-Base kind=rmsnorm scalar=1.000000 max_rel_err=3.37e-07
+HuggingFaceTB/SmolLM3-3B-Base kind=rmsnorm scalar=1.000058 max_rel_err=4.00e-03
+tiiuae/Falcon3-3B-Base kind=rmsnorm scalar=1.000086 max_rel_err=2.46e-03

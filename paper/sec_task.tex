@@ -1,0 +1,36 @@
+\section{A question-first paradigm for silent one-hop computation}
+\label{sec:task}
+
+\paragraph{Items.}
+Each item defines two variables by one successor step in a test domain (months, cyclic; or letters, with A, I, P, Q excluded),
+\begin{center}
+\small\texttt{P is the month after March. Q is the month after September.}
+\end{center}
+so the computed values $X_P=\text{April}$ and $X_Q=\text{October}$ never appear in the prompt.
+The question is asked \emph{before} the definitions (\texttt{Find P.}), followed by $d=4$ neutral carrier sentences and the cue \texttt{Answer: P is}; the model must emit $X_P$ as its next token.
+Three in-context exemplars from the \emph{other} domain (letters for a months test and vice versa) demonstrate the format, so no candidate token of the test domain occurs anywhere except as an operand.
+Constraints (all asserted in code): $X_P$ and $X_Q$ are at least two steps apart, and no successor of one value equals the other value or its operand; $X_P$ is stratified uniformly over admissible values; definition order is counterbalanced; carrier sentences are sampled per item from a pool disjoint from the exemplar carriers; dev and test splits use disjoint carrier pools and item seeds.
+
+\paragraph{Three minimal contrasts.}
+All contrasts are within item and hold every token outside the manipulated span fixed.
+\emph{Need} swaps one letter in the instruction and cue (\texttt{Find P.} vs.\ \texttt{Find Q.}); carrier tokens are identical and at identical positions.
+For a readout $Z_c(v)$ of value $v$ in cell $c$ we report the symmetrised need effect
+\[
+N=\tfrac12\big[(Z_{P}(X_P)-Z_{Q}(X_P))+(Z_{Q}(X_Q)-Z_{P}(X_Q))\big],
+\]
+which cancels value priors, operand presence, position and definition order.
+\emph{Definition} replaces the needed variable's operand by a fresh one (same token length; need fixed), changing its value $X\to X^\ast$; $D$ is the analogous symmetrised contrast on $X$ and $X^\ast$.
+\emph{Neither} asks for the name of the first variable, so neither value is needed.
+
+\paragraph{Readouts.}
+At every layer and position from the definitions onward we compute logit-lens and J-lens scores for the candidate set and $z$-score them across candidates (exact for the J-lens; \cref{sec:method}).
+\emph{Carrier} readouts average over carrier tokens, after dropping any position where, in \emph{any} cell of the item, the model's own next-token top-10 contains a surface form of an item-relevant value (both values, both operands, counterfactual values); the same positions are used in all cells.
+\emph{Cue} readouts are taken at the last three positions (\texttt{:}, \texttt{P}, \texttt{is}).
+Primary statistic: the mean of $N$ (or $D$) over a fixed, pre-declared middle band of layers $[\lfloor L/4\rfloor,\lfloor 3L/4\rfloor)$, with item-bootstrap 95\% CIs; per-layer curves are shown in full.
+
+\paragraph{Causal tests (first 48 items per domain).}
+We re-run the needed-$P$ prompt with all block outputs at a set of positions replaced by those of a donor prompt (all layers):
+carriers $\leftarrow$ other-need prompt (does the carrier stream carry which value is needed?);
+carriers $\leftarrow$ counterfactual-definition prompt (does it carry the value itself?);
+and, as positive controls, the definition line $\leftarrow$ counterfactual (the answer should follow $X^\ast$) and the cue letter $\leftarrow$ other-need prompt (the answer should follow $X_Q$).
+We report the change in log-probability of the correct answer and the rate at which the top-1 output switches to the donor's answer.

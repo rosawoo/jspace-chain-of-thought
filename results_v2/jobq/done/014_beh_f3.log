@@ -1,0 +1,21 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+months 0/24 8s
+months 8/24 73s
+months 16/24 140s
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.75, "lp_ans": -1.1836168865362804, "emitX": 0.75, "mass": 0.8471619014938673}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.8333333333333334, "lp_ans": -1.031620221833388, "emitX": 0.8333333333333334, "mass": 0.8360428561766943}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "months", "out": "COMPOSE", "need": "P", "acc": 0.16666666666666666, "lp_ans": -2.41847874969244, "emitX": 0.7916666666666666, "mass": 0.7476227208971977}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "months", "out": "COMPOSE", "need": "Q", "acc": 0.25, "lp_ans": -1.918552632133166, "emitX": 0.4166666666666667, "mass": 0.8385418107112249}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "months", "out": "LOOKUP", "need": "P", "acc": 0.25, "lp_ans": -1.7697005377461512, "emitX": 0.25, "mass": 0.017866529087768868}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "months", "out": "LOOKUP", "need": "Q", "acc": 0.2916666666666667, "lp_ans": -1.621396042406559, "emitX": 0.2916666666666667, "mass": 0.024320049968082458}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "months", "out": "NEITHER", "need": "-", "acc": 0.9166666666666666, "lp_ans": -0.23636817575121918, "emitX": null, "mass": 0.019305175471041974}
+letters 0/24 8s
+letters 8/24 71s
+letters 16/24 137s
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "letters", "out": "EMIT", "need": "P", "acc": 1.0, "lp_ans": -0.6404356608788172, "emitX": 1.0, "mass": 0.9168314561247826}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 0.8333333333333334, "lp_ans": -0.773233142370979, "emitX": 0.8333333333333334, "mass": 0.9445272659262022}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "letters", "out": "COMPOSE", "need": "P", "acc": 0.0, "lp_ans": -3.6658530980348587, "emitX": 0.25, "mass": 0.7894691377878189}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "letters", "out": "COMPOSE", "need": "Q", "acc": 0.041666666666666664, "lp_ans": -3.2107476393381753, "emitX": 0.375, "mass": 0.9507362196842829}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "letters", "out": "LOOKUP", "need": "P", "acc": 0.375, "lp_ans": -1.611132833485802, "emitX": 0.25, "mass": 0.028828613673492025}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "letters", "out": "LOOKUP", "need": "Q", "acc": 0.3333333333333333, "lp_ans": -1.4976691156625748, "emitX": 0.125, "mass": 0.03226874570827931}
+{"model": "tiiuae/Falcon3-3B-Base", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 0.9583333333333334, "lp_ans": -0.20089380031762025, "emitX": null, "mass": 0.02695391480422889}

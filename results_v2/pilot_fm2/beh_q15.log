@@ -1,0 +1,20 @@
+months 0/24 13s
+months 8/24 118s
+months 16/24 220s
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.7083333333333334, "lp_ans": -0.8550944694628319, "emitX": 0.7083333333333334, "mass": 0.9728655417760214}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.6666666666666666, "lp_ans": -1.3398482004801433, "emitX": 0.6666666666666666, "mass": 0.9665840740005175}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "COMPOSE", "need": "P", "acc": 0.16666666666666666, "lp_ans": -2.455424149831136, "emitX": 0.6666666666666666, "mass": 0.8293005426724752}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "COMPOSE", "need": "Q", "acc": 0.125, "lp_ans": -2.404918685555458, "emitX": 0.75, "mass": 0.8048985650142034}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "LATE", "need": "P", "acc": 0.125, "lp_ans": -2.5027427673339844, "emitX": 0.041666666666666664, "mass": 0.8784507935245832}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "LATE", "need": "Q", "acc": 0.125, "lp_ans": -2.5498140205939612, "emitX": 0.125, "mass": 0.8646684934695562}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.401623641140759, "emitX": null, "mass": 0.03430758751831794}
+letters 0/24 13s
+letters 8/24 113s
+letters 16/24 211s
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.7916666666666666, "lp_ans": -1.1538312571744125, "emitX": 0.7916666666666666, "mass": 0.910283143321673}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 0.875, "lp_ans": -0.9832729498545328, "emitX": 0.9583333333333334, "mass": 0.8963442891836166}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "COMPOSE", "need": "P", "acc": 0.0, "lp_ans": -4.249358922243118, "emitX": 0.041666666666666664, "mass": 0.6195558371643225}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "COMPOSE", "need": "Q", "acc": 0.0, "lp_ans": -3.4458660980065665, "emitX": 0.08333333333333333, "mass": 0.944830872118473}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "LATE", "need": "P", "acc": 0.0, "lp_ans": -3.143286406993866, "emitX": 0.125, "mass": 0.8558946972091993}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "LATE", "need": "Q", "acc": 0.125, "lp_ans": -3.1069025894006095, "emitX": 0.2916666666666667, "mass": 0.8679886534810066}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.3749009445309639, "emitX": null, "mass": 0.0579508647788316}

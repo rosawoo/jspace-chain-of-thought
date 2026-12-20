@@ -69,6 +69,8 @@ def zbar(by_i, lens, seg, sid, dom):
         z = s[lens].float()
         if seg == "cue_last":
             out[c] = z[:, -1].numpy()
+        elif seg.startswith("cue-"):
+            out[c] = z[:, -int(seg[4:])].numpy()
         else:
             k = [j for j, lab in enumerate(r["labels"]) if lab == seg]
             out[c] = z[:, k].mean(1).numpy()
@@ -112,7 +114,8 @@ def boot(x, n=4000, seed=0):
     return float(x.mean()), float(np.percentile(m, 2.5)), float(np.percentile(m, 97.5))
 
 
-def analyze(run, domain, outs=("EMIT",), lenses=("zl", "zj"), segs=("carrier", "defs", "cue_last"),
+def analyze(run, domain, outs=("EMIT",), lenses=("zl", "zj", "zA", "zB"),
+            segs=("carrier", "defs", "cue_last", "cue-2", "cue-3"),
             ks=range(-3, 4)):
     meta, cells, patches, store = load(run, domain)
     tok = transformers.AutoTokenizer.from_pretrained(meta["model"])

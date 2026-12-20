@@ -1,0 +1,21 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+months 0/24 8s
+months 8/24 73s
+months 16/24 139s
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.75, "lp_ans": -1.0687698312103748, "emitX": 0.75, "mass": 0.9723873510956764}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.7083333333333334, "lp_ans": -0.9444419148688515, "emitX": 0.7083333333333334, "mass": 0.9738939528663954}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "months", "out": "COMPOSE", "need": "P", "acc": 0.16666666666666666, "lp_ans": -1.984151432911555, "emitX": 0.6666666666666666, "mass": 0.9310897067189217}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "months", "out": "COMPOSE", "need": "Q", "acc": 0.16666666666666666, "lp_ans": -1.6812758694092433, "emitX": 0.625, "mass": 0.9457509890198708}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "months", "out": "LOOKUP", "need": "P", "acc": 0.375, "lp_ans": -1.4854313159982364, "emitX": 0.2916666666666667, "mass": 0.036935308870549}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "months", "out": "LOOKUP", "need": "Q", "acc": 0.4166666666666667, "lp_ans": -1.3751174385348957, "emitX": 0.4166666666666667, "mass": 0.040251402805248894}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "months", "out": "NEITHER", "need": "-", "acc": 0.9166666666666666, "lp_ans": -0.14915502882407358, "emitX": null, "mass": 0.011802453690809974}
+letters 0/24 8s
+letters 8/24 74s
+letters 16/24 138s
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.8333333333333334, "lp_ans": -0.6901339933586618, "emitX": 0.875, "mass": 0.941972496608893}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 1.0, "lp_ans": -0.24132990588744482, "emitX": 1.0, "mass": 0.9778764570752779}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "letters", "out": "COMPOSE", "need": "P", "acc": 0.041666666666666664, "lp_ans": -3.5871938268343606, "emitX": 0.4583333333333333, "mass": 0.9168723473946253}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "letters", "out": "COMPOSE", "need": "Q", "acc": 0.041666666666666664, "lp_ans": -3.3606775949398675, "emitX": 0.7916666666666666, "mass": 0.9625867754220963}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "letters", "out": "LOOKUP", "need": "P", "acc": 0.3333333333333333, "lp_ans": -1.4187812109788258, "emitX": 0.4166666666666667, "mass": 0.0072087290839893585}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "letters", "out": "LOOKUP", "need": "Q", "acc": 0.2916666666666667, "lp_ans": -1.4635618329048157, "emitX": 0.2916666666666667, "mass": 0.01336207652760398}
+{"model": "HuggingFaceTB/SmolLM3-3B-Base", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.10882927725712459, "emitX": null, "mass": 0.010654533087896803}

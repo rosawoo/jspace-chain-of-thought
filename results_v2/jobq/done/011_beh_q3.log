@@ -1,0 +1,21 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+months 0/24 7s
+months 8/24 62s
+months 16/24 129s
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.9583333333333334, "lp_ans": -0.48605862508217496, "emitX": 1.0, "mass": 0.8816334158182144}
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.875, "lp_ans": -0.940782435859243, "emitX": 0.9166666666666666, "mass": 0.788414349158605}
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "COMPOSE", "need": "P", "acc": 0.0, "lp_ans": -2.3463823149601617, "emitX": 0.9166666666666666, "mass": 0.9517568672696749}
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "COMPOSE", "need": "Q", "acc": 0.041666666666666664, "lp_ans": -1.8969413364926975, "emitX": 0.9583333333333334, "mass": 0.9692690049608549}
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "LOOKUP", "need": "P", "acc": 0.375, "lp_ans": -1.357283557454745, "emitX": 0.25, "mass": 0.003400661087653134}
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "LOOKUP", "need": "Q", "acc": 0.4583333333333333, "lp_ans": -1.33590563138326, "emitX": 0.375, "mass": 0.002620873859996209}
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.15245896531268954, "emitX": null, "mass": 0.0017073934211282449}
+letters 0/24 6s
+letters 8/24 92s
+letters 16/24 153s
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.9583333333333334, "lp_ans": -0.41272680678715307, "emitX": 1.0, "mass": 0.8970386410752932}
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 1.0, "lp_ans": -0.3810737195114295, "emitX": 1.0, "mass": 0.9240937208135923}
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "COMPOSE", "need": "P", "acc": 0.0, "lp_ans": -2.7991863936185837, "emitX": 0.875, "mass": 0.8851294070482254}
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "COMPOSE", "need": "Q", "acc": 0.0, "lp_ans": -2.657400960723559, "emitX": 0.7916666666666666, "mass": 0.939137876033783}
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "LOOKUP", "need": "P", "acc": 0.375, "lp_ans": -1.479098097110788, "emitX": 0.25, "mass": 0.006751307281471479}
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "LOOKUP", "need": "Q", "acc": 0.3333333333333333, "lp_ans": -1.4721618294715881, "emitX": 0.4583333333333333, "mass": 0.00492729879624676}
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.12961942221348485, "emitX": null, "mass": 0.004909898266002226}

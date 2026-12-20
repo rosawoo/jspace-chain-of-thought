@@ -1,0 +1,3 @@
+Qwen/Qwen2.5-1.5B kind=rmsnorm scalar=1.000000 max_rel_err=7.21e-07
+HuggingFaceTB/SmolLM2-1.7B kind=rmsnorm scalar=1.000000 max_rel_err=3.49e-07
+Qwen/Qwen2.5-3B kind=rmsnorm scalar=0.999814 max_rel_err=3.52e-03

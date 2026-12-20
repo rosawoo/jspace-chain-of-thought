@@ -1,0 +1,16 @@
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Lenses.}
+The logit lens \citep{nostalgebraist2020logitlens} and tuned lens \citep{belrose2023tuned} read intermediate states through the unembedding; future-token probes show that states also predict tokens several steps ahead \citep{pal2023futurelens,wu2024planahead}.
+The J-lens \citep{gurnee2026verbalizable} averages the Jacobian from an intermediate state to present and future final states.
+Its reference implementation seeds one-hot cotangents at all target positions, and \citet{wang2026cotcache} prove this yields exact rows of $J_\ell$; we use the same linearity with dense candidate cotangents.
+Candidate-set readouts have previously been taken from a fully fitted $J$ \citep{oneill2026entityjspace,lin2026keepinmind,dimofte2026loudness}.
+Self-only and future-only lens variants \citep{gurnee2026verbalizable}, the concentration of Jacobian energy on diagonal and broadcast position pairs \citep{yan2026shorthorizons}, and lag-weighted $\omega$-lenses \citep{ostrow2026mathematical} motivate our additive lag decomposition, which attributes a readout to self vs.\ future positions without altering the lens.
+
+\paragraph{When are silent intermediates computed?}
+Latent multi-hop reasoning is limited and often resolved late in depth \citep{yang2024latentmultihop,biran2024hopping,balesni2024twohop}.
+\citet{kudo2024thinktotalk} place the question last and find that an unneeded variable is poorly decodable before the chain of thought.
+\citet{gurnee2026verbalizable} show that a question preceding a passage changes what enters J-space while it is read, in a frontier model.
+J-readable content can nevertheless be causally inert away from the output \citep{oneill2026entityjspace}, and silently computed sub-answers are often not relayed through intermediate positions \citep{shalevmerin2026copied}; \citet{zahedi2026microlens} report a readable but unused bridge entity.
+We combine a question-first need manipulation with exact lens readouts and carrier patching, across several open model families.

@@ -1,0 +1,24 @@
+months 0/24 21s
+months 8/24 184s
+months 16/24 344s
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.5833333333333334, "lp_ans": -2.157794994612535, "emitX": 0.6666666666666666, "mass": 0.7259129124383131}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.4166666666666667, "lp_ans": -2.748112514615059, "emitX": 0.5, "mass": 0.5579956170792381}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "COMPOSE", "need": "P", "acc": 0.125, "lp_ans": -2.9780475993951163, "emitX": 0.4583333333333333, "mass": 0.6251897153755029}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "COMPOSE", "need": "Q", "acc": 0.0, "lp_ans": -2.9907272855440774, "emitX": 0.4583333333333333, "mass": 0.671470582485199}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "LATE", "need": "P", "acc": 0.0, "lp_ans": -3.87637197971344, "emitX": 0.25, "mass": 0.3799182108292977}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "LATE", "need": "Q", "acc": 0.0, "lp_ans": -4.143662224213283, "emitX": 0.20833333333333334, "mass": 0.38869998541971046}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "LOOKUP", "need": "P", "acc": 0.2916666666666667, "lp_ans": -1.7264125843842824, "emitX": 0.25, "mass": 0.04595367354340851}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "LOOKUP", "need": "Q", "acc": 0.125, "lp_ans": -1.6312850291530292, "emitX": 0.3333333333333333, "mass": 0.0331028557557147}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "NEITHER", "need": "-", "acc": 0.8333333333333334, "lp_ans": -0.49731639834741753, "emitX": null, "mass": 0.0030476887283536294}
+letters 0/24 20s
+letters 8/24 194s
+letters 16/24 356s
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.2916666666666667, "lp_ans": -2.202773372332255, "emitX": 0.2916666666666667, "mass": 0.9079444160064062}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 0.375, "lp_ans": -2.188195372621218, "emitX": 0.375, "mass": 0.9121048549811045}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "COMPOSE", "need": "P", "acc": 0.041666666666666664, "lp_ans": -3.241075242559115, "emitX": 0.375, "mass": 0.8563328310847282}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "COMPOSE", "need": "Q", "acc": 0.08333333333333333, "lp_ans": -2.9259457935889563, "emitX": 0.3333333333333333, "mass": 0.8955646405617396}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "LATE", "need": "P", "acc": 0.0, "lp_ans": -3.4248157143592834, "emitX": 0.375, "mass": 0.885811485350132}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "LATE", "need": "Q", "acc": 0.0, "lp_ans": -3.357844650745392, "emitX": 0.25, "mass": 0.9117157210906347}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "LOOKUP", "need": "P", "acc": 0.375, "lp_ans": -1.5149501040577888, "emitX": 0.16666666666666666, "mass": 0.01665827068791259}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "LOOKUP", "need": "Q", "acc": 0.16666666666666666, "lp_ans": -1.6595686823129654, "emitX": 0.16666666666666666, "mass": 0.013934989062060291}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 0.9166666666666666, "lp_ans": -0.4449644548197587, "emitX": null, "mass": 0.05152920117446532}

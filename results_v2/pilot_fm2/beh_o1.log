@@ -1,0 +1,25 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+months 0/24 15s
+months 8/24 128s
+months 16/24 237s
+{"model": "allenai/OLMo-2-0425-1B", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.0, "lp_ans": -4.1642899215221405, "emitX": 0.3333333333333333, "mass": 0.17934019413466254}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.0, "lp_ans": -4.131439030170441, "emitX": 0.3333333333333333, "mass": 0.17732312677738568}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "months", "out": "COMPOSE", "need": "P", "acc": 0.08333333333333333, "lp_ans": -2.7740509609381356, "emitX": 0.25, "mass": 0.7634404376149178}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "months", "out": "COMPOSE", "need": "Q", "acc": 0.0, "lp_ans": -2.565934201081594, "emitX": 0.5, "mass": 0.8439497301975886}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "months", "out": "LATE", "need": "P", "acc": 0.0, "lp_ans": -3.049063970645269, "emitX": 0.125, "mass": 0.6072932456930479}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "months", "out": "LATE", "need": "Q", "acc": 0.041666666666666664, "lp_ans": -2.998104522625605, "emitX": 0.041666666666666664, "mass": 0.6254064030945301}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "months", "out": "LOOKUP", "need": "P", "acc": 0.16666666666666666, "lp_ans": -1.787069929142793, "emitX": 0.2916666666666667, "mass": 0.0750197780628999}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "months", "out": "LOOKUP", "need": "Q", "acc": 0.3333333333333333, "lp_ans": -1.6031222914656003, "emitX": 0.3333333333333333, "mass": 0.06657252196843426}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "months", "out": "NEITHER", "need": "-", "acc": 0.8333333333333334, "lp_ans": -0.5880266396949688, "emitX": null, "mass": 0.004088724042958347}
+letters 0/24 15s
+letters 8/24 130s
+letters 16/24 247s
+{"model": "allenai/OLMo-2-0425-1B", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.125, "lp_ans": -4.080270856618881, "emitX": 0.375, "mass": 0.2006702192593366}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 0.5416666666666666, "lp_ans": -2.389585650215546, "emitX": 0.8333333333333334, "mass": 0.347326726342241}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "letters", "out": "COMPOSE", "need": "P", "acc": 0.0, "lp_ans": -3.547188848257065, "emitX": 0.08333333333333333, "mass": 0.7198319509625435}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "letters", "out": "COMPOSE", "need": "Q", "acc": 0.16666666666666666, "lp_ans": -3.2460345973571143, "emitX": 0.08333333333333333, "mass": 0.8369038502375284}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "letters", "out": "LATE", "need": "P", "acc": 0.08333333333333333, "lp_ans": -3.9437573303778968, "emitX": 0.0, "mass": 0.6818734084566435}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "letters", "out": "LATE", "need": "Q", "acc": 0.0, "lp_ans": -4.129453132549922, "emitX": 0.0, "mass": 0.7003930260737737}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "letters", "out": "LOOKUP", "need": "P", "acc": 0.375, "lp_ans": -1.642052985727787, "emitX": 0.25, "mass": 0.03101414191769436}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "letters", "out": "LOOKUP", "need": "Q", "acc": 0.041666666666666664, "lp_ans": -2.043848601480325, "emitX": 0.3333333333333333, "mass": 0.0326851064649721}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 0.7083333333333334, "lp_ans": -0.5660724261154731, "emitX": null, "mass": 0.02540372486691922}

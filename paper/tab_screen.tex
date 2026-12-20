@@ -1,0 +1,18 @@
+\begin{tabular}{lcccccccc}
+\toprule
+ & \multicolumn{4}{c}{months} & \multicolumn{4}{c}{letters}\\
+\cmidrule(lr){2-5}\cmidrule(lr){6-9}
+model & EMIT & COMP & COMP$\to X$ & LOOK & EMIT & COMP & COMP$\to X$ & LOOK\\
+\midrule
+SmolLM2-360M & 0.00 & 0.06 & 0.33 & 0.17 & 0.00 & 0.02 & 0.02 & 0.23\\
+Qwen2.5-0.5B & 0.19 & 0.10 & 0.35 & -- & 0.08 & 0.12 & 0.06 & --\\
+OLMo-2-1B & 0.00 & 0.04 & 0.38 & 0.25 & \textbf{0.33} & 0.08 & 0.08 & 0.21\\
+Qwen2.5-1.5B & \textbf{0.69} & 0.15 & 0.71 & -- & \textbf{0.83} & 0.00 & 0.06 & --\\
+SmolLM2-1.7B & \textbf{0.50} & 0.06 & 0.46 & 0.21 & \textbf{0.33} & 0.06 & 0.35 & 0.27\\
+Qwen3-1.7B & \textbf{0.88} & 0.21 & 0.75 & 0.31 & \textbf{0.90} & 0.06 & 0.33 & 0.38\\
+Granite-3.3-2B & -- & -- & -- & -- & -- & -- & -- & --\\
+Qwen2.5-3B & \textbf{0.92} & 0.02 & 0.94 & 0.42 & \textbf{0.98} & 0.00 & 0.83 & 0.35\\
+SmolLM3-3B & \textbf{0.73} & 0.17 & 0.65 & 0.40 & \textbf{0.92} & 0.04 & 0.62 & 0.31\\
+Falcon3-3B & \textbf{0.79} & 0.21 & 0.60 & 0.27 & \textbf{0.92} & 0.02 & 0.31 & 0.35\\
+\bottomrule
+\end{tabular}

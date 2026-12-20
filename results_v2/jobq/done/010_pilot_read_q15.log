@@ -1,0 +1,7 @@
+months 0/32 12s
+months 8/32 102s
+months 16/32 193s
+months 24/32 287s
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.84375, "lp_ans": -0.7954215581994504, "emitX": 0.84375, "mass": 0.9714049380272627}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.75, "lp_ans": -1.2889885446056724, "emitX": 0.75, "mass": 0.9652310311794281}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.36649928567931056, "emitX": null, "mass": 0.03425587906895089}

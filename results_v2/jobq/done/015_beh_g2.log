@@ -1,0 +1,21 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+months 0/24 9s
+months 8/24 102s
+months 16/24 180s
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.041666666666666664, "lp_ans": -3.8922637601693473, "emitX": 0.16666666666666666, "mass": 0.3123529485504453}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.0, "lp_ans": -4.049037933349609, "emitX": 0.16666666666666666, "mass": 0.23561785013104478}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "months", "out": "COMPOSE", "need": "P", "acc": 0.041666666666666664, "lp_ans": -2.9254633585611978, "emitX": 0.375, "mass": 0.6495472801228365}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "months", "out": "COMPOSE", "need": "Q", "acc": 0.125, "lp_ans": -2.488478422164917, "emitX": 0.3333333333333333, "mass": 0.6971916655699412}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "months", "out": "LOOKUP", "need": "P", "acc": 0.4166666666666667, "lp_ans": -1.4520942469437916, "emitX": 0.25, "mass": 0.043067786823182054}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "months", "out": "LOOKUP", "need": "Q", "acc": 0.16666666666666666, "lp_ans": -1.66652400046587, "emitX": 0.20833333333333334, "mass": 0.04427046256023459}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "months", "out": "NEITHER", "need": "-", "acc": 0.875, "lp_ans": -0.4266419727355242, "emitX": null, "mass": 0.0009594130781351851}
+letters 0/24 9s
+letters 8/24 77s
+letters 16/24 145s
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.25, "lp_ans": -3.0138266533613205, "emitX": 0.375, "mass": 0.6183249289169908}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 0.3333333333333333, "lp_ans": -2.796119381984075, "emitX": 0.2916666666666667, "mass": 0.6723417382066449}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "letters", "out": "COMPOSE", "need": "P", "acc": 0.0, "lp_ans": -3.3087676664193473, "emitX": 0.08333333333333333, "mass": 0.8413950627048811}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "letters", "out": "COMPOSE", "need": "Q", "acc": 0.0, "lp_ans": -3.1151960690816245, "emitX": 0.2916666666666667, "mass": 0.891897089779377}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "letters", "out": "LOOKUP", "need": "P", "acc": 0.25, "lp_ans": -1.619150107105573, "emitX": 0.3333333333333333, "mass": 0.07839396716250728}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "letters", "out": "LOOKUP", "need": "Q", "acc": 0.08333333333333333, "lp_ans": -1.7624627277255058, "emitX": 0.20833333333333334, "mass": 0.07881702833886568}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 0.9583333333333334, "lp_ans": -0.33627311621482175, "emitX": null, "mass": 0.00934268357620264}
