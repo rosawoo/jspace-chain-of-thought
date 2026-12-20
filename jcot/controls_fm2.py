@@ -267,7 +267,8 @@ def main():
         summ = dict(domain=domain, n=len(recs), skipped=skipped)
         for kk in recs[0]:
             if isinstance(recs[0][kk], dict) and "top1" in recs[0][kk] and not kk.startswith(("bin_", "ge_")):
-                summ[kk] = round(sum(r[kk]["top1"] == r["ans_tok"] for r in recs) / len(recs), 3)
+                rr = [r for r in recs if kk in r]
+                summ[kk] = round(sum(r[kk]["top1"] == r["ans_tok"] for r in rr) / len(rr), 3)
         tp = [r for r in recs if "tp_On_all" in r and r["clean"]["top1"] == r["ans_tok"]
               and r["rel_clean"]["top1"] == r["x2_tok"]]
         if tp:

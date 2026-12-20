@@ -1,0 +1,1 @@
+{"model": "Qwen/Qwen2.5-1.5B", "domains": "months,letters", "n": 64, "n_use": 32, "d": 4, "split": "test", "seed": 0, "kshot": 3, "dtype": "float32", "rel": "before", "rel_domains": "months,letters", "parts": "A,B,C", "out": "results_v2/controls/q15", "n_layers": 28, "bins": [0, 4, 7, 10, 14, 18, 21, 24, 28], "cuts": [7, 14, 21]}

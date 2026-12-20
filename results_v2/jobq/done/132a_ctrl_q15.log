@@ -1,2 +1,41 @@
 eligible: months,letters
 months before {'n': 14, 'acc': 0.2857142857142857, 'other': 0.21428571428571427}
+months two_after {'n': 32, 'acc': 0.0, 'other': 0.0}
+months two_before {'n': 8, 'acc': 0.0, 'other': 0.0}
+letters before {'n': 12, 'acc': 0.4166666666666667, 'other': 0.16666666666666666}
+letters two_after {'n': 32, 'acc': 0.125, 'other': 0.03125}
+letters two_before {'n': 6, 'acc': 0.0, 'other': 0.0}
+transplant relation: before months,letters
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+/home/user/jspace-chain-of-thought/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py:1799: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen2ForCausalLM.forward`. Use `cache` instead.
+  return forward_call(*args, **kwargs)
+months 0/32 37s skipped={'rel': 2}
+months 4/32 191s skipped={'rel': 6}
+months 8/32 307s skipped={'rel': 12}
+months 12/32 473s skipped={'rel': 14}
+months 16/32 588s skipped={'rel': 20}
+months 20/32 705s skipped={'rel': 26}
+months 24/32 821s skipped={'rel': 32}
+months 28/32 963s skipped={'rel': 36}
+{"domain": "months", "n": 64, "skipped": {"rel": 38}, "clean": 0.5, "full_mask": 0.5, "ko_On": 0.0, "ko_Oo": 0.859, "ko_Nn": 0.328, "ko_Vn": 0.5, "ko_Amatch": 0.484, "ko_Rand0": 0.5, "ko_Rand1": 0.5, "ko_Rand2": 0.516, "lt_On_7": 0.5, "lt_On_14": 0.5, "lt_On_21": 0.531, "rel_clean_x2": 0.346, "n_tp": 6, "sw_tp_On_all": 0.667, "sw_tp_On_lt_7": 0.167, "sw_tp_On_lt_14": 0.833, "sw_tp_On_lt_21": 0.667, "sw_tp_On_ge_7": 0.667, "sw_tp_On_ge_14": 0.667, "sw_tp_On_ge_21": 0.667, "sw_tp_Pn_all": 0.0, "sw_tp_Pn_lt_7": 0.0, "sw_tp_Pn_lt_14": 0.0, "sw_tp_Pn_lt_21": 0.0, "sw_tp_Pn_ge_7": 0.0, "sw_tp_Pn_ge_14": 0.0, "sw_tp_Pn_ge_21": 0.0}
+letters 0/32 58s skipped={}
+letters 4/32 200s skipped={'rel': 4}
+letters 8/32 387s skipped={'rel': 4}
+letters 12/32 571s skipped={'rel': 4}
+letters 16/32 711s skipped={'rel': 8}
+letters 20/32 850s skipped={'rel': 12}
+letters 24/32 925s skipped={'rel': 20}
+letters 28/32 1026s skipped={'rel': 26}
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/jspace-chain-of-thought/jcot/controls_fm2.py", line 304, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/jspace-chain-of-thought/jcot/controls_fm2.py", line 270, in main
+    summ[kk] = round(sum(r[kk]["top1"] == r["ans_tok"] for r in recs) / len(recs), 3)
+                     ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jspace-chain-of-thought/jcot/controls_fm2.py", line 270, in <genexpr>
+    summ[kk] = round(sum(r[kk]["top1"] == r["ans_tok"] for r in recs) / len(recs), 3)
+                         ~^^^^
+KeyError: 'rel_clean'
