@@ -1,0 +1,27 @@
+{
+ "selection/main": {
+  "n_items": 96,
+  "acc": 0.9375,
+  "paired": 0.8854166666666666,
+  "sensitivity": 0.96875,
+  "cond_select": 0.9836065573770492,
+  "n_cond": 183,
+  "first_def": 0.46875,
+  "other_value": 0.015625
+ },
+ "logodds": {},
+ "ratio": {},
+ "both": {},
+ "cluster": {},
+ "onset": {
+  "main": {
+   "L": 36,
+   "first": 27,
+   "first_rel": 0.7777777777777778,
+   "persist": 27,
+   "persist_rel": 0.7777777777777778,
+   "band_end": 27
+  },
+  "bare": null
+ }
+}
