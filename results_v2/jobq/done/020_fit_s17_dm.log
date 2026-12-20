@@ -5,3 +5,7 @@ prompt 18/24 valid=111 83s
 prompt 19/24 valid=111 126s
 prompt 20/24 valid=111 168s
 prompt 21/24 valid=111 210s
+prompt 22/24 valid=111 263s
+prompt 23/24 valid=111 307s
+prompt 24/24 valid=111 352s
+saved results_v2/lenses/smollm2-1.7b_r24.pt

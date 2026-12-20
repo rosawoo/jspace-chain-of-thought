@@ -1,1 +1,0 @@
-.venv/bin/python -u -m jcot.fit_restricted --model HuggingFaceTB/SmolLM2-1.7B --n-prompts 24 --batch 8 --max-seq-len 128 --n-sketch 16 --vtypes digits,months --out results_v2/lenses/smollm2-1.7b_r24.pt
