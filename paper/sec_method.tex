@@ -1,22 +1,16 @@
-\section{The Jacobian lens and an exact restricted estimator}
-\label{sec:method}
+\section{Lenses}
+\label{sec:lens}
 
-\paragraph{Setup.}
-Let $h_\ell[p]\in\mathbb{R}^d$ be the residual stream after block $\ell$ at position $p$, $L$ the number of blocks (so $h_L$ is the final state), and $\mathrm{head}(x)=W\,\mathrm{norm}(x)$ the unembedding.
-The J-lens of \citet{gurnee2026verbalizable}, in the open-source estimator we follow, is
+The logit lens asks which vocabulary tokens a hidden state directly encodes: it applies the model's final norm and unembedding to the state.
+The J-lens \citep{gurnee2026verbalizable} first maps the state through the average Jacobian from that layer and position to the final states at the same and all later positions, so it reads content by its average effect on present and future outputs.
+With $h_\ell[p]$ the residual stream after block $\ell$ at position $p$, $L$ blocks, and $\mathrm{head}(x)=W\,\mathrm{norm}(x)$,
 \begin{equation}
-J_\ell \;=\; \frac{1}{|S|}\sum_{p\in S}\;\sum_{t'\in S,\,t'\ge p} \frac{\partial h_L[t']}{\partial h_\ell[p]},
-\qquad \mathrm{lens}_\ell(h)=\mathrm{head}(J_\ell h),
+J_\ell=\frac{1}{|S|}\sum_{p\in S}\;\sum_{t'\in S,\,t'\ge p}\frac{\partial h_L[t']}{\partial h_\ell[p]},\qquad
+\mathrm{lens}_\ell(h)=\mathrm{head}(J_\ell h),
 \label{eq:jlens}
 \end{equation}
-averaged over generic-text prompts, where $S$ is the set of valid positions (we follow the reference implementation's settings: prompts truncated to $128$ tokens, the first $16$ and the last position excluded, target = final block; our $24$ fitting prompts, about $2.7$k source positions, are drawn from FineWeb \citep{penedo2024fineweb}; because this fit is small, we report split-half reliability (\cref{app:splithalf}), and fits run in fp32 for models up to 2B parameters and in bf16 for 3B models).
-The logit lens is $\mathrm{head}(h)$, i.e.\ $J_\ell=I$.
+averaged over generic-text prompts ($S$: valid positions); the logit lens is $J_\ell=I$.
+We follow the reference implementation's settings and fit on $24$ FineWeb prompts \citep{penedo2024fineweb} (about $2.7$k source positions; split-half reliability in \cref{app:splithalf}).
 
-\paragraph{Exact candidate-restricted rows.}
-Our readouts only ever compare a small candidate set $C$ (the 12 months, or 22 letters; the fit includes all 26 letters).
-For an RMSNorm head, the lens logit of token $t$ is $(\gamma\odot w_t)^\top J_\ell h/\mathrm{rms}(J_\ell h)$.
-Because the map from a cotangent to its vector--Jacobian product is linear, back-propagating the \emph{dense} cotangent $c_t=\gamma\odot w_t$ placed at every valid target position returns exactly $v_t^\top = c_t^\top J_\ell$ for all source layers in one backward pass.
-The readout $v_t^\top h$ then reproduces the lens logits up to a single positive factor $1/\mathrm{rms}(J_\ell h)$ shared by all tokens, so within-candidate ranks and $z$-scores are exact up to floating-point precision (bf16 for 3B models); for LayerNorm heads the per-token offset $w_t^\top\beta$ is added back exactly and only the shared scale must be estimated.
-The cost is $|C|/d$ of a full fit (e.g.\ $38=12+26$ instead of $1536$ cotangents for Qwen2.5-1.5B).
-The identity for one-hot cotangents underlies the reference implementation and is proved in \citet{wang2026cotcache}; our contribution is only its use with dense candidate cotangents.
-We verify it numerically (\cref{app:tests}): in fp64, restricted rows match $c_t^\top J_\ell$ from a full fit to relative error $<10^{-5}$ on two architectures, and per model the head identity holds to $<10^{-4}$ (fp32).
+Because we only compare a small candidate set (12 months or 22 letters), we compute exact candidate rows $c_t^\top J_\ell$ with one backward pass per batch of dense cotangents $c_t=\gamma\odot w_t$ instead of the full $d\times d$ matrix; for an RMSNorm head these give the lens logits up to a positive factor shared by all tokens, so within-candidate $z$-scores are exact (\cref{app:restricted}).
+This uses the linearity behind the reference implementation \citep{wang2026cotcache} and needs $38$ instead of $d$ cotangents; on one prompt it is \benchSpeedup{} times faster than the full per-prompt Jacobian, with relative error below \benchErr{} (\cref{app:restricted}).

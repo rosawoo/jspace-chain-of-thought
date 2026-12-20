@@ -1,11 +1,10 @@
 \begin{abstract}
-When a question comes before the information needed to answer it, does a language model compute the needed value early and carry it forward, or only when it must answer?
-We build a question-first paradigm (\texttt{Find P.}, then \texttt{P is the month after March. Q is \dots}, unrelated filler sentences, and an answer cue) whose within-item contrasts isolate what was asked and what was defined.
-Read with the logit lens or the Jacobian lens (J-lens), the value of each defined variable appears well before the answer, at the end of its own definition.
-It appears about as strongly in an identity-definition control where nothing is computed, and the filler carries only a faint trace of it.
-The answer depends on neither position.
-In a design whose cue does not name the variable (\bareModels{} models), blocking the cue from the question and definitions drops accuracy to chance, so the filler does not relay the value; across \nModels{} models, overwriting all filler states with those of a counterfactual prompt switched \carValidFlips{} of \carValidN{} correct answers in the cells whose positive controls pass.
-Pre-registered localisations show that the answer needs the cue to read the needed operand token itself: blocking it drops accuracy to zero, and blocking it only in the last quarter of the layers does nearly the same, whereas blocking it throughout the first half has no effect (\relModelList{}), while the token at which the lenses read the value can be blocked or overwritten with almost no effect.
-%NEEDABS
-Value-like lens readouts before the output can thus be real and still lie off the route the model takes to its answer.
+When a language model knows the question before it reads the information needed to answer it, does it compute the answer in advance?
+We study a controlled question-first task: the model learns which of two variables will be asked (\texttt{Find P.}), reads two one-step definitions (\texttt{P is the month after March.}), unrelated filler, and a cue that does not name the variable.
+The logit lens and the Jacobian lens read the successor at the needed definition and faintly in the filler, but an identity control (\texttt{P is March.}) yields a comparable readout, so the signal largely reflects association with the operand.
+Causal tests place the answer elsewhere.
+Blocking the cue's attention to the needed operand token drops accuracy to at most \locKoOnMax{}, and the model then answers with the other operand's successor; blocking or patching the token after it, where the successor is readable, has almost no effect.
+The cue's access to the operand is necessary in the last quarter of the layers and dispensable in the first half.
+\tpAbstract{}
+Where a lens makes the answer visible need not be where the model reads it from.
 \end{abstract}

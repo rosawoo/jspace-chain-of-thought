@@ -192,10 +192,12 @@ def main():
         for kk in recs[0]:
             if isinstance(recs[0][kk], dict) and "top1" in recs[0][kk] and not kk.startswith(("bin_", "ge_")):
                 summ[kk] = round(sum(r[kk]["top1"] == r["ans_tok"] for r in recs) / len(recs), 3)
-        tp = [r for r in recs if "tp_On_all" in r and r["clean"]["top1"] == r["ans_tok"]]
+        tp = [r for r in recs if "tp_On_all" in r and r["clean"]["top1"] == r["ans_tok"]
+              and r["rel_clean"]["top1"] == r["x2_tok"]]
         if tp:
             summ["rel_clean_x2"] = round(sum(r["rel_clean"]["top1"] == r["x2_tok"] for r in recs if "rel_clean" in r)
                                          / sum("rel_clean" in r for r in recs), 3)
+            summ["n_tp"] = len(tp)
             for kk in [k for k in tp[0] if k.startswith("tp_")]:
                 summ["sw_" + kk] = round(sum(r[kk]["top1"] == r["x2_tok"] for r in tp) / len(tp), 3)
         print(json.dumps(summ), flush=True)

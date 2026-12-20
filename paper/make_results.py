@@ -1153,6 +1153,7 @@ def review_results():
     rat = {k: [] for k in ("Pn/D(0)", "Pn/D(-1)", "car/D(0)", "car/D(-1)", "On/D(0)", "On/D(-1)")}
     ratsig = {k: [0, 0] for k in rat}
     clus_w, persist_shift, onset_n = [], 0, 0
+    lovo, both_vals = {}, {k: [] for k in ("koOn", "other", "swPn", "items", "koPnDrop", "carSw")}
     reliable = []
     for t, _, disp in MODELS:
         for dm in DOMAINS:
@@ -1227,6 +1228,13 @@ def review_results():
                 wi, wc = v["item"][2] - v["item"][1], v["cluster"][2] - v["cluster"][1]
                 if wi > 1e-9:
                     clus_w.append(wc / wi)
+                lovo.setdefault(k, []).extend(v["lovo"])
+            if "locate" in B and B["locate"]["n_items"] > 0:
+                both_vals["koOn"].append(B["locate"]["ko_On"]); both_vals["other"].append(B["locate"]["ko_On_other"])
+                both_vals["swPn"].append(B["locate"]["sw_Pn"]); both_vals["items"].append(B["locate"]["n_items"])
+                both_vals["koPnDrop"].append(B["locate"]["clean"] - B["locate"]["ko_Pn"])
+                if "relay" in B:
+                    both_vals["carSw"].append(B["relay"]["carrier_switch"])
             for run in ("bare",):
                 o = d.get("onset", {}).get(run)
                 if o:
@@ -1245,7 +1253,7 @@ def review_results():
         a, seg, m = k.split("/")
         nm = f"dec{a.capitalize()}{seg.capitalize()}{'Top' if m == 'top1' else 'Pair'}"
         mac(nm + "Min", min(v)); mac(nm + "Max", max(v))
-    for k, nm in (("patch_On", "LoOn"), ("patch_Pn", "LoPn"), ("patch_carrier_cf", "LoCar"), ("patch_Dn", "LoDn")):
+    for k, nm in (("patch_On", "loOn"), ("patch_Pn", "loPn"), ("patch_carrier_cf", "loCar"), ("patch_Dn", "loDn")):
         if lo[k]:
             mac(nm + "Min", min(lo[k]), "{:.3f}" if k != "patch_On" and k != "patch_Dn" else "{:.1f}")
             mac(nm + "Max", max(lo[k]), "{:.3f}" if k != "patch_On" and k != "patch_Dn" else "{:.1f}")
@@ -1263,6 +1271,15 @@ def review_results():
             mac(f"rc{nm}N", str(len(rat[k])), "{}")
     if clus_w:
         mac("clusWidthMax", max(clus_w), "{:.1f}")
+    for k, nm, fmt in (("ko_On_other", "Other", "{:.2f}"), ("ko_Pn_dacc", "Pn", "{:+.2f}"), ("patch_On_logodds", "On", "{:.1f}")):
+        if k in lovo:
+            mac(f"lovo{nm}Min", min(lovo[k]), fmt); mac(f"lovo{nm}Max", max(lovo[k]), fmt)
+    if both_vals["koOn"]:
+        mac("bothKoOnMax", max(both_vals["koOn"])); mac("bothOtherMin", min(both_vals["other"]))
+        mac("bothSwPnMax", max(both_vals["swPn"])); mac("bothKoPnDropMax", max(both_vals["koPnDrop"]))
+        mac("bothItemsMin", str(min(both_vals["items"])), "{}"); mac("bothItemsMax", str(max(both_vals["items"])), "{}")
+        if both_vals["carSw"]:
+            mac("bothCarSwMax", max(both_vals["carSw"]))
     mac("onsetPersistShift", str(persist_shift), "{}"); mac("onsetPersistN", str(onset_n), "{}")
     lines = [r"\begin{tabular}{ll cccc ccccc}", r"\toprule",
              r" & & \multicolumn{4}{c}{standard cue (\texttt{Answer: P is})} & \multicolumn{5}{c}{bare cue (\texttt{Answer: the month is})}\\",
@@ -1291,6 +1308,240 @@ def review_results():
         open(R("paper", "tab_both.tex"), "w").write("\n".join(lines) + "\n")
 
 
+def _mcol(t):
+    return PAL[[m[0] for m in MODELS].index(t)]
+
+
+def fig_layers_split(run, fname):
+    """Need effect N by relative depth, separate panels (own y scales): final cue position, carriers.
+    J-lens, item-bootstrap 95% CI bands; colour = model, line style = domain."""
+    tags = [(t, disp) for t, _, disp in MODELS
+            if all(os.path.exists(R("results_v2", run, t, f"summary_{dm}.json")) for dm in DOMAINS)]
+    if not tags:
+        return
+    fig, axes = plt.subplots(1, 2, figsize=(6.75, 1.9))
+    for a, (seg, title) in enumerate((("cue_last", "final cue token"), ("carrier", "carriers (mean)"))):
+        ax = axes[a]
+        for t, disp in tags:
+            for dm, ls in zip(DOMAINS, ("-", "--")):
+                S = json.load(open(R("results_v2", run, t, f"summary_{dm}.json")))
+                e = S[f"zj/{seg}/EMIT"]["0"]
+                y, lo, hi = map(np.array, (e["layer"], e["layer_lo"], e["layer_hi"]))
+                x = (np.arange(len(y)) + 1) / len(y)
+                ax.fill_between(x, lo, hi, color=_mcol(t), alpha=0.15, lw=0)
+                ax.plot(x, y, ls, color=_mcol(t), lw=1.1, label=f"{disp}, {dm}")
+        ax.axhline(0, color=INK2, lw=0.4)
+        ax.axvline(0.75, color=INK2, lw=0.4, ls=":")
+        ax.set_title(title); ax.set_xlabel("relative depth $(\\ell+1)/L$")
+        ax.spines[["top", "right"]].set_visible(False)
+    axes[0].set_ylabel("need effect $N$ ($z$)")
+    h, l = axes[0].get_legend_handles_labels()
+    fig.legend(h, l, loc="lower center", ncol=len(h), frameon=False, bbox_to_anchor=(0.5, -0.1))
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG, fname), bbox_inches="tight")
+    plt.close(fig)
+
+
+def fig_route():
+    """Flagship: per position (needed operand, post-operand, carriers, cue), A: late-layer J-lens definition
+    effect D(0) (successor design filled, identity control hollow); B: accuracy change when the cue is blocked
+    from the position; C: log-odds shift towards X* when the position is patched from the cf prompt."""
+    pos = ["$O_n$\n(March)", "$P_n$\n(full stop)", "carriers", "cue"]
+    cells = []
+    for t, _, disp in MODELS:
+        for dm in DOMAINS:
+            f = R("results_v2", "review", f"{t}_{dm}.json")
+            g = _bare_gate(t, dm)
+            if not os.path.exists(f) or g is None or g <= CHANCE[dm] + GATE:
+                continue
+            d = json.load(open(f))
+            if "patch_On" not in d.get("logodds", {}):
+                continue
+            cells.append((t, disp, dm, d))
+    if not cells:
+        return
+    fig, axes = plt.subplots(3, 1, figsize=(3.25, 4.1), sharex=True)
+    off = np.linspace(-0.24, 0.24, len(cells))
+    for j, (t, disp, dm, d) in enumerate(cells):
+        mk = "o" if dm == "months" else "s"
+        B = json.load(open(R("results_v2", "bare", t, f"defs_tokens_{dm}.json")))
+        C = json.load(open(R("results_v2", "copy", t, f"defs_tokens_{dm}.json")))
+        Sb = json.load(open(R("results_v2", "bare", t, f"summary_{dm}.json")))
+        Sc = json.load(open(R("results_v2", "copy", t, f"summary_{dm}.json")))
+        ya = [B["zj/On/D"]["0"]["late"], B["zj/Pn/D"]["0"]["late"], Sb["zj/carrier/DEF"]["0"]["late"],
+              Sb["zj/cue_last/DEF"]["0"]["late"]]
+        yc = [C["zj/On/D"]["0"]["late"], C["zj/Pn/D"]["0"]["late"], Sc["zj/carrier/DEF"]["0"]["late"], None]
+        for i in range(4):
+            x = i + off[j]
+            v = ya[i]
+            axes[0].errorbar(x - 0.03, v[0], yerr=[[v[0] - v[1]], [v[2] - v[0]]], fmt=mk, ms=3.2, color=_mcol(t),
+                             lw=0.8, label=f"{disp}, {dm}" if i == 0 else None)
+            if yc[i] is not None:
+                c = yc[i]
+                axes[0].errorbar(x + 0.03, c[0], yerr=[[c[0] - c[1]], [c[2] - c[0]]], fmt=mk, ms=3.2,
+                                 mfc="white", color=_mcol(t), lw=0.8)
+        L_ = d["logodds"]
+        acc = [L_["ko_On_dacc"], L_["ko_Pn_dacc"], L_["ko_ctrl_dacc"]]
+        lo_ = [L_["patch_On"], L_["patch_Pn"], L_["patch_carrier_cf"]]
+        for i in range(3):
+            for ax, v in ((axes[1], acc[i]), (axes[2], lo_[i])):
+                ax.errorbar(i + off[j], v[0], yerr=[[v[0] - v[1]], [v[2] - v[0]]], fmt=mk, ms=3.2,
+                            color=_mcol(t), lw=0.8)
+    axes[0].set_ylabel("lens: $D(0)$, late ($z$)")
+    axes[1].set_ylabel("cue blocked from it:\n$\\Delta$ accuracy")
+    axes[2].set_ylabel("patched from cf:\nlog-odds shift to $X^\\ast$")
+    axes[2].set_yscale("symlog", linthresh=0.05)
+    axes[2].set_yticks([-0.05, 0, 0.05, 0.5, 5])
+    axes[2].set_yticklabels(["$-0.05$", "0", "0.05", "0.5", "5"])
+    for ax in axes:
+        ax.axhline(0, color=INK2, lw=0.4)
+        ax.spines[["top", "right"]].set_visible(False)
+    for ax in axes[1:]:
+        ax.text(3, 0, "n/a\n(output\nposition)", ha="center", va="center", fontsize=5.5, color=INK2)
+    axes[2].set_xticks(range(4)); axes[2].set_xticklabels(pos)
+    axes[2].set_xlim(-0.5, 3.5)
+    from matplotlib.lines import Line2D
+    h, l = axes[0].get_legend_handles_labels()
+    h += [Line2D([], [], marker="o", ls="", color=INK2, ms=3.2), Line2D([], [], marker="o", ls="", color=INK2, mfc="white", ms=3.2)]
+    l += ["successor definition", "identity control"]
+    fig.legend(h, l, loc="lower center", ncol=2, frameon=False, bbox_to_anchor=(0.5, -0.1))
+    fig.tight_layout(h_pad=0.4)
+    fig.savefig(os.path.join(FIG, "route.pdf"), bbox_inches="tight")
+    plt.close(fig)
+
+
+def controls_results():
+    """Addendum v3.6 (results_v2/controls): knockout controls (K1, K2), layer-resolved knockouts (T', heatmap),
+    operand transplant across operations (C1, C2)."""
+    crow, trow, models = [], [], set()
+    n_c = k1 = k2 = tpr = 0
+    ctl_dacc, ctl_oth, oo_gain, early, lt_half, ge_late, lt_late = [], [], [], [], [], [], []
+    heat = {}
+    tp_cells = tp_san = c1 = c2 = 0
+    tp_vals = {k: [] for k in ("alt", "all", "early", "late", "pn", "lo")}
+    for t, _, disp in MODELS:
+        for dm in DOMAINS:
+            f = R("results_v2", "controls", t, f"{dm}.jsonl")
+            g = _bare_gate(t, dm)
+            if g is None or not os.path.exists(f) or g <= CHANCE[dm] + GATE:
+                continue
+            recs = jl(f)
+            meta = json.load(open(R("results_v2", "controls", t, "meta.json")))
+            bins, cuts, L = meta["bins"], meta["cuts"], meta["n_layers"]
+            assert bins[6] == (3 * L) // 4 and bins[4] == L // 2
+            n_c += 1; models.add(t)
+            ch = CHANCE[dm]
+            ans = {(r["i"], r["need"]): r["ans_tok"] for r in recs}
+            A = lambda c, rr=recs: float(np.mean([r[c]["top1"] == r["ans_tok"] for r in rr]))
+            O = lambda c, rr=recs: float(np.mean([r[c]["top1"] == r["oth_tok"] for r in rr]))
+            clean, oclean = A("clean"), O("clean")
+            ctl = {"Nn": A("ko_Nn"), "Vn": A("ko_Vn"), "Amatch": A("ko_Amatch"),
+                   "Rand": float(np.mean([A(f"ko_Rand{j}") for j in range(3)]))}
+            octl = {"Nn": O("ko_Nn"), "Vn": O("ko_Vn"), "Amatch": O("ko_Amatch"),
+                    "Rand": float(np.mean([O(f"ko_Rand{j}") for j in range(3)]))}
+            kon, okon = A("ko_On"), O("ko_On")
+            k1 += kon <= ch + 0.10 and all(v >= clean - 0.15 for v in ctl.values())
+            k2 += okon - oclean >= 0.25 and all(v - oclean < 0.10 for v in octl.values())
+            ctl_dacc += [v - clean for v in ctl.values()]
+            ctl_oth += [v - oclean for v in octl.values()]
+            oo_gain.append(A("ko_Oo") - clean)
+            crow.append(" & ".join([disp, dm, f"{clean:.2f}", f"{kon - clean:+.2f} ({okon - oclean:+.2f})"]
+                                   + [f"{ctl[k] - clean:+.2f} ({octl[k] - oclean:+.2f})" for k in ("Nn", "Vn", "Amatch", "Rand")]
+                                   + [f"{A('ko_Oo') - clean:+.2f}"]) + r"\\")
+            # layer-resolved
+            for S_ in ("On", "Pn", "Oo", "car"):
+                for b in range(8):
+                    heat.setdefault((S_, "bin", b), []).append(A(f"bin_{S_}_{b}") - clean)
+                    if S_ in ("On", "Pn"):
+                        heat.setdefault((S_, "ge", b), []).append(A(f"ge_{S_}_{b}") - clean)
+            early += [abs(A(f"bin_On_{b}") - clean) for b in range(4)]
+            lt_half.append(A(f"lt_On_{L // 2}") - clean)
+            gl, ll = A("ge_On_6"), A(f"lt_On_{(3 * L) // 4}")
+            ge_late.append(gl); lt_late.append(ll - clean)
+            tpr += gl <= ch + 0.10 and ll >= clean - 0.15
+            # transplant
+            tp = [r for r in recs if "tp_On_all" in r]
+            if tp:
+                tp_cells += 1
+                alt = float(np.mean([r["rel_clean"]["top1"] == r["x2_tok"] for r in tp]))
+                use = [r for r in tp if r["clean"]["top1"] == r["ans_tok"] and r["rel_clean"]["top1"] == r["x2_tok"]]
+                SW = lambda c: float(np.mean([r[c]["top1"] == r["x2_tok"] for r in use])) if use else float("nan")
+                c_mid, c_late = L // 2, (3 * L) // 4
+                sw_all, sw_early, sw_late, sw_pn = SW("tp_On_all"), SW(f"tp_On_lt_{c_mid}"), SW(f"tp_On_ge_{c_late}"), SW("tp_Pn_all")
+                lo_ = float(np.mean([(r["tp_On_all"]["lp_x2"] - r["tp_On_all"]["lp_ans"])
+                                     - (r["clean_x2"]["lp_x2"] - r["clean_x2"]["lp_ans"]) for r in use])) if use else float("nan")
+                ok = alt > ch + GATE and len(use) >= 16
+                tp_san += ok
+                c1 += ok and sw_all >= 0.25
+                c2 += ok and sw_all >= 0.25 and sw_late >= 0.5 * sw_all and sw_early < 0.5 * sw_all
+                for k, v in (("alt", alt), ("all", sw_all), ("early", sw_early), ("late", sw_late), ("pn", sw_pn), ("lo", lo_)):
+                    tp_vals[k].append(v)
+                trow.append(" & ".join([disp, dm, f"{alt:.2f}", str(len(use)), f"{sw_all:.2f}", f"{sw_early:.2f}",
+                                        f"{sw_late:.2f}", f"{sw_pn:.2f}", f"{lo_:.2f}"]) + r"\\")
+    if not crow:
+        return
+    mac("kcCells", str(n_c), "{}"); mac("kcKone", str(k1), "{}"); mac("kcKtwo", str(k2), "{}")
+    mac("kcModelList", _names(models), "{}")
+    mac("kcCtlDaccMin", min(ctl_dacc), "{:+.2f}"); mac("kcCtlDaccMax", max(ctl_dacc), "{:+.2f}")
+    mac("kcCtlOthMax", max(ctl_oth), "{:+.2f}")
+    mac("kcOoGainMin", min(oo_gain), "{:+.2f}"); mac("kcOoGainMax", max(oo_gain), "{:+.2f}")
+    mac("hmCells", str(n_c), "{}"); mac("hmTprime", str(tpr), "{}")
+    mac("hmEarlyMax", max(early)); mac("hmLtHalfMin", min(lt_half), "{:+.2f}"); mac("hmLtHalfMax", max(lt_half), "{:+.2f}")
+    mac("hmGeLateMax", max(ge_late)); mac("hmLtLateMin", min(lt_late), "{:+.2f}"); mac("hmLtLateMax", max(lt_late), "{:+.2f}")
+    lines = [r"\begin{tabular}{ll c c cccc c}", r"\toprule",
+             r"model & dom. & clean & $O_n$ & $N_n$ & $V_n$ & attn & rand & $O_o$\\", r"\midrule"] + crow + \
+            [r"\bottomrule", r"\end{tabular}"]
+    open(R("paper", "tab_controls.tex"), "w").write("\n".join(lines) + "\n")
+    # heatmap (mean over conditions)
+    rows = [("On", "bin", "$O_n$"), ("On", "ge", "$O_n$ from"), ("Pn", "bin", "$P_n$"), ("Pn", "ge", "$P_n$ from"),
+            ("Oo", "bin", "$O_o$"), ("car", "bin", "carriers")]
+    M = np.array([[np.mean(heat[(a, k, b)]) for b in range(8)] for a, k, _ in rows])
+    fig, ax = plt.subplots(figsize=(3.25, 1.9))
+    lim = max(0.05, float(np.abs(M).max()))
+    im = ax.imshow(M, cmap="RdBu", vmin=-lim, vmax=lim, aspect="auto")
+    for i in range(M.shape[0]):
+        for j in range(8):
+            ax.text(j, i, f"{M[i, j]:+.2f}".replace("+0.00", "0").replace("-0.00", "0"), ha="center", va="center",
+                    fontsize=5, color="white" if abs(M[i, j]) > 0.6 * lim else INK)
+    ax.set_yticks(range(len(rows))); ax.set_yticklabels([r[2] for r in rows])
+    ax.set_xticks(range(8)); ax.set_xticklabels([f"{j}/8" for j in range(8)])
+    ax.set_xlabel("layer bin (start, fraction of depth)")
+    cb = fig.colorbar(im, ax=ax, fraction=0.04, pad=0.02); cb.set_label("$\\Delta$ accuracy", fontsize=6)
+    cb.ax.tick_params(labelsize=5)
+    fig.tight_layout()
+    fig.savefig(os.path.join(FIG, "heatmap.pdf"), bbox_inches="tight")
+    plt.close(fig)
+    if trow:
+        mac("tpCells", str(tp_cells), "{}"); mac("tpSanity", str(tp_san), "{}")
+        mac("tpCone", str(c1), "{}"); mac("tpCtwo", str(c2), "{}")
+        for k, nm in (("alt", "Alt"), ("all", "All"), ("early", "Early"), ("late", "Late"), ("pn", "Pn")):
+            v = [x for x in tp_vals[k] if x == x]
+            if v:
+                mac(f"tp{nm}Min", min(v)); mac(f"tp{nm}Max", max(v))
+        v = [x for x in tp_vals["lo"] if x == x]
+        if v:
+            mac("tpLoMin", min(v)); mac("tpLoMax", max(v))
+        lines = [r"\begin{tabular}{ll cc cccc c}", r"\toprule",
+                 r" & & & & \multicolumn{4}{c}{transplant: switch to $X_2$} & \\", r"\cmidrule(lr){5-8}",
+                 r"model & dom. & alt. & $n$ & $O_n$ all & $O_n{<}L/2$ & $O_n{\ge}3L/4$ & $P_n$ all & $\Delta$ ($O_n$)\\",
+                 r"\midrule"] + trow + [r"\bottomrule", r"\end{tabular}"]
+        open(R("paper", "tab_transplant.tex"), "w").write("\n".join(lines) + "\n")
+
+
+def bench_results():
+    f = R("results_v2", "bench", "bench.json")
+    if not os.path.exists(f):
+        return
+    b = json.load(open(f))
+    mac("benchModel", b["model"].split("/")[-1], "{}"); mac("benchD", str(b["d"]), "{}")
+    mac("benchThreads", str(b["threads"]), "{}")
+    mac("benchTimeR", b["time_restricted"], "{:.1f}"); mac("benchTimeF", b["time_full"], "{:.0f}")
+    mac("benchSpeedup", b["speedup"], "{:.0f}")
+    mac("benchRssR", b["rss_restricted_mb"], "{:.0f}"); mac("benchRssF", b["rss_full_mb"], "{:.0f}")
+    e = b["max_rel_err"]
+    mac("benchErr", f"$10^{{{int(np.ceil(np.log10(e)))}}}$", "{}")
+
+
 if __name__ == "__main__":
     head_checks()
     screen_table()
@@ -1312,6 +1563,11 @@ if __name__ == "__main__":
     relation_results()
     need_results()
     review_results()
+    controls_results()
+    bench_results()
+    fig_layers_split("bare", "need_layers_bare.pdf")
+    fig_layers_split("main", "need_layers_std.pdf")
+    fig_route()
     # every camelCase macro used in the text must be generated; missing ones are rendered as ?? and listed
     import re
     used = set()

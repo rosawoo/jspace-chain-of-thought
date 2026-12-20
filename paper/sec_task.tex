@@ -1,54 +1,66 @@
-\section{A question-first paradigm for silent one-hop computation}
+\section{Task, measures and interventions}
 \label{sec:task}
 
-\paragraph{Items.}
-Each item defines two variables by one successor step in a test domain (months, cyclic; or letters, with A, I, P, Q excluded),
-\begin{center}
-\small\texttt{P is the month after March. Q is the month after September.}
-\end{center}
-so the computed values $X_P=\text{April}$ and $X_Q=\text{October}$ never appear in the prompt.
-The question is asked \emph{before} the definitions (\texttt{Find P.}), followed by four neutral carrier sentences and the cue \texttt{Answer: P is}; the model must emit $X_P$ as its next token.
-Three in-context exemplars from the \emph{other} domain (letters for a months test and vice versa) demonstrate the format, so no candidate token of the test domain occurs anywhere except as an operand.
-Constraints (all asserted in code): $X_P$ and $X_Q$ are at least two steps apart, and no successor of one value equals the other value or its operand; $X_P$ is stratified uniformly over admissible values; definition order is randomised; carrier sentences are sampled per item from a pool disjoint from the exemplar carriers; dev and test splits use disjoint carrier pools and item seeds.
+\paragraph{Prompts.}
+Each test block asks for one of two variables, defines both by one successor step in a test domain (months, cyclic; or letters, with A, I, P, Q excluded), shows four neutral \emph{carrier} sentences, and ends with a cue that does not name the variable (\cref{tab:notation}).
+The model must emit the needed value $X$ as its next token.
+Three in-context exemplars from the \emph{other} domain (letters for a months test and vice versa) show the format, so no candidate token of the test domain occurs in the prompt except the two operands.
+Constraints, all asserted in code: the two values are at least two steps apart and no successor of one value equals the other value or its operand; the needed value is stratified over admissible values; definition order is randomised; carrier sentences are sampled per item from pools disjoint from the exemplar carriers; dev and test splits use disjoint carrier pools and item seeds; every rendered prompt passes a word-level leak check (\cref{app:prompts}).
+We use $64$ test-split items per domain for readouts and the first $32$ for interventions, each with both needs ($P$ and $Q$).
+\emph{Identity control}: the same items with identity definitions (\texttt{P is March.}), in which the operand is the answer and nothing has to be computed.
+\emph{Standard cue}: an earlier design whose cue names the variable (\texttt{Answer: P is}), which makes the question redundant; we report it as a comparison (\cref{sec:standard}, \cref{app:standard}).
 
-\paragraph{Two minimal contrasts.}
-All contrasts are within item and hold every token outside the manipulated span fixed.
-\emph{Need} swaps one letter in the instruction and cue (\texttt{Find P.} vs.\ \texttt{Find Q.}); carrier tokens are identical and at identical positions.
-For a readout $Z_c(v)$ of value $v$ in cell $c$ we report the symmetrised need effect
-\[
-N=\tfrac12\big[(Z_{P}(X_P)-Z_{Q}(X_P))+(Z_{Q}(X_Q)-Z_{P}(X_Q))\big],
-\]
-which cancels value priors, operand presence, position and definition order.
-\emph{Definition} replaces the needed variable's operand by a fresh one (same token length; need fixed), changing its value $X\to X^\ast$; $D$ is the analogous symmetrised contrast on $X$ and $X^\ast$.
+\begin{table}[t]
+\caption{Running example and notation.}
+\label{tab:notation}
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lll@{}}
+\toprule
+symbol & meaning & example\\
+\midrule
+$H_q$ & question line & \texttt{Find P.}\\
+$D_n$ & needed definition & \texttt{P is the month after March.}\\
+$O_n$ & needed operand token(s) & \texttt{March}\\
+$P_n$ & tokens after $O_n$ in $D_n$ & \texttt{.}\\
+$D_o$, $O_o$ & other definition, its operand & \texttt{Q is the month after September.}\\
+carriers & four filler sentences & \texttt{The old painting hung \dots}\\
+cue & answer cue & \texttt{Answer: the month is}\\
+$X$ & needed value (answer) & \texttt{April}\\
+$X_o$ & other variable's value & \texttt{October}\\
+$X^\ast$ & answer after replacing $O_n$ & \texttt{June} (\texttt{March}$\to$\texttt{May})\\
+\bottomrule
+\end{tabular}
+\end{table}
 
-\paragraph{Readouts.}
-At every layer and position from the definitions onward we compute logit-lens and J-lens scores for the candidate set and $z$-score them across candidates (exact for the J-lens; \cref{sec:method}); all effects are in these $z$ units, i.e.\ in standard deviations of the score across candidates at that layer and position, not standardised effect sizes.
-\emph{Carrier} readouts average over carrier tokens, after dropping any position where, in \emph{any} cell of the item, the model's own next-token top-10 contains a surface form of an item-relevant value (both values, both operands, counterfactual values); the same positions are used in all cells. Because this rule depends on the model's own predictions, we also report all carrier positions without it.
-\emph{Cue} readouts are taken at the last three positions (\texttt{:}, \texttt{P}, \texttt{is}).
-Primary statistic: the mean of $N$ (or $D$) over a fixed, pre-declared middle band of layers $[\lfloor L/4\rfloor,\lfloor 3L/4\rfloor)$, with item-bootstrap 95\% CIs; per-layer curves are shown in full.
+\paragraph{Models.}
+A behaviour screen of ten open base models of $0.4$--$3$B parameters (\cref{app:screen}) selects those whose accuracy exceeds chance${}+0.20$ in a domain (chance $1/12$ for months, $1/22$ for letters); a model--domain pair that passes is a \emph{condition}.
+Aggregate accuracy can pass this gate without following the question (always answering with the first definition gives $0.5$), so we also report, per condition, \emph{paired accuracy} (both needs of an item correct), \emph{question sensitivity} (the output changes when the question changes), and \emph{selection accuracy} (among outputs that are one of the two values, the fraction that is the needed one).
 
-\paragraph{Causal tests (first 48 items per domain).}
-We re-run each \texttt{EMIT} prompt (both needs) with the block outputs at a set of positions replaced, at every layer, by those of a donor prompt:
-carriers $\leftarrow$ other-need prompt (does the carrier stream carry which value is needed?);
-carriers $\leftarrow$ counterfactual-definition prompt (does it carry the value itself?);
-and, as positive controls, the definition line $\leftarrow$ counterfactual (the answer should follow $X^\ast$) and the cue letter $\leftarrow$ other-need prompt (the answer should follow $X_Q$).
-We report the change in log-probability of the correct answer and the rate at which the top-1 output equals the donor's answer (next to the same rate without patching); the two needs of an item are averaged before item-bootstrap CIs.
+\paragraph{Readouts and contrasts.}
+At every layer and position we compute logit-lens and J-lens scores for the candidate values and $z$-score them across candidates (\cref{sec:lens}); effects are in these $z$ units.
+Writing $Z_c(v)$ for the readout of value $v$ in prompt $c$, the \emph{need effect} swaps only the question letter (prompts $P$ and $Q$, identical at every other position),
+\begin{equation}
+N=\tfrac12\big[Z_P(X_P)-Z_Q(X_P)+Z_Q(X_Q)-Z_P(X_Q)\big],
+\label{eq:need}
+\end{equation}
+and the \emph{definition effect} replaces only the needed operand (prompt $a$ with value $X$; prompt $b$ with value $X^\ast$; same token length),
+\begin{equation}
+D=\tfrac12\big[Z_a(X)-Z_b(X)+Z_b(X^\ast)-Z_a(X^\ast)\big].
+\label{eq:def}
+\end{equation}
+Both are symmetrised, so value priors, operand presence, position and definition order cancel.
+A positive $D$ means that changing the operand moves the readout towards the corresponding new value.
+$D(k)$ and $N(k)$ read $X{+}k$ and $X^\ast{+}k$ instead (so $D({-}1)$ reads the operand itself), and the profile ratio $R=D(0)/D({-}1)$ compares value and operand.
+We average over the last quarter of the layers, $[\lfloor 3L/4\rfloor,L)$, where the readout detects even the written operand (\cref{app:prereg} explains why the pre-registered middle band is uninformative), and report item-bootstrap 95\% CIs.
+As decoding metrics we also report the rank of $X$ among the candidates (top-1 rate) and the \emph{pairwise} rate at which $X$ outscores $X_o$.
 
-\paragraph{Making the question necessary (addendum, pre-registered before running).}
-With the cue \texttt{Answer: P is}, the question line is redundant, because the cue names the variable.
-In a second design (\emph{bare}) the cue is \texttt{Answer: the month is} (or \texttt{the letter is}), so only the question says which value is needed; exemplars use the same format. Cue readouts in this design are taken at the last three tokens of this cue.
-It runs on test-split items (64 per domain, patching on 32), whose carriers and exemplars are disjoint from those of the main runs; with only 12 months and 22 usable letters, individual definitions can recur across splits.
-Two further measurements accompany it.
-\emph{Identity control}: the same items with identity definitions (\texttt{P is March.}) show how a value that is written in the text spreads to its neighbours in the carrier readout.
-\emph{Relay test}: at every layer, the cue tokens are blocked from attending to the question and definition lines (an attention-mask knockout), so any information about the answer must pass through the carriers; as a control, the cue tokens are instead blocked from attending to the carriers.
-
-\paragraph{Localisation (second addendum, pre-registered before running).}
-To ask which tokens the cue reads, we call the question line $H_q$ and the needed and other definition sentences $D_n$ and $D_o$, and split $D_n$ into its operand token(s) $O_n$, the tokens after the operand to the end of the sentence $P_n$ (the full stop), and the rest. Throughout, the \emph{cue tokens} whose attention is blocked are all tokens of the cue line (\texttt{Answer: the month is}).
-On the first 32 bare-cue items per domain, the cue is blocked, at every layer, from attending to one of these sets, or from all of the question and definition line except one set, and the residual stream at one set is replaced by that of the operand-counterfactual prompt.
-Pre-registered readings: R1, the cue reads $P_n$ (with $P_n$ the only visible token of $H_q$ and the definitions, accuracy above chance${}+0.20$, and patching it switches at least $25\%$ of correct answers); R2, $O_n$ alone suffices (accuracy above chance${}+0.20$ when it is the only visible token of $H_q$ and the definitions).
-
-\paragraph{Timing and question route (third and fourth addenda, pre-registered before running).}
-The third addendum blocks the cue from $O_n$ only at layers $[\ell,L)$ or only at $[0,\ell)$, for $\ell\in\{\lfloor L/4\rfloor,\lfloor L/2\rfloor,\lfloor 3L/4\rfloor\}$ (implemented by restoring the unmodified causal mask in the other layers; blocking at all or no layers reproduces the full knockout and the clean run), and blocks the cue from $H_q$ alone.
-Its late-read reading requires accuracy at most chance${}+0.10$ when blocked from $\lfloor 3L/4\rfloor$ on, and within $0.15$ of clean when blocked only before.
-It also swaps the needed relation to \emph{before} (sanity criterion: predecessor rate above chance${}+0.20$).
-The fourth addendum asks how the asked variable reaches the cue when $H_q$ is blocked, by patching positions from the prompt with the other question (\texttt{Find Q.}) under that knockout.
+\paragraph{Interventions.}
+A \emph{knockout} blocks attention from every cue token to a set of positions, at every layer or only in a range of layers (by restoring the unmodified causal mask at the other layers; we check that blocking at all or no layers reproduces the full knockout and the clean run).
+A \emph{patch} replaces the residual stream (block outputs) at a set of positions, at every layer, by that of a donor prompt; the layer-0 keys and values keep the recipient's embedding, so token identity is not patched.
+For a patch with donor answer $Y$ we report the switch rate (top-1 output becomes $Y$, among prompts answered correctly) and the log-odds shift
+\begin{equation}
+\Delta=\big[\log p'(Y)-\log p'(X)\big]-\big[\log p(Y)-\log p(X)\big],
+\label{eq:logodds}
+\end{equation}
+where $p'$ is the patched and $p$ the clean output distribution.
+The two needs of an item are averaged before resampling items.

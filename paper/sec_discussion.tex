@@ -1,43 +1,33 @@
-\section{Discussion and limitations}
+\section{Discussion}
 \label{sec:discussion}
 
-\paragraph{Where the hop happens.}
-Even when the question announces which value will be needed, we find no sign that small models compute it in advance in a form their answer depends on.
-The answer depends on the cue reading the needed operand's token (\cref{tab:locate}), and on reading it in the second half of the layers, with the last quarter necessary (\cref{tab:timing}); this is also where the value becomes readable at the cue (\cref{fig:layers}).
-When the needed operand is hidden from the cue, the model does not fall back on a value stored elsewhere; it answers with the other variable's value.
-The positions that a lens would point to are not on this route.
-The token that ends the definition reads as the value largely because the operand is associated with its successor, as the identity control shows (with a residual value-leaning component in \pnRpos{} of \pnCells{} cells), and blocking or overwriting it has almost no effect.
-The carriers hold a faint trace of the value beyond that control, but overwriting them does not change the answer, and with the question and definitions out of view they do not support it.
-%NEEDDISC
-Whether this trace is a partial computation or a statistical association we cannot tell; the model does not rely on it.
-Where the successor itself is formed remains open: the cue may apply the step to the operand's identity, or the operand position may partly prepare it in a format the lens does not read.
-Our relation swap, designed to separate the two, was uninterpretable because the ``before'' prompt mostly elicits the other variable's value; descriptive results are mixed, and a task family with reliable inverse relations would allow a clean test.
+\paragraph{Readable here, read from there.}
+In a task where the question announces which value will be needed, the lenses show that value before the answer at the needed definition and, faintly, in the filler.
+The answer does not depend on those positions.
+It depends on the cue reading the needed operand's own token, in the last quarter of the layers, and when that token is hidden the model answers with the other operand's successor rather than a value stored elsewhere.
+The readout at the definition is about as strong when nothing has to be computed, so it reflects the operand's association with its successor more than a computation.
+\tpDiscussion{}
 
 \paragraph{Implications for lens-based monitoring.}
-Lens readouts at intermediate positions can show the very value a model will later produce while being causally irrelevant to producing it, and in our setting they do so largely for a mundane reason: the needed value is a frequent neighbour of the written operand.
-A value-like readout before the output is therefore not evidence that the model has computed, or will use, the value there.
-Two cheap checks guard against this reading: a control in which the same tokens appear but nothing needs to be computed, and a knockout or patch that tests whether the position is on the route to the output.
-The J-lens is designed to surface content that matters for future outputs, yet at the carriers it agrees with the logit lens to within \carJLmax{} standard units, and at the cue the two per-layer curves have the same shape ($r\ge\rJLmin{}$) though they differ in scale by up to \dJLmax{}; averaging over future positions does not, in these models, reveal a held intermediate that the logit lens misses, although it reads the written operand more strongly at the definition line.
+A value-like lens readout before the output is not, by itself, evidence that the model has computed that value there or will use it.
+In our setting it is a frequent neighbour of the written operand.
+Two cheap checks guard against misreading it: a control in which the same tokens appear but nothing has to be computed, and an intervention that tests whether the position is on the route to the output.
+Where the route runs through a token that holds an operand, a monitor should watch what the model reads from that token late in depth, not the readout next to it.
 
 \paragraph{Limitations.}
-(i) \emph{Scale and task.}
-We study 1.5--3B base models on synthetic one-hop relations in two domains, with one prompt template and four carrier sentences.
-\citet{gurnee2026verbalizable} report question-dependent J-space content in a frontier model, and eager computation may emerge with scale or with tasks that reward it.
-Our paradigm and the restricted-row estimator are designed to make that test cheap.
-(ii) \emph{Readout format.}
-Lens readouts only see a value in the unembedding's candidate basis.
-The relay knockout does not depend on a readout basis: with the question and definitions out of the cue's reach, information at the carriers that the cue's attention can read under the knockout, in whatever format, would have kept accuracy above chance.
-Conversely, the localisation shows which token the cue reads and when, not that nothing is computed at that token.
-(iii) \emph{Analysis choices.}
-The pre-registered layer band ends around the depth at which the value first becomes detectable at the cue, and in it the readout misses even the written operand at the carriers.
-We therefore also report every layer and the last quarter; for the main runs these, the probe, the late-layer profile and the question-use test are post hoc, as are the definition-token analyses added after an internal review.
-The deviations are listed in \cref{app:deviations}.
-(iv) \emph{Sample size.}
-We use 96 items per domain in the main runs, 64 in the follow-up and 32 in the localisation (48 and 32 for patching), so the bounds are only as tight as the reported CIs. Items are not fully independent: they draw on few values (the 96 main-run items cover 41 unordered value pairs for months and 59 for letters), so item-bootstrap CIs and pooled binomial bounds are somewhat optimistic. One main-run carrier sentence contains \emph{marched}, which passes our word-level leak check but resembles the operand \emph{March}.
-(v) \emph{Knockout.}
-Blocking attention changes the attention distribution of the cue tokens, not only the information they can reach.
-Two controls suggest that the mask does not by itself disable the computation: blocking the carriers changes accuracy by \koCtrlDiffMin{} to \koCtrlDiffMax{}, and blocking everything in the question and definition lines except the needed definition leaves accuracy at \locKeepDnMin{}--\locKeepDnMax{}.
-They do not bound this effect for every blocked set.
-(vi) \emph{Model quality.}
-Accuracy is modest in several cells (as low as \bareAccFullMin{} in the follow-up), and in SmolLM2-1.7B patching the variable letter of the cue rarely switches the answer, so that model uses the letter weakly to select a variable.
-Readout effects average over correctly and incorrectly answered prompts, and $z$ units depend on the size of the candidate set, so magnitudes are not comparable between months (12 candidates) and letters (22).
+\emph{Scale and task.}
+We study base models of 1.5--3B parameters on synthetic one-step relations in two domains, with one template.
+Larger models did not fit our compute (CPU only, 15\,GB of memory), and eager computation may emerge with scale or with tasks that reward it; \citet{gurnee2026verbalizable} report question-dependent J-space content in a frontier model.
+Months and letters have strong successor associations; a domain with arbitrary in-context mappings would test whether the dissociation survives without them.
+\emph{Behavioural competence.}
+With the bare cue, the models use the question but often not reliably (paired accuracy \selBarePairedMin{}--\selBarePairedMax{}); the pattern also holds on items answered correctly for both needs (\cref{app:both}), but these are few in some conditions.
+\emph{Interventions.}
+Knockouts change the attention distribution, not only what is reachable; the controls in \cref{tab:controls} bound this for single tokens but not for every set.
+Patches leave the layer-0 keys and values in place.
+Knockout timing shows when the cue's read matters, not where a representation is formed.
+\emph{Readouts.}
+Lenses see a value only in the unembedding's candidate basis, so a successor prepared in another format is not excluded by the readouts; the interventions do not depend on a basis.
+$z$ units depend on the candidate-set size, so magnitudes are not comparable between months (12 candidates) and letters (22).
+\emph{Statistics.}
+Items share values (12 months, 22 letters) and conditions share items; bootstrapping over operand pairs instead of items widens CIs by at most a factor of \clusWidthMax{}, and leaving out any one value changes no conclusion (\cref{app:stats}).
+Exact binomial bounds treat prompts as independent.

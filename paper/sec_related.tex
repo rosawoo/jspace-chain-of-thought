@@ -3,14 +3,17 @@
 
 \paragraph{Lenses.}
 The logit lens \citep{nostalgebraist2020logitlens} and tuned lens \citep{belrose2023tuned} read intermediate states through the unembedding; future-token probes show that states also predict tokens several steps ahead \citep{pal2023futurelens,wu2024planahead}.
-The J-lens \citep{gurnee2026verbalizable} averages the Jacobian from an intermediate state to present and future final states.
-Its reference implementation seeds one-hot cotangents at all target positions, and \citet{wang2026cotcache} prove this yields exact rows of $J_\ell$; we use the same linearity with dense candidate cotangents.
-Candidate-set readouts have previously been taken from a fully fitted $J$ \citep{oneill2026entityjspace,lin2026keepinmind,dimofte2026loudness}.
-Variants restrict or reweight the source--target lag \citep{gurnee2026verbalizable,ostrow2026mathematical}, and Jacobian energy concentrates on diagonal and broadcast position pairs \citep{yan2026shorthorizons}.
+The J-lens \citep{gurnee2026verbalizable} averages the Jacobian from an intermediate state to present and future final states; \citet{wang2026cotcache} prove that its reference estimator yields exact rows of $J_\ell$, which we use with dense candidate cotangents.
+Candidate-set readouts have been taken from fully fitted J-lenses \citep{oneill2026entityjspace,lin2026keepinmind,dimofte2026loudness}, and variants restrict the source--target lag \citep{gurnee2026verbalizable,ostrow2026mathematical,yan2026shorthorizons}.
+
+\paragraph{Readable but not used.}
+That decodable content need not be causally used is well established, and several recent studies show it for lens readouts specifically.
+\citet{oneill2026entityjspace} find J-space content readable but causally inert at the token where an entity is stored, including in Qwen2.5-72B, and sufficient only where the name is produced; \citet{zahedi2026microlens} find a two-hop bridge entity readable at the subject token, where swapping it redirects the answer, and not used at the answer position; \citet{shalevmerin2026copied} use minimal pairs to separate copied from computed content, find that sub-answers are not carried on their own past their equation, and report an operation swap that failed its positive control.
+Our study differs in what it localises.
+The question-first design separates which value is \emph{needed} from which operands are \emph{present}, the identity control measures how much of a readout is association, and position- and layer-resolved interventions locate the dependence on a specific token (the needed operand) and depth (the last quarter), away from the positions where the answer is readable.
+The redirection to the other operand's successor when that token is hidden, and the transplant across operations, speak to where the step is applied, which readability results alone do not address.
 
 \paragraph{When are silent intermediates computed?}
 Latent multi-hop reasoning is limited and often resolved late in depth \citep{yang2024latentmultihop,biran2024hopping,balesni2024twohop}.
-\citet{kudo2024thinktotalk} place the question last and find that an unneeded variable is poorly decodable before the chain of thought.
-\citet{gurnee2026verbalizable} show that a question preceding a passage changes what enters J-space while it is read, in a frontier model; behaviourally, question-first ordering also changes what linear-attention models retain \citep{aegerter2026questionsfirst}.
-J-readable content can nevertheless be causally inert away from the output \citep{oneill2026entityjspace}, and silently computed sub-answers are often not relayed through intermediate positions \citep{shalevmerin2026copied}; \citet{zahedi2026microlens} report a readable but unused bridge entity.
-We combine a question-first need manipulation with exact lens readouts and carrier patching, in open models of 1.5--3B parameters.
+\citet{kudo2024thinktotalk} place the question last and find that an unneeded variable is poorly decodable before the chain of thought; \citet{gurnee2026verbalizable} show that a question preceding a passage changes what enters J-space while it is read, in a frontier model, and question-first ordering also changes what linear-attention models retain \citep{aegerter2026questionsfirst}.
+We test the causal counterpart of these observations in small open models.
