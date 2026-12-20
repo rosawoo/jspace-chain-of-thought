@@ -90,7 +90,11 @@ def main():
     ap.add_argument("--no-cf", action="store_true", help="skip operand-counterfactual cells")
     ap.add_argument("--out", required=True)
     ap.add_argument("--dtype", default="float32", choices=["float32", "bfloat16"])
+    ap.add_argument("--style", default="std", choices=["std", "bare", "copy"],
+                    help="EMIT prompt style (fm2.STYLE): std = 'Answer: P is', bare = 'Answer:', copy = identity defs")
     args = ap.parse_args()
+    import jcot.fm2 as fm2
+    fm2.STYLE = args.style
     os.makedirs(args.out, exist_ok=True)
     hf, tok, lm = load(args.model, dtype=getattr(torch, args.dtype))
     L = lm.n_layers
@@ -122,6 +126,8 @@ def main():
             todo = [(o, n, p) for o, n in CELLS if o in args.outputs.split(",") + ["NEITHER"]]
             if "EMIT" in args.outputs.split(",") and not args.no_cf:
                 todo += [("EMIT_CF", n, counterfactual(p, n, f"{args.split}-{args.seed}-{idx}")[0]) for n in ("P", "Q")]
+                for _, _, pc in todo[-2:]:
+                    check_prompted(pc, cells=[("EMIT", "P"), ("EMIT", "Q")])   # leak checks on the cf prompts too
             do_patch = args.patch and idx < args.patch_n
             for out, need, pp in todo:
                 it = pp.item
@@ -157,6 +163,9 @@ def main():
                          mass=float(lpv[cand].exp().sum()))
                 r["acc"] = int(r["top1"] == ans_tok)
                 recs.append(r)
+                if do_patch:
+                    acts[(out, need)] = {l: rec.activations[l].detach() for l in range(L)}
+                    cells[(out, need)] = (ids, car, ans_tok, hdp, dfp)
                 if args.behaviour_only:
                     continue
                 top10 = logits[pos].topk(10, -1).indices
@@ -179,9 +188,6 @@ def main():
                 store.append(dict(zl=zl.half(), zj=zj.half(), zA=zA.half(), zB=zB.half(),
                                   top10=top10.short() if top10.max() < 32767 else top10.int(),
                                   res_car=res_car, res_last=res_last))
-                if do_patch:
-                    acts[(out, need)] = {l: rec.activations[l].detach() for l in range(L)}
-                    cells[(out, need)] = (ids, car, ans_tok, hdp, dfp)
             if do_patch:
                 for out in [o for o in OUTPUTS if o in args.outputs.split(",")]:
                     for need in ("P", "Q"):
@@ -204,21 +210,53 @@ def main():
                             lg = hf(ids).logits[0, -1].float().log_softmax(-1)
                         res["head_other"] = dict(lp_ans=float(lg[ans_tok]), top1=int(lg.argmax()),
                                                  lp_other=float(lg[o_ans]))
-                        if out == "EMIT":
+                        if out == "EMIT" and args.style == "std":
                             # the need letter in the cue ("Answer: P is") sits at T-2
                             assert tok.decode(ids[0, -2]).strip() == need
                             with torch.inference_mode(), patch_positions(lm.layers, acts[(out, oth)], [ids.shape[1] - 2]):
                                 lg = hf(ids).logits[0, -1].float().log_softmax(-1)
                             res["cueletter_other"] = dict(lp_ans=float(lg[ans_tok]), top1=int(lg.argmax()),
                                                           lp_other=float(lg[o_ans]))
+                        if out == "EMIT" and ("EMIT_CF", need) in cells:
+                            c_ids, c_car, c_ans, _, c_dfp = cells[("EMIT_CF", need)]
+                            assert c_ids.shape == ids.shape and c_car == car and c_dfp == dfp
+                            for nm, ps in (("carrier_cf", car), ("defs_cf", dfp)):
+                                with torch.inference_mode(), patch_positions(lm.layers, acts[("EMIT_CF", need)], ps):
+                                    lg = hf(ids).logits[0, -1].float().log_softmax(-1)
+                                res[nm] = dict(lp_ans=float(lg[ans_tok]), top1=int(lg.argmax()),
+                                               lp_other=float(lg[c_ans]), other_tok=int(c_ans))
+                        if out == "EMIT" and args.style in ("bare", "copy"):
+                            # relay test: the cue tokens may not attend to the question and definition lines
+                            # (all layers), so whatever reaches the answer must pass through the carriers
+                            T = ids.shape[1]
+                            cue = [q for q in range(T) if q not in car and q not in hdp and q not in dfp and q > max(car)]
+                            base = torch.tril(torch.ones(T, T, dtype=torch.bool))[None, None]
+                            if idx == 0 and need == "P":
+                                with torch.inference_mode():
+                                    a = hf(ids).logits[0, -1].float()
+                                    b = hf(ids, attention_mask=base).logits[0, -1].float()
+                                assert float((a - b).abs().max()) <= 1e-3 * float(a.abs().max()) + 1e-4, "4D mask not honoured"
+                            def ko_mask(block):
+                                m = base.clone()
+                                for q in cue:
+                                    m[0, 0, q, block] = False
+                                return m
+                            m_ko, m_ctrl = ko_mask(hdp + dfp), ko_mask(car)
+                            runs = [("ko", m_ko, None, None), ("ko_ctrl", m_ctrl, None, None),
+                                    ("ko_carrier_other", m_ko, acts[(out, oth)], None)]
                             if ("EMIT_CF", need) in cells:
-                                c_ids, c_car, c_ans, _, c_dfp = cells[("EMIT_CF", need)]
-                                assert c_ids.shape == ids.shape and c_car == car and c_dfp == dfp
-                                for nm, ps in (("carrier_cf", car), ("defs_cf", dfp)):
-                                    with torch.inference_mode(), patch_positions(lm.layers, acts[("EMIT_CF", need)], ps):
-                                        lg = hf(ids).logits[0, -1].float().log_softmax(-1)
-                                    res[nm] = dict(lp_ans=float(lg[ans_tok]), top1=int(lg.argmax()),
-                                                   lp_other=float(lg[c_ans]), other_tok=int(c_ans))
+                                runs.append(("ko_carrier_cf", m_ko, acts[("EMIT_CF", need)], cells[("EMIT_CF", need)][2]))
+                            for nm, msk, src, otok in runs:
+                                with torch.inference_mode():
+                                    if src is None:
+                                        lg = hf(ids, attention_mask=msk).logits[0, -1].float().log_softmax(-1)
+                                    else:
+                                        with patch_positions(lm.layers, src, car):
+                                            lg = hf(ids, attention_mask=msk).logits[0, -1].float().log_softmax(-1)
+                                res[nm] = dict(lp_ans=float(lg[ans_tok]), top1=int(lg.argmax()),
+                                               lp_other=float(lg[o_ans if otok is None else otok]))
+                                if otok is not None:
+                                    res[nm]["other_tok"] = int(otok)
                         recs.append(dict(i=idx, domain=domain, out=out, need=need, kind="patch", **res))
             if idx % 8 == 0:
                 print(f"{domain} {idx}/{len(items)} {time.time()-t0:.0f}s", flush=True)

@@ -50,3 +50,52 @@ Holm correction across cells.
 
 ## Deviations
 Every deviation will be listed in the paper appendix.
+
+---
+
+# Addendum v3.2: bare cue, identity control, relay test
+
+Committed before any v3.2 readout or patching result was inspected. Seen beforehand:
+- main v3 results for Qwen2.5-1.5B;
+- an internal review of them;
+- a 24-item behavioural feasibility check of the new styles on the test split.
+
+## Why
+- **Redundant question.** With the cue `Answer: P is` the question line is redundant (the cue names the variable), so a model need not use the advance question at all.
+- **Carrier patch cannot separate the two accounts.** A value that is held at the carriers but redundant with the definition line would leave the answer unchanged, just as a value that is not held at all.
+- **Operand spill-over (months).** Late-layer carrier readouts of the value (k=0) can come from spill-over of the operand (k=-1), which is present in the text, onto its neighbours.
+
+## Design (code: `--style` in `jcot/run_fm2.py`, `jcot/fm2.py`)
+- **`bare` style:** `Find P.` ... `Answer:`. The cue does not name the variable, so the question is necessary.
+  - Exemplars use the same style.
+  - Split `test`, seed 0, n=64 per domain.
+  - Patching on the first 32 items.
+  - Same lenses, carriers and cells as v3.
+- **`copy` style (control, readouts only):** identity definitions `P is March. Q is August.`, cue `Answer:`, answer = operand.
+  - Same items, n=48.
+  - Item.X stays operand+1, so the k-profile is aligned with the bare run.
+- **Relay test (bare, patched items):** the cue tokens (`Answer:` line) are blocked from attending to the question and definition lines at all layers (4D attention mask). The runs are:
+  - `ko`: the knockout alone;
+  - `ko_ctrl`: the cue is blocked from attending to the carriers instead;
+  - `ko_carrier_cf`: knockout, plus carrier states from the counterfactual-definition prompt;
+  - `ko_carrier_other`: knockout, plus carrier states from the other-question prompt.
+- **Eligibility:** a model × domain enters the bare analyses if bare EMIT accuracy in the run itself exceeds chance + 0.20.
+
+## Statistics (per model × domain; late layers = [floor(3L/4), L); item bootstrap)
+- **B1 (need-driven value at carriers, bare):**
+  - Late-layer carrier N at k=0, with CI. Holm-corrected across cells if any is positive.
+  - Reported alongside N at k=-1 (the needed operand).
+  - Prediction (just in time): N(k=0) at most 5% of the late cue N(k=0), and no larger than N(k=-1).
+- **B2 (value beyond operand spill-over):**
+  - Profile ratio R = D(k=0)/D(k=-1) at the carriers, late layers, for bare vs copy.
+  - Report R_bare - R_copy with a paired bootstrap CI over shared items.
+  - Prediction: the CI includes 0 or is negative.
+- **B3 (relay):**
+  - Accuracy under `ko` and `ko_ctrl`.
+  - For `ko_carrier_cf`: the rate of switching to X*. For `ko_carrier_other`: the rate of switching to X_other.
+  - Descriptive, with one pre-stated reading: if `ko` accuracy stays above chance + 0.20 and `ko_carrier_cf` switches ≥ 50% of the items that stay correct under `ko`, the carriers relay value-relevant content (the operand or the value; B1/B2 tell which).
+- **B4:** the need probe on bare runs, descriptive.
+
+## Robustness applied to all runs (v3 and v3.2)
+- Carrier effects with and without the top-10 position exclusion.
+- Exact (Clopper-Pearson) upper bounds for patch flip counts of 0.

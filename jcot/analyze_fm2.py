@@ -179,7 +179,8 @@ def analyze(run, domain, outs=("EMIT",), lenses=("zl", "zj", "zA", "zB"),
     P = {}
     for p in patches:
         b = base[(p["i"], p["out"], p["need"])]
-        for src in ("other", "neither", "head_other", "cueletter_other", "carrier_cf", "defs_cf"):
+        for src in ("other", "neither", "head_other", "cueletter_other", "carrier_cf", "defs_cf",
+                    "ko", "ko_ctrl", "ko_carrier_other", "ko_carrier_cf"):
             if src in p:
                 e = P.setdefault(f"{p['out']}/{src}", {}).setdefault(p["i"], {"dlp": [], "dacc": [], "flip": [], "flip0": [], "flipc": []})
                 e["dlp"].append(p[src]["lp_ans"] - b["lp_ans"])
@@ -189,7 +190,8 @@ def analyze(run, domain, outs=("EMIT",), lenses=("zl", "zj", "zA", "zB"),
                     e["flip0"].append(int(b["top1"] == p[src]["other_tok"]))   # clean rate, same donor answer
                     if b["acc"]:
                         e["flipc"].append(e["flip"][-1])
-                elif src in ("other", "head_other", "cueletter_other"):   # donor = other-need prompt
+                elif src in ("other", "head_other", "cueletter_other", "ko", "ko_ctrl", "ko_carrier_other"):
+                    # donor = other-need prompt (for ko/ko_ctrl: rate of answering the other variable)
                     o = base[(p["i"], p["out"], "Q" if p["need"] == "P" else "P")]
                     e["flip"].append(int(p[src]["top1"] == o["ans_tok"]))
                     e["flip0"].append(int(b["top1"] == o["ans_tok"]))

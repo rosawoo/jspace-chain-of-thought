@@ -96,6 +96,8 @@ class Item:
         if out in ("NEITHER", "LOOKUP"):
             return None
         x = self.X[need]
+        if out == "EMIT" and STYLE == "copy":
+            return self.op[need]
         return {"EMIT": x, "COMPOSE": dom.succ(x, 1), "LATE": dom.succ(x, self.r)}[out]
 
     def relevant(self) -> set[int]:
@@ -283,8 +285,18 @@ assert len(_CARRIERS) >= 96 and len(set(_CARRIERS)) == len(_CARRIERS)
 CARRIER_POOLS = {"exemplar": _CARRIERS[:32], "dev": _CARRIERS[32:64], "test": _CARRIERS[64:96]}
 
 
+# Prompt style for the EMIT format (set once per run; v3.2 addendum, see PREREG_v3.md):
+#   "std"  : "Find P." ... "Answer: P is"          (pre-registered main design)
+#   "bare" : "Find P." ... "Answer:"               (the cue does not name the variable, so the question is needed)
+#   "copy" : as "bare" but the definitions are identities ("P is March."), the answer is the operand;
+#            a control for how a value that is written in the text spreads to its neighbours at the carriers.
+STYLE = "std"
+
+
 def _defs(dom: Domain, it: Item) -> str:
     order = (it.first, "Q" if it.first == "P" else "P")
+    if STYLE == "copy":
+        return " ".join(f"{v} is {dom.values[it.op[v]]}." for v in order)
     return " ".join(f"{v} is the {dom.noun} after {dom.values[it.op[v]]}." for v in order)
 
 
@@ -303,7 +315,7 @@ def render(it: Item, out: str, need: str, carriers: list[str], *, answer: bool,
         head = {"EMIT": f"Find {need}.",
                 "COMPOSE": f"Find the {nn} after {need}.",
                 "LATE": f"Find the {nn} r {nn}s after {need}, with r given at the end."}[out]
-        cue = {"EMIT": f"Answer: {need} is",
+        cue = {"EMIT": "Answer:" if STYLE in ("bare", "copy") else f"Answer: {need} is",
                "COMPOSE": f"Answer: the {nn} after {need} is",
                "LATE": f"Answer: the {nn} r {nn}s after {need} is"}[out]
         ans = " " + dom.values[it.answer(out, need)]
@@ -352,8 +364,8 @@ def build(p: Prompted, out: str, need: str, *, written: bool = False) -> str:
     return "\n\n".join(blocks)
 
 
-def check_prompted(p: Prompted, tok_text_values=None):
-    """Leak assertions on the rendered text of all 7 cells."""
+def check_prompted(p: Prompted, tok_text_values=None, cells=None):
+    """Leak assertions on the rendered text of all 7 cells (or of the given (out, need) cells)."""
     dom = DOMAINS[p.item.domain]
     it = p.item
     banned = set()
@@ -364,7 +376,7 @@ def check_prompted(p: Prompted, tok_text_values=None):
             if b is not None and 0 <= b < len(dom.values) and dom.ok(b):
                 banned.add(b)
     banned -= set(it.op.values())          # operands are legitimately in the defs line
-    for out, need in CELLS:
+    for out, need in (cells or CELLS):
         txt = build(p, out, need)
         txt = "\n".join(l for l in txt.split("\n") if not l.startswith("Colors:"))
         words = set(txt.replace(".", " ").replace(",", " ").replace("\n", " ").split())
