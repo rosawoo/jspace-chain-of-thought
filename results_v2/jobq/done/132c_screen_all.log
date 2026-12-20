@@ -1,2 +1,168 @@
 months 0/24 9s
 months 8/24 108s
+months 16/24 182s
+{"model": "HuggingFaceTB/SmolLM2-360M", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.0, "lp_ans": -5.137763500213623, "emitX": 0.08333333333333333, "mass": 0.08093427234174062}
+{"model": "HuggingFaceTB/SmolLM2-360M", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.0, "lp_ans": -5.143141031265259, "emitX": 0.25, "mass": 0.08775468735257164}
+{"model": "HuggingFaceTB/SmolLM2-360M", "domain": "months", "out": "COMPOSE", "need": "P", "acc": 0.16666666666666666, "lp_ans": -2.6677070756753287, "emitX": 0.2916666666666667, "mass": 0.7927498618761698}
+{"model": "HuggingFaceTB/SmolLM2-360M", "domain": "months", "out": "COMPOSE", "need": "Q", "acc": 0.08333333333333333, "lp_ans": -2.602932264407476, "emitX": 0.3333333333333333, "mass": 0.8738266030947367}
+{"model": "HuggingFaceTB/SmolLM2-360M", "domain": "months", "out": "LATE", "need": "P", "acc": 0.0, "lp_ans": -4.381967047850291, "emitX": 0.16666666666666666, "mass": 0.17969710317750773}
+{"model": "HuggingFaceTB/SmolLM2-360M", "domain": "months", "out": "LATE", "need": "Q", "acc": 0.0, "lp_ans": -4.0675348341465, "emitX": 0.2916666666666667, "mass": 0.22909789284070334}
+{"model": "HuggingFaceTB/SmolLM2-360M", "domain": "months", "out": "LOOKUP", "need": "P", "acc": 0.4166666666666667, "lp_ans": -1.5710666875044506, "emitX": 0.16666666666666666, "mass": 0.001046736382401529}
+{"model": "HuggingFaceTB/SmolLM2-360M", "domain": "months", "out": "LOOKUP", "need": "Q", "acc": 0.08333333333333333, "lp_ans": -1.8392156312863033, "emitX": 0.16666666666666666, "mass": 0.0008566037608943589}
+{"model": "HuggingFaceTB/SmolLM2-360M", "domain": "months", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.04331271653063595, "emitX": null, "mass": 0.00029705470211638385}
+letters 0/24 9s
+letters 8/24 84s
+letters 16/24 158s
+{"model": "HuggingFaceTB/SmolLM2-360M", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.0, "lp_ans": -6.092188874880473, "emitX": 0.041666666666666664, "mass": 0.17845264293525057}
+{"model": "HuggingFaceTB/SmolLM2-360M", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 0.0, "lp_ans": -6.193941712379456, "emitX": 0.041666666666666664, "mass": 0.2676512429801126}
+{"model": "HuggingFaceTB/SmolLM2-360M", "domain": "letters", "out": "COMPOSE", "need": "P", "acc": 0.041666666666666664, "lp_ans": -3.718884895245234, "emitX": 0.08333333333333333, "mass": 0.6994683519005775}
+{"model": "HuggingFaceTB/SmolLM2-360M", "domain": "letters", "out": "COMPOSE", "need": "Q", "acc": 0.0, "lp_ans": -4.044832289218903, "emitX": 0.125, "mass": 0.7995576684673628}
+{"model": "HuggingFaceTB/SmolLM2-360M", "domain": "letters", "out": "LATE", "need": "P", "acc": 0.0, "lp_ans": -4.545270631710689, "emitX": 0.041666666666666664, "mass": 0.4882666883058846}
+{"model": "HuggingFaceTB/SmolLM2-360M", "domain": "letters", "out": "LATE", "need": "Q", "acc": 0.0, "lp_ans": -4.989538828531901, "emitX": 0.08333333333333333, "mass": 0.45983627034972113}
+{"model": "HuggingFaceTB/SmolLM2-360M", "domain": "letters", "out": "LOOKUP", "need": "P", "acc": 0.25, "lp_ans": -1.773982788125674, "emitX": 0.20833333333333334, "mass": 0.015868538612267002}
+{"model": "HuggingFaceTB/SmolLM2-360M", "domain": "letters", "out": "LOOKUP", "need": "Q", "acc": 0.16666666666666666, "lp_ans": -1.7895604545871417, "emitX": 0.2916666666666667, "mass": 0.004908725494412162}
+{"model": "HuggingFaceTB/SmolLM2-360M", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.046004121812681355, "emitX": null, "mass": 0.010075619861405963}
+months 0/24 11s
+months 8/24 98s
+months 16/24 176s
+{"model": "Qwen/Qwen2.5-0.5B", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.16666666666666666, "lp_ans": -2.8162030080954232, "emitX": 0.2916666666666667, "mass": 0.5887208034594854}
+{"model": "Qwen/Qwen2.5-0.5B", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.08333333333333333, "lp_ans": -3.0184719065825143, "emitX": 0.20833333333333334, "mass": 0.5341151333414018}
+{"model": "Qwen/Qwen2.5-0.5B", "domain": "months", "out": "COMPOSE", "need": "P", "acc": 0.125, "lp_ans": -2.7508489986260733, "emitX": 0.375, "mass": 0.7203936204314232}
+{"model": "Qwen/Qwen2.5-0.5B", "domain": "months", "out": "COMPOSE", "need": "Q", "acc": 0.16666666666666666, "lp_ans": -2.807341823975245, "emitX": 0.2916666666666667, "mass": 0.7388822933038076}
+{"model": "Qwen/Qwen2.5-0.5B", "domain": "months", "out": "LATE", "need": "P", "acc": 0.0, "lp_ans": -2.6733401715755463, "emitX": 0.16666666666666666, "mass": 0.8441712061564127}
+{"model": "Qwen/Qwen2.5-0.5B", "domain": "months", "out": "LATE", "need": "Q", "acc": 0.08333333333333333, "lp_ans": -2.6159434020519257, "emitX": 0.25, "mass": 0.8534067670504252}
+{"model": "Qwen/Qwen2.5-0.5B", "domain": "months", "out": "LOOKUP", "need": "P", "acc": 0.125, "lp_ans": -1.8358882516622543, "emitX": 0.2916666666666667, "mass": 0.001956360870584225}
+{"model": "Qwen/Qwen2.5-0.5B", "domain": "months", "out": "LOOKUP", "need": "Q", "acc": 0.2916666666666667, "lp_ans": -1.543777234852314, "emitX": 0.375, "mass": 0.0019413053341850173}
+{"model": "Qwen/Qwen2.5-0.5B", "domain": "months", "out": "NEITHER", "need": "-", "acc": 0.9166666666666666, "lp_ans": -0.41111723830302555, "emitX": null, "mass": 0.0001629173237915893}
+letters 0/24 10s
+letters 8/24 84s
+letters 16/24 157s
+{"model": "Qwen/Qwen2.5-0.5B", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.125, "lp_ans": -3.0546856224536896, "emitX": 0.125, "mass": 0.7984374985098839}
+{"model": "Qwen/Qwen2.5-0.5B", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 0.08333333333333333, "lp_ans": -3.30743870139122, "emitX": 0.08333333333333333, "mass": 0.8388017018636068}
+{"model": "Qwen/Qwen2.5-0.5B", "domain": "letters", "out": "COMPOSE", "need": "P", "acc": 0.041666666666666664, "lp_ans": -3.103039105733236, "emitX": 0.25, "mass": 0.8531289398670197}
+{"model": "Qwen/Qwen2.5-0.5B", "domain": "letters", "out": "COMPOSE", "need": "Q", "acc": 0.0, "lp_ans": -3.2483958502610526, "emitX": 0.20833333333333334, "mass": 0.8604306429624557}
+{"model": "Qwen/Qwen2.5-0.5B", "domain": "letters", "out": "LATE", "need": "P", "acc": 0.041666666666666664, "lp_ans": -3.460079848766327, "emitX": 0.041666666666666664, "mass": 0.8145377685626348}
+{"model": "Qwen/Qwen2.5-0.5B", "domain": "letters", "out": "LATE", "need": "Q", "acc": 0.0, "lp_ans": -3.9198406040668488, "emitX": 0.041666666666666664, "mass": 0.8190150434772173}
+{"model": "Qwen/Qwen2.5-0.5B", "domain": "letters", "out": "LOOKUP", "need": "P", "acc": 0.2916666666666667, "lp_ans": -1.6508043259382248, "emitX": 0.2916666666666667, "mass": 0.007324671479485308}
+{"model": "Qwen/Qwen2.5-0.5B", "domain": "letters", "out": "LOOKUP", "need": "Q", "acc": 0.2916666666666667, "lp_ans": -1.6077803100148838, "emitX": 0.08333333333333333, "mass": 0.007302376635683079}
+{"model": "Qwen/Qwen2.5-0.5B", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.33936473292609054, "emitX": null, "mass": 0.0284060036453108}
+months 0/24 156s
+months 8/24 331s
+months 16/24 510s
+{"model": "allenai/OLMo-2-0425-1B", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.0, "lp_ans": -4.3631024559338885, "emitX": 0.3333333333333333, "mass": 0.13699207470441857}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.125, "lp_ans": -4.291275466481845, "emitX": 0.4166666666666667, "mass": 0.1625946533943837}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "months", "out": "COMPOSE", "need": "P", "acc": 0.0, "lp_ans": -2.7601555486520133, "emitX": 0.4166666666666667, "mass": 0.7645560974876086}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "months", "out": "COMPOSE", "need": "Q", "acc": 0.0, "lp_ans": -2.514364615082741, "emitX": 0.5833333333333334, "mass": 0.8287109409769376}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "months", "out": "LATE", "need": "P", "acc": 0.041666666666666664, "lp_ans": -2.92803226908048, "emitX": 0.16666666666666666, "mass": 0.6794488976399103}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "months", "out": "LATE", "need": "Q", "acc": 0.041666666666666664, "lp_ans": -2.8482070565223694, "emitX": 0.3333333333333333, "mass": 0.6935338030258814}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "months", "out": "LOOKUP", "need": "P", "acc": 0.25, "lp_ans": -1.7196061263481777, "emitX": 0.2916666666666667, "mass": 0.06336142355576158}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "months", "out": "LOOKUP", "need": "Q", "acc": 0.25, "lp_ans": -1.8494404579202335, "emitX": 0.20833333333333334, "mass": 0.08310351945692673}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "months", "out": "NEITHER", "need": "-", "acc": 0.875, "lp_ans": -0.5434357884029547, "emitX": null, "mass": 0.005942951009880441}
+letters 0/24 17s
+letters 8/24 177s
+letters 16/24 350s
+{"model": "allenai/OLMo-2-0425-1B", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.125, "lp_ans": -3.6444738085071244, "emitX": 0.4166666666666667, "mass": 0.22644108751167855}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 0.4166666666666667, "lp_ans": -2.7322295804818473, "emitX": 0.6666666666666666, "mass": 0.3788828069033722}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "letters", "out": "COMPOSE", "need": "P", "acc": 0.041666666666666664, "lp_ans": -3.4578966895739236, "emitX": 0.08333333333333333, "mass": 0.7336068376898766}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "letters", "out": "COMPOSE", "need": "Q", "acc": 0.041666666666666664, "lp_ans": -3.497226725021998, "emitX": 0.041666666666666664, "mass": 0.8319309751192728}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "letters", "out": "LATE", "need": "P", "acc": 0.08333333333333333, "lp_ans": -3.98472228149573, "emitX": 0.0, "mass": 0.667705570658048}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "letters", "out": "LATE", "need": "Q", "acc": 0.0, "lp_ans": -4.244420826435089, "emitX": 0.0, "mass": 0.6937883694966634}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "letters", "out": "LOOKUP", "need": "P", "acc": 0.16666666666666666, "lp_ans": -1.550478169073661, "emitX": 0.25, "mass": 0.03177746490109712}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "letters", "out": "LOOKUP", "need": "Q", "acc": 0.16666666666666666, "lp_ans": -1.8967754368980725, "emitX": 0.25, "mass": 0.03516828866365055}
+{"model": "allenai/OLMo-2-0425-1B", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 0.875, "lp_ans": -0.5915193905433019, "emitX": null, "mass": 0.030683770077303052}
+months 0/24 25s
+months 8/24 230s
+months 16/24 433s
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.75, "lp_ans": -0.9952849329759678, "emitX": 0.75, "mass": 0.9662830183903376}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.7083333333333334, "lp_ans": -1.216656678666671, "emitX": 0.7083333333333334, "mass": 0.9600135684013367}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "COMPOSE", "need": "P", "acc": 0.125, "lp_ans": -2.432487984498342, "emitX": 0.6666666666666666, "mass": 0.8220331966876984}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "COMPOSE", "need": "Q", "acc": 0.2916666666666667, "lp_ans": -2.456687102715174, "emitX": 0.5416666666666666, "mass": 0.8012527972459793}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "LATE", "need": "P", "acc": 0.041666666666666664, "lp_ans": -2.562887206673622, "emitX": 0.16666666666666666, "mass": 0.8745310256878535}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "LATE", "need": "Q", "acc": 0.16666666666666666, "lp_ans": -2.555955355366071, "emitX": 0.16666666666666666, "mass": 0.850590668618679}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "LOOKUP", "need": "P", "acc": 0.375, "lp_ans": -1.468971165517966, "emitX": 0.2916666666666667, "mass": 0.09956996975233778}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "LOOKUP", "need": "Q", "acc": 0.25, "lp_ans": -1.6795840859413147, "emitX": 0.3333333333333333, "mass": 0.08386083110235631}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.30862261323879164, "emitX": null, "mass": 0.03178066178224981}
+letters 0/24 31s
+letters 8/24 277s
+letters 16/24 480s
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.75, "lp_ans": -1.1185016855597496, "emitX": 0.8333333333333334, "mass": 0.8887757658958435}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 1.0, "lp_ans": -0.9400939693053564, "emitX": 1.0, "mass": 0.9095626845955849}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "COMPOSE", "need": "P", "acc": 0.0, "lp_ans": -4.353119204441707, "emitX": 0.08333333333333333, "mass": 0.6300699561834335}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "COMPOSE", "need": "Q", "acc": 0.0, "lp_ans": -3.68989630540212, "emitX": 0.08333333333333333, "mass": 0.946751281619072}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "LATE", "need": "P", "acc": 0.041666666666666664, "lp_ans": -2.975149760643641, "emitX": 0.3333333333333333, "mass": 0.8668310592571894}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "LATE", "need": "Q", "acc": 0.041666666666666664, "lp_ans": -3.183146834373474, "emitX": 0.20833333333333334, "mass": 0.8744431287050247}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "LOOKUP", "need": "P", "acc": 0.375, "lp_ans": -1.6403901278972626, "emitX": 0.16666666666666666, "mass": 0.061417548665000744}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "LOOKUP", "need": "Q", "acc": 0.041666666666666664, "lp_ans": -1.6928073714176815, "emitX": 0.25, "mass": 0.06410838632533948}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.40098525024950504, "emitX": null, "mass": 0.06513965308355789}
+months 0/24 36s
+months 8/24 276s
+months 16/24 498s
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.5, "lp_ans": -2.1681674818197885, "emitX": 0.6666666666666666, "mass": 0.6845827233046293}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.375, "lp_ans": -2.356715420881907, "emitX": 0.4166666666666667, "mass": 0.6432858370244503}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "COMPOSE", "need": "P", "acc": 0.08333333333333333, "lp_ans": -3.0102649132410684, "emitX": 0.4583333333333333, "mass": 0.5979516083995501}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "COMPOSE", "need": "Q", "acc": 0.041666666666666664, "lp_ans": -3.0038503309090934, "emitX": 0.375, "mass": 0.6175920615593592}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "LATE", "need": "P", "acc": 0.0, "lp_ans": -3.9919310907522836, "emitX": 0.16666666666666666, "mass": 0.4017579269905885}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "LATE", "need": "Q", "acc": 0.0, "lp_ans": -3.7660522758960724, "emitX": 0.20833333333333334, "mass": 0.42890209952990216}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "LOOKUP", "need": "P", "acc": 0.20833333333333334, "lp_ans": -1.6574084535241127, "emitX": 0.20833333333333334, "mass": 0.03940868331119418}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "LOOKUP", "need": "Q", "acc": 0.2916666666666667, "lp_ans": -1.5772784799337387, "emitX": 0.2916666666666667, "mass": 0.04736158538920184}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "NEITHER", "need": "-", "acc": 0.9166666666666666, "lp_ans": -0.40045873324076336, "emitX": null, "mass": 0.0029932963091899487}
+letters 0/24 37s
+letters 8/24 279s
+letters 16/24 483s
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.4583333333333333, "lp_ans": -2.12972284356753, "emitX": 0.4583333333333333, "mass": 0.9176525821288427}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 0.5, "lp_ans": -1.956921674311161, "emitX": 0.5, "mass": 0.9325808808207512}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "COMPOSE", "need": "P", "acc": 0.125, "lp_ans": -3.258538176616033, "emitX": 0.16666666666666666, "mass": 0.8558457841475805}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "COMPOSE", "need": "Q", "acc": 0.08333333333333333, "lp_ans": -2.9683497895797095, "emitX": 0.3333333333333333, "mass": 0.8909829457600912}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "LATE", "need": "P", "acc": 0.0, "lp_ans": -3.3928411404291787, "emitX": 0.25, "mass": 0.8664594565828642}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "LATE", "need": "Q", "acc": 0.0, "lp_ans": -3.4413580298423767, "emitX": 0.375, "mass": 0.8983343094587326}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "LOOKUP", "need": "P", "acc": 0.20833333333333334, "lp_ans": -1.7400952329238255, "emitX": 0.20833333333333334, "mass": 0.011069406997800494}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "LOOKUP", "need": "Q", "acc": 0.2916666666666667, "lp_ans": -1.4104920004804928, "emitX": 0.4166666666666667, "mass": 0.011354424777285507}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.4276082447419564, "emitX": null, "mass": 0.04941053090927502}
+months 0/24 33s
+months 8/24 258s
+months 16/24 457s
+{"model": "Qwen/Qwen3-1.7B-Base", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.9166666666666666, "lp_ans": -0.6308503077986339, "emitX": 0.9166666666666666, "mass": 0.9885942960778872}
+{"model": "Qwen/Qwen3-1.7B-Base", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.875, "lp_ans": -0.556863785876582, "emitX": 0.875, "mass": 0.9894684006770452}
+{"model": "Qwen/Qwen3-1.7B-Base", "domain": "months", "out": "COMPOSE", "need": "P", "acc": 0.041666666666666664, "lp_ans": -2.308073326945305, "emitX": 0.7916666666666666, "mass": 0.7517048741380373}
+{"model": "Qwen/Qwen3-1.7B-Base", "domain": "months", "out": "COMPOSE", "need": "Q", "acc": 0.20833333333333334, "lp_ans": -2.2936180531978607, "emitX": 0.625, "mass": 0.7403319502870241}
+{"model": "Qwen/Qwen3-1.7B-Base", "domain": "months", "out": "LATE", "need": "P", "acc": 0.08333333333333333, "lp_ans": -2.946092829108238, "emitX": 0.041666666666666664, "mass": 0.9214371691147486}
+{"model": "Qwen/Qwen3-1.7B-Base", "domain": "months", "out": "LATE", "need": "Q", "acc": 0.041666666666666664, "lp_ans": -2.7180451403061547, "emitX": 0.0, "mass": 0.9224195008476576}
+{"model": "Qwen/Qwen3-1.7B-Base", "domain": "months", "out": "LOOKUP", "need": "P", "acc": 0.3333333333333333, "lp_ans": -1.3498477016886075, "emitX": 0.16666666666666666, "mass": 0.06307169020874426}
+{"model": "Qwen/Qwen3-1.7B-Base", "domain": "months", "out": "LOOKUP", "need": "Q", "acc": 0.4583333333333333, "lp_ans": -1.4227845519781113, "emitX": 0.3333333333333333, "mass": 0.03152572652713085}
+{"model": "Qwen/Qwen3-1.7B-Base", "domain": "months", "out": "NEITHER", "need": "-", "acc": 0.9583333333333334, "lp_ans": -0.2726905833308895, "emitX": null, "mass": 0.010032184169782946}
+letters 0/24 30s
+letters 8/24 248s
+letters 16/24 490s
+{"model": "Qwen/Qwen3-1.7B-Base", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.8333333333333334, "lp_ans": -0.8388158235078057, "emitX": 0.8333333333333334, "mass": 0.9728950609763464}
+{"model": "Qwen/Qwen3-1.7B-Base", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 1.0, "lp_ans": -0.555413701881965, "emitX": 1.0, "mass": 0.9702865357200304}
+{"model": "Qwen/Qwen3-1.7B-Base", "domain": "letters", "out": "COMPOSE", "need": "P", "acc": 0.0, "lp_ans": -3.2489578227202096, "emitX": 0.125, "mass": 0.8454430624842644}
+{"model": "Qwen/Qwen3-1.7B-Base", "domain": "letters", "out": "COMPOSE", "need": "Q", "acc": 0.125, "lp_ans": -2.6445550868908563, "emitX": 0.25, "mass": 0.9474353368083636}
+{"model": "Qwen/Qwen3-1.7B-Base", "domain": "letters", "out": "LATE", "need": "P", "acc": 0.041666666666666664, "lp_ans": -3.1672335962454476, "emitX": 0.16666666666666666, "mass": 0.8590409432848295}
+{"model": "Qwen/Qwen3-1.7B-Base", "domain": "letters", "out": "LATE", "need": "Q", "acc": 0.0, "lp_ans": -3.241358588139216, "emitX": 0.041666666666666664, "mass": 0.870407243569692}
+{"model": "Qwen/Qwen3-1.7B-Base", "domain": "letters", "out": "LOOKUP", "need": "P", "acc": 0.20833333333333334, "lp_ans": -1.7348024547100067, "emitX": 0.3333333333333333, "mass": 0.027273505421665806}
+{"model": "Qwen/Qwen3-1.7B-Base", "domain": "letters", "out": "LOOKUP", "need": "Q", "acc": 0.375, "lp_ans": -1.438203103840351, "emitX": 0.16666666666666666, "mass": 0.004693505245692601}
+{"model": "Qwen/Qwen3-1.7B-Base", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.23662765293071666, "emitX": null, "mass": 0.0037388316656385237}
+months 0/24 100s
+months 8/24 249s
+months 16/24 398s
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.041666666666666664, "lp_ans": -3.916310970981916, "emitX": 0.125, "mass": 0.29493530630134046}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.08333333333333333, "lp_ans": -4.06692739824454, "emitX": 0.20833333333333334, "mass": 0.3409941848949529}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "months", "out": "COMPOSE", "need": "P", "acc": 0.041666666666666664, "lp_ans": -2.8277642925580344, "emitX": 0.25, "mass": 0.6784649988015493}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "months", "out": "COMPOSE", "need": "Q", "acc": 0.16666666666666666, "lp_ans": -2.4752166966597238, "emitX": 0.375, "mass": 0.7315337968369325}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "months", "out": "LATE", "need": "P", "acc": 0.0, "lp_ans": -3.8578087389469147, "emitX": 0.25, "mass": 0.29848300262043875}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "months", "out": "LATE", "need": "Q", "acc": 0.041666666666666664, "lp_ans": -3.714721461137136, "emitX": 0.2916666666666667, "mass": 0.3167386835751434}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "months", "out": "LOOKUP", "need": "P", "acc": 0.2916666666666667, "lp_ans": -1.5495043223102887, "emitX": 0.25, "mass": 0.04528717044740915}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "months", "out": "LOOKUP", "need": "Q", "acc": 0.3333333333333333, "lp_ans": -1.642036994298299, "emitX": 0.3333333333333333, "mass": 0.053318867149452366}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "months", "out": "NEITHER", "need": "-", "acc": 0.9583333333333334, "lp_ans": -0.3591755498200655, "emitX": null, "mass": 0.002155666130950825}
+letters 0/24 13s
+letters 8/24 122s
+letters 16/24 220s
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.3333333333333333, "lp_ans": -2.598991264899572, "emitX": 0.375, "mass": 0.7586415720482668}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 0.2916666666666667, "lp_ans": -2.573128347595533, "emitX": 0.375, "mass": 0.7359864786267281}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "letters", "out": "COMPOSE", "need": "P", "acc": 0.0, "lp_ans": -3.2575962245464325, "emitX": 0.08333333333333333, "mass": 0.8540518855055174}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "letters", "out": "COMPOSE", "need": "Q", "acc": 0.0, "lp_ans": -3.230226904153824, "emitX": 0.25, "mass": 0.8845113714536031}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "letters", "out": "LATE", "need": "P", "acc": 0.0, "lp_ans": -3.5345355371634164, "emitX": 0.08333333333333333, "mass": 0.7988862345616022}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "letters", "out": "LATE", "need": "Q", "acc": 0.0, "lp_ans": -3.5193010369936624, "emitX": 0.08333333333333333, "mass": 0.8224269722898802}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "letters", "out": "LOOKUP", "need": "P", "acc": 0.3333333333333333, "lp_ans": -1.7019258365035057, "emitX": 0.3333333333333333, "mass": 0.06538720401780058}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "letters", "out": "LOOKUP", "need": "Q", "acc": 0.25, "lp_ans": -1.5146197428305943, "emitX": 0.16666666666666666, "mass": 0.06071817708046486}
+{"model": "ibm-granite/granite-3.3-2b-base", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.27150768352051574, "emitX": null, "mass": 0.008122675266349688}

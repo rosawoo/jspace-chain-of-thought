@@ -1,0 +1,1 @@
+{"model": "allenai/OLMo-2-0425-1B", "lens": "none", "domains": "months,letters", "n": 24, "d": 4, "split": "dev", "seed": 1, "kshot": 3, "patch": false, "behaviour_only": true, "outputs": "EMIT,COMPOSE,LATE,LOOKUP", "patch_n": 1000000000, "no_cf": true, "out": "results_v2/screen/o1", "dtype": "float32", "style": "std", "n_layers": 16, "d_model": 2048}
