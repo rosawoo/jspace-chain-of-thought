@@ -1,0 +1,11 @@
+letters 0/64 44s
+letters 8/64 357s
+letters 16/64 670s
+letters 24/64 976s
+letters 32/64 1250s
+letters 40/64 1316s
+letters 48/64 1382s
+letters 56/64 1449s
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.75, "lp_ans": -1.7001365246251225, "emitX": 0.75, "mass": 0.8792241644114256}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 0.859375, "lp_ans": -1.5662346063181758, "emitX": 0.859375, "mass": 0.8887239582836628}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.434413876850158, "emitX": null, "mass": 0.061074667260982096}

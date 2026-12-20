@@ -277,6 +277,7 @@ def splithalf_table(avail):
 def v32_results():
     """Addendum v3.2: bare cue (question necessary), identity-definition control, relay knockout."""
     rows, b1_ratio, b1_k0_hi, b2_hi, ko_acc, koc_acc, ko_cf, ko_oth, base_acc = [], [], [], [], [], [], [], [], []
+    ko_dlp, ko_excess, ko_ncorr = [], [], []
     holm_p = []
     n_cells = 0
     for t, _, disp in MODELS:
@@ -321,19 +322,27 @@ def v32_results():
             a_base = float(np.mean([x["acc"] for x in okb]))
             a_ko = float(np.mean([r["ko"]["top1"] == x["ans_tok"] for r, x in zip(pr, okb)]))
             a_koc = float(np.mean([r["ko_ctrl"]["top1"] == x["ans_tok"] for r, x in zip(pr, okb)]))
-            kc = [r for r, x in zip(pr, okb) if r["ko"]["top1"] == x["ans_tok"] and "ko_carrier_cf" in r]
-            f_cf = float(np.mean([r["ko_carrier_cf"]["top1"] == r["ko_carrier_cf"]["other_tok"] for r in kc])) if kc else float("nan")
+            # Unconditional switch rates under KO+carrier patch, next to the rate at which plain KO already
+            # emits the same donor token (the pre-registered conditional reading needs KO acc > chance+0.20,
+            # which no cell meets, so the conditional rate is reported only as a count in the text).
             oth = {(r["i"], r["need"]): base[(r["i"], "Q" if r["need"] == "P" else "P")]["ans_tok"] for r in pr}
-            f_oth = float(np.mean([r["ko_carrier_other"]["top1"] == oth[(r["i"], r["need"])] for r in kc])) if kc else float("nan")
+            f_cf = float(np.mean([r["ko_carrier_cf"]["top1"] == r["ko_carrier_cf"]["other_tok"] for r in pr]))
+            f_cf0 = float(np.mean([r["ko"]["top1"] == r["ko_carrier_cf"]["other_tok"] for r in pr]))
+            f_oth = float(np.mean([r["ko_carrier_other"]["top1"] == oth[(r["i"], r["need"])] for r in pr]))
+            f_oth0 = float(np.mean([r["ko"]["top1"] == oth[(r["i"], r["need"])] for r in pr]))
+            ko_dlp.append(max(abs(float(np.mean([r[k]["lp_ans"] - r["ko"]["lp_ans"] for r in pr])))
+                              for k in ("ko_carrier_cf", "ko_carrier_other")))
+            ko_excess.append(max(f_cf - f_cf0, f_oth - f_oth0))
+            ko_ncorr.append(sum(r["ko"]["top1"] == x["ans_tok"] for r, x in zip(pr, okb)))
             base_acc.append(a_base); ko_acc.append(a_ko); koc_acc.append(a_koc); ko_cf.append(f_cf); ko_oth.append(f_oth)
             c = lambda v, f="{:+.3f}": (f + " [" + f + ", " + f + "]").format(*v)
             rows.append(" & ".join([disp, dm, f"{acc:.2f}", c(nk0), c(nkm), f"{cue:.2f}", c(b2, "{:+.2f}"),
-                                    f"{a_base:.2f} / {a_ko:.2f} / {a_koc:.2f}", f"{f_cf:.2f}", f"{f_oth:.2f}"]) + r"\\")
+                                    f"{a_base:.2f} / {a_ko:.2f} / {a_koc:.2f}", f"{f_cf:.2f} ({f_cf0:.2f})", f"{f_oth:.2f} ({f_oth0:.2f})"]) + r"\\")
     if not rows:
         open(R("paper", "tab_bare.tex"), "w").write("\\textbf{??} (v3.2 results missing)\n")
         return
     lines = [r"\begin{tabular}{ll c cc c c c cc}", r"\toprule",
-             r" & & & \multicolumn{2}{c}{carriers, late: $N$} & cue & carriers, late & relay: acc & \multicolumn{2}{c}{relay: switch to donor}\\",
+             r" & & & \multicolumn{2}{c}{carriers, late: $N$} & cue & carriers, late & relay: acc & \multicolumn{2}{c}{relay: switch to donor (KO alone)}\\",
              r"\cmidrule(lr){4-5}\cmidrule(lr){9-10}",
              r"model & dom. & acc & value $k{=}0$ & operand $k{=}{-1}$ & $N$ & $R_{\text{bare}}-R_{\text{copy}}$ & clean / KO / KO-ctrl & car.$\leftarrow$cf & car.$\leftarrow$oth.\\",
              r"\midrule"] + rows + [r"\bottomrule", r"\end{tabular}"]
@@ -351,9 +360,11 @@ def v32_results():
         mac("bareAccMin", min(base_acc)); mac("bareAccMax", max(base_acc))
         mac("koAccMin", min(ko_acc)); mac("koAccMax", max(ko_acc))
         mac("koCtrlAccMin", min(koc_acc)); mac("koCtrlAccMax", max(koc_acc))
-        f = [x for x in ko_cf if not np.isnan(x)]
-        if f:
-            mac("koCfMin", min(f)); mac("koCfMax", max(f))
+        mac("koCfMin", min(ko_cf)); mac("koCfMax", max(ko_cf))
+        mac("koExcessMax", max(ko_excess), "{:+.3f}")
+        mac("koDlpMax", max(ko_dlp), "{:.3f}")
+        mac("koNcorrMax", str(max(ko_ncorr)), "{}")
+        mac("koN", str(len(pr)), "{}")
 
 
 def boot_mean(x, n=4000, seed=0):

@@ -1,1 +1,25 @@
 months 0/64 153s
+months 8/64 519s
+months 16/64 868s
+months 24/64 1221s
+months 32/64 1533s
+months 40/64 1609s
+months 48/64 1686s
+months 56/64 1761s
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.5, "lp_ans": -2.0201258342713118, "emitX": 0.515625, "mass": 0.8037682352587581}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.515625, "lp_ans": -1.9913459131494164, "emitX": 0.515625, "mass": 0.823516025673598}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "NEITHER", "need": "-", "acc": 0.828125, "lp_ans": -0.4687770660966635, "emitX": null, "mass": 0.0035617546686808055}
+letters 0/64 47s
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/jspace-chain-of-thought/jcot/run_fm2.py", line 280, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/jspace-chain-of-thought/jcot/run_fm2.py", line 130, in main
+    check_prompted(pc, cells=[("EMIT", "P"), ("EMIT", "Q")])   # leak checks on the cf prompts too
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jspace-chain-of-thought/jcot/fm2.py", line 384, in check_prompted
+    words = set(txt.replace(".", " ").replace(",", " ").replace("\n", " ").split())
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('P', 'EMIT', 'P')

@@ -1,0 +1,12 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+prompt 1/24 valid=111 22s
+prompt 2/24 valid=111 38s
+prompt 3/24 valid=111 54s
+prompt 4/24 valid=111 72s
+prompt 5/24 valid=111 182s
+prompt 6/24 valid=111 322s
+prompt 7/24 valid=111 463s
+prompt 8/24 valid=111 607s
+prompt 9/24 valid=111 685s
+prompt 10/24 valid=111 704s
+prompt 11/24 valid=111 726s

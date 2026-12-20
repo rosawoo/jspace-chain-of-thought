@@ -1,0 +1,11 @@
+letters 0/64 52s
+letters 8/64 431s
+letters 16/64 792s
+letters 24/64 1135s
+letters 32/64 1445s
+letters 40/64 1522s
+letters 48/64 1598s
+letters 56/64 1674s
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.375, "lp_ans": -2.24339447543025, "emitX": 0.375, "mass": 0.8882776312530041}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 0.4375, "lp_ans": -2.0913121243938804, "emitX": 0.4375, "mass": 0.8989170137792826}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 0.921875, "lp_ans": -0.4479813070502132, "emitX": null, "mass": 0.04491046295152046}

@@ -1,0 +1,22 @@
+months 0/64 10s
+months 8/64 88s
+months 16/64 171s
+months 24/64 250s
+months 32/64 326s
+months 40/64 404s
+months 48/64 481s
+months 56/64 558s
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.703125, "lp_ans": -0.9981197421438992, "emitX": 0.0, "mass": 0.8807930210605264}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.546875, "lp_ans": -1.0978020741604269, "emitX": 0.0, "mass": 0.884341748431325}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "months", "out": "NEITHER", "need": "-", "acc": 0.875, "lp_ans": -0.39557227946352214, "emitX": null, "mass": 0.034025278910121415}
+letters 0/64 10s
+letters 8/64 87s
+letters 16/64 167s
+letters 24/64 247s
+letters 32/64 325s
+letters 40/64 405s
+letters 48/64 484s
+letters 56/64 565s
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.71875, "lp_ans": -0.6725583293009549, "emitX": 0.0, "mass": 0.8842564458027482}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 0.75, "lp_ans": -0.7712453356944025, "emitX": 0.0, "mass": 0.8663573665544391}
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 0.96875, "lp_ans": -0.4821520964615047, "emitX": null, "mass": 0.16120471246540546}

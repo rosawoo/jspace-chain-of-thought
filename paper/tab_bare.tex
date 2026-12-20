@@ -1,9 +1,12 @@
 \begin{tabular}{ll c cc c c c cc}
 \toprule
- & & & \multicolumn{2}{c}{carriers, late: $N$} & cue & carriers, late & relay: acc & \multicolumn{2}{c}{relay: switch to donor}\\
+ & & & \multicolumn{2}{c}{carriers, late: $N$} & cue & carriers, late & relay: acc & \multicolumn{2}{c}{relay: switch to donor (KO alone)}\\
 \cmidrule(lr){4-5}\cmidrule(lr){9-10}
 model & dom. & acc & value $k{=}0$ & operand $k{=}{-1}$ & $N$ & $R_{\text{bare}}-R_{\text{copy}}$ & clean / KO / KO-ctrl & car.$\leftarrow$cf & car.$\leftarrow$oth.\\
 \midrule
-Qwen2.5-1.5B & months & 0.48 & +0.021 [+0.014, +0.028] & +0.031 [+0.024, +0.038] & 0.46 & +0.12 [+0.10, +0.14] & 0.50 / 0.08 / 0.58 & 0.00 & 0.00\\
+Qwen2.5-1.5B & months & 0.48 & +0.021 [+0.014, +0.028] & +0.031 [+0.024, +0.038] & 0.46 & +0.12 [+0.10, +0.14] & 0.50 / 0.08 / 0.58 & 0.03 (0.03) & 0.08 (0.08)\\
+Qwen2.5-1.5B & letters & 0.80 & +0.002 [-0.001, +0.004] & +0.026 [+0.022, +0.031] & 0.48 & +0.03 [+0.02, +0.03] & 0.88 / 0.00 / 0.69 & 0.00 (0.00) & 0.00 (0.00)\\
+SmolLM2-1.7B & months & 0.51 & +0.023 [+0.018, +0.028] & +0.035 [+0.028, +0.041] & 0.32 & +0.20 [+0.18, +0.22] & 0.48 / 0.05 / 0.53 & 0.05 (0.03) & 0.05 (0.05)\\
+SmolLM2-1.7B & letters & 0.41 & +0.005 [+0.002, +0.007] & +0.028 [+0.023, +0.033] & 0.31 & +0.08 [+0.08, +0.09] & 0.36 / 0.03 / 0.47 & 0.00 (0.02) & 0.03 (0.05)\\
 \bottomrule
 \end{tabular}
