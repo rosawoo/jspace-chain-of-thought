@@ -2,21 +2,11 @@
 \label{sec:results}
 
 \paragraph{Models and behaviour.}
-\Cref{tab:screen} screens ten base models with the final generator (\screenN{} items per domain and format).
-\screenPass{} of the \screenModels{} models pass the pre-registered gate for the single silent hop (\texttt{EMIT}; accuracy above chance${}+0.20$ in both domains).
-Two silent hops are much harder: when asked for \texttt{the month after P} (\texttt{COMPOSE}), accuracy is at most \compAccMax{}, and models often emit the intermediate $X_P$ itself (up to \compEmitXMax{} of items); two further two-hop variants (\texttt{LATE}: the step size is given after the carriers; \texttt{LOOKUP}: a colour table keyed by the values is given after the carriers) are reported in \cref{tab:screen}.
+A behaviour screen of ten base models (\cref{tab:screen}, \screenN{} items per domain and format) finds that \screenPass{} of \screenModels{} pass the pre-registered gate for the single silent hop (\texttt{EMIT}; accuracy above chance${}+0.20$ in both domains).
+Two silent hops are much harder: asked for \texttt{the month after P} (\texttt{COMPOSE}), models reach at most \compAccMax{} and often emit the intermediate $X_P$ itself (up to \compEmitXMax{} of items).
 We therefore study the one-hop case in \nModels{} eligible models, with $96$ items per domain (\cref{tab:main}).
 
-\begin{table*}[t]
-\centering\scriptsize
-\input{tab_screen}
-\caption{Behaviour screen (\screenN{} items per domain and format; top-1 accuracy).
-\texttt{EMIT}: one silent hop (\texttt{Find P.} \dots\ \texttt{Answer: P is}); bold: passes the pre-registered gate (above chance${}+0.20$, chance $=1/12$ for months and $1/22$ for letters).
-\texttt{COMP}: two hops (\texttt{the month after P}); $\to X$: fraction of \texttt{COMPOSE} prompts answered with the intermediate $X_P$.
-\texttt{LATE}: the step size is given after the carriers.
-\texttt{LOOK}: the answer is a colour looked up in a table, given after the carriers, that is keyed by the computed value.}
-\label{tab:screen}
-\end{table*}
+
 
 \begin{table*}[t]
 \centering\scriptsize
@@ -54,12 +44,7 @@ At the cue, by contrast, the definition effect peaks at the computed value $k=0$
 A linear probe also recovers which variable was asked from the mean carrier state, with cross-validated accuracy \probeMidMin{}--\probeMidMax{} in the middle band and at least \probeLateMin{} in the last quarter (95th percentile of a label-permutation null: at most \probeNullMax{}; exploratory).
 Because the probe is already at \probeEarlyMin{}--\probeEarlyMax{} in the first quarter of layers, it most likely reads the asked letter itself rather than a computed need.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figs/kprofile.pdf}
-\caption{Late-layer readout of the values $X{+}k$ around the needed value (solid: months, dashed: letters). At the carriers the definition effect $D$ peaks at the operand ($k={-1}$); at the cue it peaks at the computed value ($k=0$).}
-\label{fig:kprofile}
-\end{figure*}
+
 
 \paragraph{At its own definition, the value is readable, but mostly by association (post hoc).}
 The carriers are not the only place to look.
@@ -90,12 +75,7 @@ Behaviourally, swapping the question to the other variable while keeping the cue
 It can still interfere: swapping it changes accuracy by \quMismatchDeltaMin{} to \quMismatchDeltaMax{}, and deleting it by \quNoqDeltaMin{} to \quNoqDeltaMax{} (exploratory).
 A null carrier patch could therefore reflect a model that ignores the question; the next experiment removes this possibility. Even then, a null patch cannot distinguish a carrier value that is redundant with the definition line, which the cue reads directly, from no value at all; the relay knockout below addresses this.
 
-\begin{figure}[t]
-\centering
-\includegraphics[width=\columnwidth]{figs/patching.pdf}
-\caption{Activation patching at every layer, standard cue: fraction of correctly answered prompts whose top-1 output becomes the donor prompt's answer (item-bootstrap 95\% CI).}
-\label{fig:patch}
-\end{figure}
+
 
 \begin{table*}[t]
 \centering\scriptsize
@@ -173,18 +153,10 @@ Entries $a\,/\,b$: blocked only in layers $[0,\ell)$ / only in $[\ell,L)$. \emph
 \label{tab:timing}
 \end{table}
 
-\begin{table}[t]
-\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
-\input{tab_relation}
-\caption{Relation swap (third addendum): the needed definition reads \emph{before} instead of \emph{after}, so the answer is the predecessor $X^-$.
-thr.: pre-registered sanity threshold for the $X^-$ rate (chance${}+0.20$). \emph{other var.}: rate of the other variable's value. \emph{sees only $O_n$}: ``before'' prompt with the cue blocked from the question and definitions except the operand.
-\emph{patched}: fraction of clean-correct prompts that switch to $X^-$ when the residual stream at $O_n$ or at the relation token $R$ is replaced by that of the ``before'' prompt at every layer (patching $R$ also changes what every later position reads, so it largely reproduces the ``before'' prompt). Because the sanity criterion fails, these columns are descriptive.}
-\label{tab:relation}
-\end{table}
+
 
 
 \paragraph{The J-lens agrees with the logit lens at the carriers and the cue.}
-At the carriers the J-lens and logit-lens need-effect curves differ by at most \carJLmax{} standard units at any layer; at the cue they correlate at $r\ge\rJLmin{}$ and differ by at most \dJLmax{} (peaks of \cueMaxMin{} or more).
-J-lenses fit on disjoint halves of the fitting prompts differ by at most \dABmax{}.
-The J-lens is not simply blind where the logit lens is: at the definition line, in the middle band, it reads the operand \defsOpRatioMin{}--\defsOpRatioMax{} times more strongly than the logit lens (definition effect \defsOpJmin{}--\defsOpJmax{} vs.\ \defsOpLmin{}--\defsOpLmax{}).
-The two lenses thus differ where content is present, but at the carriers, reading states through their average effect on future outputs reveals nothing that the direct readout misses.
+At the carriers the two lenses' need-effect curves differ by at most \carJLmax{} $z$ units at any layer; at the cue they have the same shape ($r\ge\rJLmin{}$) but differ in scale by up to \dJLmax{} (peaks of \cueMaxMin{} or more); split-half J-lenses differ by at most \dABmax{}.
+The J-lens is not simply blind where the logit lens is: at the definition line, in the middle band, it reads the written operand \defsOpRatioMin{}--\defsOpRatioMax{} times more strongly.
+Reading states through their average effect on future outputs thus reveals nothing at the carriers that the direct readout misses.

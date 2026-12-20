@@ -43,6 +43,40 @@ For the same items as the main run, the question line of the test block is kept,
 \label{tab:carlp}
 \end{table}
 
+
+\section{Additional results}
+\label{app:extra}
+\begin{table*}[h]
+\centering\scriptsize
+\input{tab_screen}
+\caption{Behaviour screen (\screenN{} items per domain and format; top-1 accuracy).
+\texttt{EMIT}: one silent hop (\texttt{Find P.} \dots\ \texttt{Answer: P is}); bold: passes the pre-registered gate (above chance${}+0.20$, chance $=1/12$ for months and $1/22$ for letters).
+\texttt{COMP}: two hops (\texttt{the month after P}); $\to X$: fraction of \texttt{COMPOSE} prompts answered with the intermediate $X_P$.
+\texttt{LATE}: the step size is given after the carriers.
+\texttt{LOOK}: the answer is a colour looked up in a table, given after the carriers, that is keyed by the computed value.}
+\label{tab:screen}
+\end{table*}
+\begin{figure*}[h]
+\centering
+\includegraphics[width=\textwidth]{figs/kprofile.pdf}
+\caption{Late-layer readout of the values $X{+}k$ around the needed value (solid: months, dashed: letters). At the carriers the definition effect $D$ peaks at the operand ($k={-1}$); at the cue it peaks at the computed value ($k=0$).}
+\label{fig:kprofile}
+\end{figure*}
+\begin{figure}[h]
+\centering
+\includegraphics[width=\columnwidth]{figs/patching.pdf}
+\caption{Activation patching at every layer, standard cue: fraction of correctly answered prompts whose top-1 output becomes the donor prompt's answer (item-bootstrap 95\% CI).}
+\label{fig:patch}
+\end{figure}
+\begin{table}[h]
+\centering\scriptsize\setlength{\tabcolsep}{2.5pt}
+\input{tab_relation}
+\caption{Relation swap (third addendum): the needed definition reads \emph{before} instead of \emph{after}, so the answer is the predecessor $X^-$.
+thr.: pre-registered sanity threshold for the $X^-$ rate (chance${}+0.20$). \emph{other var.}: rate of the other variable's value. \emph{sees only $O_n$}: ``before'' prompt with the cue blocked from the question and definitions except the operand.
+\emph{patched}: fraction of clean-correct prompts that switch to $X^-$ when the residual stream at $O_n$ or at the relation token $R$ is replaced by that of the ``before'' prompt at every layer (patching $R$ also changes what every later position reads, so it largely reproduces the ``before'' prompt). Because the sanity criterion fails, these columns are descriptive.}
+\label{tab:relation}
+\end{table}
+
 \section{Deviations from the pre-registration}
 \label{app:deviations}
 The pre-registration (\texttt{PREREG\_v3.md}) was committed before any main-run result was inspected; addenda v3.2, v3.3, v3.4 and v3.5 (the first to fourth addenda in the text) were each committed before their runs.
