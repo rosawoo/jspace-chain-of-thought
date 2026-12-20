@@ -1,1 +1,15 @@
 restricted 19.3s peak RSS increase 1303 MB
+full 408.6s peak RSS increase 1267 MB
+{
+ "model": "Qwen/Qwen2.5-0.5B",
+ "d": 896,
+ "K": 38,
+ "L": 23,
+ "time_restricted": 19.3337504863739,
+ "time_full": 408.5927698612213,
+ "rss_restricted_mb": 1302.59375,
+ "rss_full_mb": 1266.7578125,
+ "speedup": 21.13365278760531,
+ "max_rel_err": 1.532175883767195e-05,
+ "threads": 4
+}

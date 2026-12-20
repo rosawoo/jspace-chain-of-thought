@@ -47,7 +47,7 @@ The identity for one-hot cotangents underlies the reference implementation and i
 \paragraph{Checks.}
 (i) In fp64 at $T=48$ on Pythia-70M (LayerNorm) and SmolLM2-135M (RMSNorm), restricted rows equal $c_t^\top J_\ell$ from the full $d\times d$ fit with relative error $<10^{-5}$ at every layer, and reconstructed lens logits match the reference implementation to relative tolerance $10^{-6}$.
 (ii) Per model, the candidate logits equal $(Ch)/\mathrm{rms}(h)$ up to one positive scalar, with relative error below \checkHeadMax{} (fp32) and \checkHeadMaxBf{} (bf16).
-(iii) \emph{Benchmark} (\texttt{jcot/bench\_restricted.py}): on one $128$-token prompt with \benchModel{} (fp32, $d=\benchD{}$, all source layers, \benchThreads{} CPU threads), the restricted rows took \benchTimeR{}\,s versus \benchTimeF{}\,s for the full per-prompt Jacobian (\benchSpeedup{}$\times$), with peak memory increase \benchRssR{} versus \benchRssF{}\,MB, and matched $c_t^\top J_\ell$ from the full Jacobian to relative error \benchErr{} (fp32).
+(iii) \emph{Benchmark} (\texttt{jcot/bench\_restricted.py}): on one $128$-token prompt with \benchModel{} (fp32, $d=\benchD{}$, all source layers, \benchThreads{} CPU threads), the restricted rows took \benchTimeR{}\,s versus \benchTimeF{}\,s for the full per-prompt Jacobian (\benchSpeedup{}$\times$), with similar peak memory increase (\benchRssR{} versus \benchRssF{}\,MB; both are dominated by the stored activations, so the saving is in time, not memory), and matched $c_t^\top J_\ell$ from the full Jacobian to relative error below \benchErr{} (fp32).
 
 \section{Lens reliability}
 \label{app:splithalf}

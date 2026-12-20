@@ -58,7 +58,7 @@ Each point of the review is listed with what was changed and where to check it i
 
 - **Done.** The related-work section has a paragraph contrasting this paper with O'Neill & Reid, MicroLens (Zahedi et al.), Shalev Merin and Gurnee et al. Each claim was checked against the arXiv abstract.
 - **Done.** The contributions were rewritten as four single-idea items centred on localisation, late operand access and redirection. The restricted J-lens is no longer a headline contribution; it is a method detail with a benchmark in App. B.
-  - *Pending:* the benchmark macros fill in when job `132ab_bench` finishes.
+  - Benchmark (App. B): 21 times faster than the full per-prompt Jacobian (19 s vs 409 s on Qwen2.5-0.5B), relative error below 1e-4, similar peak memory.
 
 ## 4.1 Model coverage
 
