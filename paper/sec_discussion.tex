@@ -24,14 +24,14 @@ We study 1.5--3B base models on synthetic one-hop relations in two domains.
 Our paradigm and the restricted-row estimator are designed to make that test cheap.
 (ii) \emph{Readout format.}
 Lens readouts only see a value in the unembedding's candidate basis.
-The relay knockout is format-agnostic, however: with the question and definitions out of the cue's reach, any usable information at the carriers, in whatever format, would have kept accuracy above chance.
+The relay knockout is format-agnostic, however: with the question and definitions out of the cue's reach, information at the carriers that the model's own attention can read at the cue, in whatever format, would have kept accuracy above chance.
 Conversely, the localisation shows which token the cue reads, not that nothing is computed there: the successor could be partly prepared at the operand token in a format the lens does not read.
 (iii) \emph{Analysis choices.}
 The pre-registered layer band ends before the depth at which the value appears even at the cue.
 We therefore also report every layer and the last quarter; for the main runs these, the probe, the late-layer profile and the question-use test are post hoc, as are the definition-token analyses added after an internal review.
 The deviations are listed in \cref{app:deviations}.
 (iv) \emph{Sample size.}
-We use 96 items per domain in the main runs, 64 in the follow-up and 32 in the localisation (48 and 32 for patching), so the bounds are only as tight as the reported CIs.
+We use 96 items per domain in the main runs, 64 in the follow-up and 32 in the localisation (48 and 32 for patching), so the bounds are only as tight as the reported CIs. Items are not fully independent: they draw on few values (the 96 main-run items cover 41 unordered value pairs for months and 59 for letters), so item-bootstrap CIs and pooled binomial bounds are somewhat optimistic. One main-run carrier sentence contains \emph{marched}, which passes our word-level leak check but resembles the operand \emph{March}.
 (v) \emph{Knockout.}
 Blocking attention changes the attention distribution of the cue tokens, not only the information they can reach.
 Two controls suggest that the mask does not by itself disable the computation: blocking the carriers changes accuracy by only \koCtrlDiffMin{} to \koCtrlDiffMax{}, and blocking everything in the question and definition lines except the needed definition leaves accuracy at \locKeepDnMin{}--\locKeepDnMax{}.

@@ -20,7 +20,6 @@ N=\tfrac12\big[(Z_{P}(X_P)-Z_{Q}(X_P))+(Z_{Q}(X_Q)-Z_{P}(X_Q))\big],
 \]
 which cancels value priors, operand presence, position and definition order.
 \emph{Definition} replaces the needed variable's operand by a fresh one (same token length; need fixed), changing its value $X\to X^\ast$; $D$ is the analogous symmetrised contrast on $X$ and $X^\ast$.
-\emph{Neither} asks for the name of the first variable, so neither value is needed.
 
 \paragraph{Readouts.}
 At every layer and position from the definitions onward we compute logit-lens and J-lens scores for the candidate set and $z$-score them across candidates (exact for the J-lens; \cref{sec:method}); all effects are in these $z$ units, i.e.\ in standard deviations of the score across candidates at that layer and position, not standardised effect sizes.
@@ -38,7 +37,7 @@ We report the change in log-probability of the correct answer and the rate at wh
 \paragraph{Making the question necessary (addendum, pre-registered before running).}
 With the cue \texttt{Answer: P is}, the question line is redundant, because the cue names the variable.
 In a second design (\emph{bare}) the cue is \texttt{Answer: the month is} (or \texttt{the letter is}), so only the question says which value is needed; exemplars use the same format.
-It runs on held-out test-split items (64 per domain, patching on 32).
+It runs on test-split items (64 per domain, patching on 32), whose carriers and exemplars are disjoint from those of the main runs; with only 12 months and 22 usable letters, individual definitions can recur across splits.
 Two further measurements accompany it.
 \emph{Identity control}: the same items with identity definitions (\texttt{P is March.}) show how a value that is written in the text spreads to its neighbours in the carrier readout.
 \emph{Relay test}: at every layer, the cue tokens are blocked from attending to the question and definition lines (an attention-mask knockout), so any information about the answer must pass through the carriers; as a control, the cue tokens are instead blocked from attending to the carriers.
