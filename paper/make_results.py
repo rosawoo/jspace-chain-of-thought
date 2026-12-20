@@ -498,6 +498,17 @@ def patch_numbers(avail):
     if not P["carrier_cf"]:
         return
     car = P["carrier_cf"]
+    ok = [d["flip_correct"] >= 0.5 and c["flip_correct"] >= 0.5 for d, c in zip(P["defs_cf"], P["cueletter_other"])]
+    mac("ctrlPass", str(sum(ok)), "{}")
+    mac("ctrlCells", str(len(ok)), "{}")
+    mac("carCfFlipsTotal", str(int(round(sum(p["flip_correct"] * p["n_correct"] for p in car)))), "{}")
+    mac("carCfNTotal", str(sum(p["n_correct"] for p in car)), "{}")
+    # exact one-sided 95% upper bound for zero flips among n prompts (pooled; prompts within items are clustered)
+    from scipy.stats import beta
+    k, n = int(round(sum(p["flip_correct"] * p["n_correct"] for p in car))), sum(p["n_correct"] for p in car)
+    mac("carCfUpper", 100 * float(beta.ppf(0.95, k + 1, n - k)), "{:.1f}")
+    mac("carCfDlpMinMean", min(p["dlp"][0] for p in car), "{:+.3f}")
+    mac("carCfDlpMaxMean", max(p["dlp"][0] for p in car), "{:+.3f}")
     mac("carCfMaxAbsDacc", max(max(abs(p["dacc"][1]), abs(p["dacc"][2])) for p in car))
     mac("carCfMaxFlip", max(p["flip_correct"] for p in car))
     mac("carCfDlpLo", min(p["dlp"][1] for p in car), "{:+.3f}")
