@@ -9,7 +9,7 @@ Part A (knockout controls): the cue tokens are blocked, at every layer, from
   lines (Amatch), and three count-matched random sets of positions outside the question and definition
   lines (Rand0-2).
 Part B (layer-resolved knockouts): for each set S in {On, Pn, Oo, car}, the cue is blocked from S
-  only in one of 8 consecutive layer bins, or from the start of a bin onwards.
+  only in one of 8 consecutive layer bins; for On and Pn also from the start of each bin onwards.
 Part C (operand transplant, only with --rel): the residual stream at On (and, as a control, Pn) is
   replaced by that of the same prompt rendered with another relation (in the test block and the
   exemplars), at all layers, only in [0, l) or only in [l, L) for l in {L/4, L/2, 3L/4}.
@@ -136,8 +136,9 @@ def main():
                             for b in range(8):
                                 with LayerMask(lm.layers, base_proc, set(range(bins[b], bins[b + 1]))):
                                     rec_(f"bin_{nm}_{b}", hf(ids, attention_mask=mS).logits[0, -1])
-                                with LayerMask(lm.layers, base_proc, set(range(bins[b], L))):
-                                    rec_(f"ge_{nm}_{b}", hf(ids, attention_mask=mS).logits[0, -1])
+                                if nm in ("On", "Pn"):
+                                    with LayerMask(lm.layers, base_proc, set(range(bins[b], L))):
+                                        rec_(f"ge_{nm}_{b}", hf(ids, attention_mask=mS).logits[0, -1])
                         for c in cuts:
                             with LayerMask(lm.layers, base_proc, set(range(0, c))):
                                 rec_(f"lt_On_{c}", hf(ids, attention_mask=mask(S["On"])).logits[0, -1])

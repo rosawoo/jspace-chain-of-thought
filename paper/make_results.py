@@ -719,6 +719,7 @@ def carrier_patch_lp():
     """F2: per-cell change in log p(answer) and log p(X*) when carriers come from the cf prompt."""
     sig_ans, sig_xs, max_ans, max_xs, rows = 0, 0, 0.0, 0.0, []
     valid_k, valid_n = 0, 0
+    by_run = {"main": [0, 0], "bare": [0, 0]}
     for run in ("main", "bare"):
         for t, _, disp in MODELS:
             for dm in DOMAINS:
@@ -753,6 +754,7 @@ def carrier_patch_lp():
                 pc = P["EMIT/carrier_cf"]
                 if ctrl:
                     valid_k += int(round(pc["flip_correct"] * pc["n_correct"])); valid_n += pc["n_correct"]
+                    by_run[run][0] += int(round(pc["flip_correct"] * pc["n_correct"])); by_run[run][1] += pc["n_correct"]
                 c = lambda v: f"{v[0]:+.4f} [{v[1]:+.4f}, {v[2]:+.4f}]"
                 rows.append(" & ".join([{"main": "standard", "bare": "bare"}[run], disp, dm, c(ca), c(cx),
                                         "yes" if ctrl else "no"]) + r"\\")
@@ -765,6 +767,11 @@ def carrier_patch_lp():
     mac("carLpMaxAns", max_ans, "{:.3f}"); mac("carLpMaxXs", max_xs, "{:.3f}")
     mac("carValidFlips", str(valid_k), "{}"); mac("carValidN", str(valid_n), "{}")
     mac("carValidUpper", 100 * float(beta.ppf(0.95, valid_k + 1, valid_n - valid_k)), "{:.1f}")
+    for run, nm in (("main", "Std"), ("bare", "Bare")):
+        k_, n_ = by_run[run]
+        if n_:
+            mac(f"carValid{nm}Flips", str(k_), "{}"); mac(f"carValid{nm}N", str(n_), "{}")
+            mac(f"carValid{nm}Upper", 100 * float(beta.ppf(0.95, k_ + 1, n_ - k_)), "{:.1f}")
     lines = [r"\begin{tabular}{lllccc}", r"\toprule",
              r"cue & model & dom. & $\Delta\log p(\text{answer})$ & $\Delta\log p(X^\ast)$ & controls pass\\",
              r"\midrule"] + rows + [r"\bottomrule", r"\end{tabular}"]
@@ -1135,6 +1142,155 @@ def need_results():
     open(R("paper", "tab_need.tex"), "w").write("\n".join(lines) + "\n")
 
 
+def review_results():
+    """Analyses added after external review (results_v2/review, jcot/review_analyses.py; post hoc)."""
+    srows, drows, lrows, brows = [], [], [], []
+    sel = {k: [] for k in ("acc", "paired", "sensitivity", "cond_select", "other_value", "first_def")}
+    selstd = {k: [] for k in ("acc", "paired", "sensitivity", "cond_select")}
+    dec = {}
+    lo = {k: [] for k in ("patch_On", "patch_Pn", "patch_Dn", "patch_carrier_cf", "ko_On_dacc", "ko_Pn_dacc",
+                          "ko_Do_dacc", "ko_ctrl_dacc", "ko_Pn_dlp", "ko_ctrl_dlp")}
+    rat = {k: [] for k in ("Pn/D(0)", "Pn/D(-1)", "car/D(0)", "car/D(-1)", "On/D(0)", "On/D(-1)")}
+    ratsig = {k: [0, 0] for k in rat}
+    clus_w, persist_shift, onset_n = [], 0, 0
+    reliable = []
+    for t, _, disp in MODELS:
+        for dm in DOMAINS:
+            f = R("results_v2", "review", f"{t}_{dm}.json")
+            if not os.path.exists(f):
+                continue
+            d = json.load(open(f))
+            g = _bare_gate(t, dm)
+            elig = g is not None and g > CHANCE[dm] + GATE
+            # selection: standard design (main runs) and bare design
+            sm, sb = d.get("selection/main"), d.get("selection/bare")
+            cells = []
+            for S, store in ((sm, selstd), (sb, sel)):
+                if S:
+                    for k in store:
+                        store[k].append(S[k])
+                    cells += [f"{S['acc']:.2f}", f"{S['paired']:.2f}", f"{S['sensitivity']:.2f}", f"{S['cond_select']:.2f}"]
+                else:
+                    cells += ["--"] * 4
+            if sb:
+                if sb["paired"] >= 0.5:
+                    reliable.append(f"{disp} {dm}")
+                cells.append(f"{sb['other_value']:.2f}")
+            else:
+                cells.append("--")
+            srows.append(" & ".join([disp, dm] + cells) + r"\\")
+            if not (sb and elig):
+                continue
+            # decoding (J-lens, late layers), bare design and identity control
+            D = d.get("decode/bare", {}); C = d.get("decode/copy", {})
+            if D:
+                row = [disp, dm]
+                for seg in ("On", "Pn", "car", "cue"):
+                    e = D[f"zj/{seg}"]
+                    dec.setdefault(f"bare/{seg}/top1", []).append(e["top1"]); dec.setdefault(f"bare/{seg}/pair", []).append(e["pair"])
+                    row.append(f"{e['top1']:.2f} / {e['pair']:.2f}")
+                    if seg in ("On", "Pn") and C:
+                        c = C[f"zj/{seg}"]
+                        dec.setdefault(f"copy/{seg}/top1", []).append(c["top1"]); dec.setdefault(f"copy/{seg}/pair", []).append(c["pair"])
+                        row.append(f"{c['top1']:.2f} / {c['pair']:.2f}")
+                    elif seg in ("On", "Pn"):
+                        row.append("--")
+                row.append(f"{D['zj/cue'].get('on_correct', {}).get('top1', float('nan')):.2f}")
+                row.append(f"{D['zj/On']['chance_top1']:.2f}")
+                drows.append(" & ".join(row) + r"\\")
+            L_ = d.get("logodds", {})
+            if "patch_On" in L_:
+                for k in lo:
+                    if k in L_:
+                        lo[k].append(L_[k][0])
+                ci = lambda v: f"{v[0]:.2f} [{v[1]:.2f}, {v[2]:.2f}]"
+                ci3 = lambda v: f"{v[0]:+.3f} [{v[1]:+.3f}, {v[2]:+.3f}]"
+                lrows.append(" & ".join([disp, dm, ci(L_["patch_On"]), ci3(L_["patch_Pn"]), ci3(L_["patch_carrier_cf"]),
+                                         f"{L_['ko_On_dacc'][0]:+.2f}", f"{L_['ko_Pn_dacc'][0]:+.2f}",
+                                         f"{L_['ko_ctrl_dacc'][0]:+.2f}"]) + r"\\")
+            Rr = d.get("ratio", {})
+            for k in rat:
+                if k in Rr:
+                    rat[k].append(Rr[k]["diff"][0])
+                    ratsig[k][0] += Rr[k]["diff"][1] > 0; ratsig[k][1] += Rr[k]["diff"][2] < 0
+            B = d.get("both", {})
+            if "locate" in B and B["locate"]["n_items"] > 0:
+                bl, br, bt = B["locate"], B.get("relay", {}), B.get("timing", {})
+                cuts = sorted(int(k[3:]) for k in bt if k.startswith("ge_"))
+                c3 = cuts[-1] if cuts else None
+                brows.append(" & ".join([disp, dm, f"{bl['n_items']}", f"{bl['ko_On']:.2f}", f"{bl['ko_On_other']:.2f}",
+                                         f"{bl['ko_Pn']:.2f}", f"{bl['sw_On']:.2f}", f"{bl['sw_Pn']:.2f}",
+                                         f"{br.get('ko_acc', float('nan')):.2f}",
+                                         f"{br.get('carrier_switch', float('nan')):.2f}",
+                                         (f"{bt['lt_' + str(c3)]:.2f} / {bt['ge_' + str(c3)]:.2f}" if c3 else "--")]) + r"\\")
+            for k, v in d.get("cluster", {}).items():
+                wi, wc = v["item"][2] - v["item"][1], v["cluster"][2] - v["cluster"][1]
+                if wi > 1e-9:
+                    clus_w.append(wc / wi)
+            for run in ("bare",):
+                o = d.get("onset", {}).get(run)
+                if o:
+                    onset_n += 1
+                    persist_shift += o["persist"] != o["first"]
+    if not srows:
+        return
+    for k, nm in (("paired", "Paired"), ("sensitivity", "Sens"), ("cond_select", "Cond"), ("acc", "Acc"),
+                  ("other_value", "Other")):
+        mac(f"selBare{nm}Min", min(sel[k])); mac(f"selBare{nm}Max", max(sel[k]))
+    for k, nm in (("paired", "Paired"), ("sensitivity", "Sens"), ("cond_select", "Cond")):
+        mac(f"selStd{nm}Min", min(selstd[k])); mac(f"selStd{nm}Max", max(selstd[k]))
+    mac("selReliable", ", ".join(reliable) if reliable else "none", "{}")
+    mac("selReliableN", str(len(reliable)), "{}")
+    for k, v in dec.items():
+        a, seg, m = k.split("/")
+        nm = f"dec{a.capitalize()}{seg.capitalize()}{'Top' if m == 'top1' else 'Pair'}"
+        mac(nm + "Min", min(v)); mac(nm + "Max", max(v))
+    for k, nm in (("patch_On", "LoOn"), ("patch_Pn", "LoPn"), ("patch_carrier_cf", "LoCar"), ("patch_Dn", "LoDn")):
+        if lo[k]:
+            mac(nm + "Min", min(lo[k]), "{:.3f}" if k != "patch_On" and k != "patch_Dn" else "{:.1f}")
+            mac(nm + "Max", max(lo[k]), "{:.3f}" if k != "patch_On" and k != "patch_Dn" else "{:.1f}")
+    if lo["ko_On_dacc"]:
+        mac("loKoOnDaccMin", min(lo["ko_On_dacc"]), "{:+.2f}"); mac("loKoOnDaccMax", max(lo["ko_On_dacc"]), "{:+.2f}")
+        mac("loKoPnDaccMin", min(lo["ko_Pn_dacc"]), "{:+.2f}"); mac("loKoPnDaccMax", max(lo["ko_Pn_dacc"]), "{:+.2f}")
+        mac("loKoCtrlDaccMin", min(lo["ko_ctrl_dacc"]), "{:+.2f}"); mac("loKoCtrlDaccMax", max(lo["ko_ctrl_dacc"]), "{:+.2f}")
+        mac("loOnOverPnMin", min(lo["patch_On"]) / max(max(abs(x) for x in lo["patch_Pn"]),
+                                                          max(abs(x) for x in lo["patch_carrier_cf"])), "{:.0f}")
+    for k, nm in (("Pn/D(0)", "PnVal"), ("Pn/D(-1)", "PnOp"), ("car/D(0)", "CarVal"), ("car/D(-1)", "CarOp"),
+                  ("On/D(0)", "OnVal"), ("On/D(-1)", "OnOp")):
+        if rat[k]:
+            mac(f"rc{nm}Min", min(rat[k]), "{:+.2f}"); mac(f"rc{nm}Max", max(rat[k]), "{:+.2f}")
+            mac(f"rc{nm}Pos", str(ratsig[k][0]), "{}"); mac(f"rc{nm}Neg", str(ratsig[k][1]), "{}")
+            mac(f"rc{nm}N", str(len(rat[k])), "{}")
+    if clus_w:
+        mac("clusWidthMax", max(clus_w), "{:.1f}")
+    mac("onsetPersistShift", str(persist_shift), "{}"); mac("onsetPersistN", str(onset_n), "{}")
+    lines = [r"\begin{tabular}{ll cccc ccccc}", r"\toprule",
+             r" & & \multicolumn{4}{c}{standard cue (\texttt{Answer: P is})} & \multicolumn{5}{c}{bare cue (\texttt{Answer: the month is})}\\",
+             r"\cmidrule(lr){3-6}\cmidrule(lr){7-11}",
+             r"model & dom. & acc & paired & sens. & select & acc & paired & sens. & select & other\\", r"\midrule"] + \
+            srows + [r"\bottomrule", r"\end{tabular}"]
+    open(R("paper", "tab_select.tex"), "w").write("\n".join(lines) + "\n")
+    if drows:
+        lines = [r"\begin{tabular}{ll cc cc cc c c}", r"\toprule",
+                 r" & & \multicolumn{2}{c}{operand $O_n$} & \multicolumn{2}{c}{post-operand $P_n$} & & & \\",
+                 r"\cmidrule(lr){3-4}\cmidrule(lr){5-6}",
+                 r"model & dom. & succ. & ident. & succ. & ident. & carriers & cue & cue (correct) & chance\\",
+                 r"\midrule"] + drows + [r"\bottomrule", r"\end{tabular}"]
+        open(R("paper", "tab_decode.tex"), "w").write("\n".join(lines) + "\n")
+    if lrows:
+        lines = [r"\begin{tabular}{ll ccc ccc}", r"\toprule",
+                 r" & & \multicolumn{3}{c}{patched from cf: log-odds shift towards $X^\ast$} & \multicolumn{3}{c}{cue blocked from: $\Delta$acc}\\",
+                 r"\cmidrule(lr){3-5}\cmidrule(lr){6-8}",
+                 r"model & dom. & $O_n$ & $P_n$ & carriers & $O_n$ & $P_n$ & carriers\\", r"\midrule"] + lrows + \
+                [r"\bottomrule", r"\end{tabular}"]
+        open(R("paper", "tab_logodds.tex"), "w").write("\n".join(lines) + "\n")
+    if brows:
+        lines = [r"\begin{tabular}{ll c ccc cc cc c}", r"\toprule",
+                 r"model & dom. & items & KO $O_n$ & $\to$ other & KO $P_n$ & sw.\ $O_n$ & sw.\ $P_n$ & relay KO & car.\ sw. & before / from $\lfloor 3L/4\rfloor$\\",
+                 r"\midrule"] + brows + [r"\bottomrule", r"\end{tabular}"]
+        open(R("paper", "tab_both.tex"), "w").write("\n".join(lines) + "\n")
+
+
 if __name__ == "__main__":
     head_checks()
     screen_table()
@@ -1155,6 +1311,7 @@ if __name__ == "__main__":
     locate_results()
     relation_results()
     need_results()
+    review_results()
     # every camelCase macro used in the text must be generated; missing ones are rendered as ?? and listed
     import re
     used = set()
