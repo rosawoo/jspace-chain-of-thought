@@ -1005,8 +1005,7 @@ def relation_results():
             xm.append(x_rel); oth_rel.append(O("rel_clean")); keep_rel_xm.append(k_rel)
             sw_on.append(sp_on); sw_r.append(sp_r)
             hq_drop.append(clean - A("ko_Hq")); hq_oth.append(O("ko_Hq") - O("clean"))
-            n_skip.append(sum(json.load(open(R("results_v2", "relation", t, f"summary_{dm}.json")))["skipped"].values())
-                          if os.path.exists(R("results_v2", "relation", t, f"summary_{dm}.json")) else 0)
+            n_skip.append(2 * meta["n_use"] - len(recs))
             trows.append(" & ".join([disp, dm, str(len(recs)), f"{clean:.2f}", f"{A('ko_Hq'):.2f}"]
                                     + [f"{A(f'ko_On_lt_{c}'):.2f} / {A(f'ko_On_ge_{c}'):.2f}" for c in (q1, q2, q3)]
                                     + [f"{A('ko_On'):.2f}"]) + r"\\")
