@@ -37,7 +37,7 @@ The band test is therefore uninformative, and we base our conclusions on the las
 
 \paragraph{The value becomes readable at the cue, late in depth (H4).}
 At the final cue position the need effect is near zero through most of the network and then rises abruptly, to a peak of at least \cueMaxMin{} (\cref{fig:layers}); in one cell (SmolLM2-1.7B, letters) the peak only just exceeds the pre-registered threshold of $0.5$.
-Its per-layer CI first excludes zero at relative depth \onsetMin{}--\onsetMax{}, but the effect exceeds $0.5$ only from depth \onsetHalfMin{}--\onsetHalfMax{}.
+Writing the relative depth of layer $\ell$ (counted from $0$) as $(\ell+1)/L$, so that the pre-registered band ends at $0.75$, its per-layer CI first excludes zero at depth \onsetMin{}--\onsetMax{}, around the end of the band, but the effect exceeds $0.5$ only from depth \onsetHalfMin{}--\onsetHalfMax{}.
 
 \begin{figure*}[t]
 \centering
@@ -47,7 +47,7 @@ Its per-layer CI first excludes zero at relative depth \onsetMin{}--\onsetMax{},
 \end{figure*}
 
 \paragraph{Late carrier states carry a small need effect, mostly from the operand.}
-In the last quarter of layers, where the operand yields a definition effect of \opLateMin{}--\opLateMax{} at the carriers, the carrier need effect is small but positive: its CI excludes zero in \lateNsig{} of \nCells{} model--domain cells (uncorrected), with means of at most \lateNkZeroMax{} and upper CI bounds of at most \lateRatioPct\% of the cue effect at the same layers (\lateCarBound{} in $z$ units; \lateAllBound{} without the top-10 position exclusion).
+In the last quarter of layers, where the operand yields a definition effect of \opLateMin{}--\opLateMax{} at the carriers, the carrier need effect is small but positive: its CI excludes zero in \lateNsig{} of \nCells{} model--domain cells (\lateNholm{} after Holm correction), with means of at most \lateNkZeroMax{} and upper CI bounds of at most \lateRatioPct\% of the cue effect at the same layers (\lateCarBound{} in $z$ units; \lateAllBound{} without the top-10 position exclusion).
 Reading out the neighbours $X{+}k$ of the needed value shows where it comes from (\cref{fig:kprofile}).
 At the carriers the definition effect peaks at $k={-1}$, the \emph{operand} written in the definition, in \carPeakOperand{} of \nCells{} cells, and the need effect for the operand ($\lateNkOpMin$--$\lateNkOpMax$) exceeds that for the value, significantly so (paired item bootstrap) in \pairedBelow{} of \pairedCells{} cells across both designs.
 At the cue, by contrast, the definition effect peaks at the computed value $k=0$ in \cuePeakValue{} of \nCells{} cells.
@@ -63,10 +63,10 @@ Because the probe is already at \probeEarlyMin{}--\probeEarlyMax{} in the first 
 
 \paragraph{At its own definition, the value is readable, but mostly by association (post hoc).}
 The carriers are not the only place to look.
-At the token right after the needed operand (the full stop in \texttt{\dots after March.}), late-layer readouts of the bare-cue runs show the value $X$ with a definition effect of \pnDzeroBareMin{}--\pnDzeroBareMax{} (\cref{tab:defs}).
+At the token right after the needed operand (the full stop in \texttt{\dots after March.}), late-layer J-lens readouts of the bare-cue runs show the value $X$ with a definition effect of \pnDzeroBareMin{}--\pnDzeroBareMax{} (\cref{tab:defs}; logit lens \pnDzeroLogitMin{}--\pnDzeroLogitMax{}).
 Most of this is association, not computation: in the identity control (\texttt{P is March.}), where the value is not the answer and nothing has to be computed, the same readout is \pnDzeroCopyMin{}--\pnDzeroCopyMax{}, as large or larger in \pnDzeroCopyHigher{} of \pnCells{} cells.
 Relative to the operand, the bare readout leans further towards the value than the control does in \pnRpos{} of \pnCells{} cells ($D(0)/D(-1)$), which leaves room for a component computed in place as the definition is read.
-The need effect for the value at this token (\pnNzeroMin{}--\pnNzeroMax{}, CI above zero in \pnNsig{} of \pnCells{} cells) is at least \pnOverCarMin{} times that at the carriers but of similar size in the identity control (\pnCopyNzeroMin{}--\pnCopyNzeroMax{}), so it is consistent with emphasis on the asked definition rather than need-driven computation.
+The need effect for the value at this token (\pnNzeroMin{}--\pnNzeroMax{}, CI above zero in \pnNsig{} of \pnCells{} cells) is at least \pnOverCarMin{} times that at the carriers but of the same order in the identity control (\pnCopyNzeroMin{}--\pnCopyNzeroMax{}), so it is consistent with emphasis on the asked definition rather than need-driven computation.
 A monitor reading this position would thus see the needed value, for reasons largely unrelated to the computation.
 These analyses were added after an internal review of the collected data; the localisation test below was pre-registered in response.
 
@@ -78,17 +78,17 @@ $N$: need effect for the value and the operand. $D(0)$: definition effect for th
 \label{tab:defs}
 \end{table}
 
-\paragraph{Carrier states have no functional effect (H3).}
-Replacing all carrier states, at every layer, with those of the counterfactual-definition prompt switched \carCfFlipsTotal{} of \carCfNTotal{} correctly answered prompts to the counterfactual answer, and replacing them with those of the other-question prompt switched at most \carOtherMaxFlip{}; accuracy changes by at most \carCfMaxAbsDacc{} (pre-registered bound $0.05$).
+\paragraph{Carrier states do not change the answer (H3).}
+Replacing all carrier states, at every layer, with those of the counterfactual-definition prompt switched \carCfFlipsTotal{} of \carCfNTotal{} correctly answered prompts to the counterfactual answer, and replacing them with those of the other-question prompt gave switch rates of at most \carOtherMaxFlip{}; accuracy changes by at most \carCfMaxAbsDacc{} (pre-registered bound $0.05$).
 The definition-line patch, a positive control, switches at least \defsCfMinFlip{} of correct answers to $X^\ast$.
 The second control, patching only the variable letter in the cue, passes our criterion ($\ge 0.5$) in only \ctrlPass{} of \ctrlCells{} cells (\cref{fig:patch}); by the pre-registered rule, H3 is uninterpretable in the others.
-Pooling the cells whose controls pass, across both designs, carrier patches switched \carValidFlips{} of \carValidN{} correct answers (exact 95\% upper bound \carValidUpper\%, treating prompts as independent).
-The carriers are not entirely without influence: in \carLpSigAns{} of \carLpCells{} cells the patch lowers the log-probability of the answer by a CI-excluding-zero amount, and it raises that of $X^\ast$ in \carLpSigXs{}, but by at most \carLpMaxAns{} and \carLpMaxXs{} nats (\cref{app:carlp}).
+Pooling the cells whose controls pass, here and in the bare-cue design below, carrier patches switched \carValidFlips{} of \carValidN{} correct answers (exact 95\% upper bound \carValidUpper\%, treating prompts as independent).
+The carriers are not entirely without influence: in \carLpSigAns{} of \carLpCells{} cells the patch lowers the log-probability of the answer by a CI-excluding-zero amount, and it raises that of $X^\ast$ in \carLpSigXs{}, with mean changes of at most \carLpMaxAns{} and \carLpMaxXs{} nats (\cref{app:carlp}).
 
 With the standard cue the advance question is redundant, because the cue repeats the variable.
 Behaviourally, swapping the question to the other variable while keeping the cue (\texttt{Find Q.} \dots\ \texttt{Answer: P is}) raises the rate at which the output is the other variable's value by at most \quToOtherExcessMax{} (\cref{app:question}), so the question does not select the answer.
 It can still interfere: swapping it changes accuracy by \quMismatchDeltaMin{} to \quMismatchDeltaMax{}, and deleting it by \quNoqDeltaMin{} to \quNoqDeltaMax{} (exploratory).
-A null carrier patch could therefore reflect a model that ignores the question; the next experiment removes this possibility.
+A null carrier patch could therefore reflect a model that ignores the question; the next experiment removes this possibility. Even then, a null patch cannot distinguish a carrier value that is redundant with the definition line, which the cue reads directly, from no value at all; the relay knockout below addresses this.
 
 \begin{figure}[t]
 \centering
@@ -121,24 +121,24 @@ So the carriers hold a faint trace of the value beyond what the control explains
 This trace is not need-specific: the analogous need-effect profile exceeds the control in only \needProfilePos{} of \bareNCells{} cells.
 
 The trace is not used.
-Patching the carriers from the counterfactual-definition prompt switched \bareCarFlips{} of \bareCarN{} correct answers, while patching the definition line switches at least \bareDefsFlipMin{}.
+Patching the carriers from the counterfactual-definition prompt switched \bareCarFlips{} of \bareCarN{} correct answers, while patching the definition line switches at least \bareDefsFlipMin{} (below the pre-registered $0.5$ in \bareDefsFail{} of \bareNCells{} cells, where H3 is therefore uninterpretable; the pooled count above uses only passing cells).
 A relay test settles where the answer comes from.
 When attention from the cue tokens to the question and definition lines is blocked, so that any information about them must reach the cue through the carriers, accuracy falls to chance or below in every cell (\koAccMin{}--\koAccMax{}; chance $0.08$ for months and $0.05$ for letters).
-More tellingly, the margin between the probabilities of the answer and of the other variable's value, \cleanMarginMin{} or more without intervention, falls to at most \koMarginMax{}: the carriers do not relay the value. (With neither definition in view, this margin cannot show whether they relay which variable was asked; \cref{sec:relation} tests that directly.) The output under the knockout also no longer depends on which operand was given: the rate of producing a prompt's own answer exceeds the rate at which its counterfactual prompt produces that answer by at most \koExcessMax{} (pre-registered relay measure, computed as the knockout combined with a carrier patch, which under the knockout is equivalent to running the counterfactual prompt).
+More tellingly, the margin between the probabilities of the answer and of the other variable's value, \cleanMarginMin{} or more without intervention, falls to at most \koMarginMax{}: the carriers do not relay the value. (With neither definition in view, this margin cannot show whether they relay which variable was asked; a later test addresses that, \cref{tab:need}.) The output under the knockout also no longer depends on which operand was given: the rate of producing a prompt's own answer exceeds the rate at which its counterfactual prompt produces that answer by at most \koExcessMax{} (pre-registered relay measure, computed as the knockout combined with a carrier patch, which under the knockout is equivalent to running the counterfactual prompt).
 Blocking the cue from the carriers instead changes accuracy by \koCtrlDiffMin{} to \koCtrlDiffMax{}; the largest drop may reflect some use of the carriers or a side effect of the mask, but the carrier patches above show no use of their content.
 The answer is therefore assembled at the cue from the question and definition lines; the next test asks which of their tokens it reads.
 
 \paragraph{The cue reads the needed operand's token.}
-A second pre-registered addendum asks which tokens of the needed definition the cue uses (\cref{tab:locate}; first $32$ items of the follow-up, both needs, \locCells{} eligible cells).
+A second pre-registered addendum asks which tokens of the needed definition the cue uses (\cref{tab:locate}; \locModelList{}; first $32$ items of the follow-up, both needs, \locCells{} eligible cells). It uses the same items whose readouts motivated it, with new interventions.
 The knockout leaves the computation intact when the needed definition stays in view: if the cue may attend to that sentence alone among the question and definition lines, accuracy is \locKeepDnMin{}--\locKeepDnMax{} (clean \locCleanMin{}--\locCleanMax{}; pre-registered sanity criterion met in \locKeepOk{} of \locCells{} cells).
 The operand token is necessary.
-Blocking it alone drops accuracy to \locKoOnMax{} or below, and the model then answers with the \emph{other} variable's value in \locKoOnOtherMin{}--\locKoOnOtherMax{} of prompts (without intervention, at most \locCleanOtherMax{}; post hoc measure): the cue uses whichever operand it can read.
+Blocking it alone drops accuracy to at most \locKoOnMax{}, and the model then answers with the \emph{other} variable's value in \locKoOnOtherMin{}--\locKoOnOtherMax{} of prompts (without intervention, at most \locCleanOtherMax{}; post hoc measure): the cue uses whichever operand it can read.
 Patching the operand token alone from the counterfactual prompt switches \locSwOnMin{}--\locSwOnMax{} of correct answers to $X^\ast$ (this patch leaves the layer-0 keys and values at the operand unchanged, so part of the operand's identity can still be read from them), and with the operand as the only visible token of the question and definitions, accuracy is \locKeepOnMin{}--\locKeepOnMax{} (reading R2, above chance${}+0.20$, holds in \locRtwo{} of \locCells{} cells).
 The token after the operand, where the lenses read value-like content (\cref{tab:defs}), is not used.
 Blocking it lowers accuracy by at most \locPnDropMax{}, with it as the only visible token accuracy is \locKeepPnMin{}--\locKeepPnMax{}, and patching it switches \locSwPnMax{} of correct answers (reading R1 holds in \locRone{} of \locCells{} cells; the largest mean change in $\log p(\text{answer})$ under either intervention is \locPnDlpMax{} nats).
-Nor does the operand token itself carry more successor content than when there is nothing to compute: its late-layer profile $D(0)/D(-1)$ exceeds that of the identity control, by a CI excluding zero, in only \onRpos{} of \pnCells{} cells, and falls below it in \onRneg{} (J-lens; a format the lens cannot read is not excluded).
+We find no consistent excess of successor content at the operand token itself over the identity control: its late-layer profile $D(0)/D(-1)$ is higher, by a CI excluding zero, in \onRpos{} of \pnCells{} cells and lower in \onRneg{} (post hoc; J-lens, so a format the lens cannot read is not excluded).
 Blocking the other definition instead raises accuracy by \locDoGainMin{}--\locDoGainMax{}, so many errors come from interference between the two definitions.
-Together with the relay test, this shows that the cue reads the needed operand's own token, and not the positions where value-like content is most visible after it. Because every intervention here acts on whole positions at all layers, it cannot tell whether the cue applies the step itself or copies a successor already formed at the operand position, which follows the relation word; the next test separates the two.
+Together with the relay test, this shows that the cue reads the needed operand's own token, and not the positions where value-like content is most visible after it. Because every intervention here acts on whole positions at all layers, it cannot tell whether the cue applies the step itself or copies a successor already formed at the operand position (the operand token follows the relation word and can attend to it); the next test was designed to separate the two.
 
 \begin{table*}[t]
 \centering\scriptsize\setlength{\tabcolsep}{3pt}
@@ -151,16 +151,17 @@ $O_n$: needed operand token(s); $P_n$: tokens after it to the end of its sentenc
 \label{tab:locate}
 \end{table*}
 
-\paragraph{The operand is read late (third addendum).}\label{sec:relation}
-A third pre-registered addendum blocks the cue from the needed operand at only some layers (\cref{tab:timing}; same items as above, \relCells{} cells).
-Blocking it from layer $\lfloor 3L/4\rfloor$ on drops accuracy to at most \relGeLateMax{}, while blocking it at every earlier layer changes accuracy by \relLtLateDiffMin{} to \relLtLateDiffMax{}; the pre-registered reading T holds in \relT{} of \relCells{} cells.
-The read of the operand that the answer depends on thus happens in the last quarter of the network, where the value also becomes readable at the cue (H4: relative depth \onsetMin{}--\onsetMax{} and later).
+\paragraph{The operand is read late (third addendum).}
+A third pre-registered addendum blocks the cue from the needed operand at only some layers (\cref{tab:timing}; \relModelList{}, \relCells{} cells; same items as above, except up to \relSkipMax{} of $64$ prompts per cell excluded by the relation-swap rule below).
+Blocking it from layer $\lfloor 3L/4\rfloor$ on drops accuracy to at most \relGeLateMax{}, while blocking it at every earlier layer changes accuracy by \relLtLateDiffMin{} to \relLtLateDiffMax{}; the pre-registered late-read reading holds in \relT{} of \relCells{} cells.
+The read of the operand that the answer depends on thus happens in the last quarter of the network, consistent with the late rise of the need effect at the cue (H4).
 
 The same addendum tried to tell whether the cue applies the step itself or copies a successor already formed at the operand position, by changing the needed definition's relation word from \emph{after} to \emph{before} (\cref{tab:relation}).
-The models largely fail this variant: the predecessor is the top output in only \relXmMin{}--\relXmMax{} of prompts, and the pre-registered sanity criterion holds in \relSanity{} of \relCells{} cells, so the readings that depended on it (S1--S3) cannot be interpreted.
-Instead, the models most often answer with the \emph{other} variable's value (\relOthMin{}--\relOthMax{}), as if the relation word, and not only the variable letter, guided which definition is used.
-Where the successor is formed, at the cue or partly at the operand, therefore remains open.
-Finally, blocking the cue from the question line alone lowers accuracy by only \relHqDropMin{} to \relHqDropMax{}: which variable was asked reaches the cue through positions after the question, which \cref{sec:need} examines.
+With the full prompt, the predecessor is the top output in only \relXmMin{}--\relXmMax{} of prompts, and the pre-registered sanity criterion holds in \relSanity{} of \relCells{} cells, so the readings that depend on it cannot be interpreted.
+The model most often answers with the \emph{other} variable's value instead (\relOthMin{}--\relOthMax{}), as if the relation word, and not only the variable letter, guided which definition is used.
+Two descriptive results point towards the operand position: when the operand is the only token of the question and definitions the cue can see, the ``before'' prompt yields the predecessor in \relKeepXmMin{}--\relKeepXmMax{} of prompts, and patching only the operand from the ``before'' prompt switches \relSwOnMin{}--\relSwOnMax{} of correct answers to it.
+Because the sanity criterion fails, we do not interpret them; where the successor is formed, at the cue or partly at the operand, remains open.
+Finally, blocking the cue from the question line alone changes accuracy by only \relHqDiffMin{} to \relHqDiffMax{} (pre-registered as descriptive): which variable was asked reaches the cue through positions after the question.
 %NEED
 
 \begin{table}[t]

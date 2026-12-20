@@ -147,7 +147,8 @@ def main_results():
            r"\midrule"]
     worst_hi, ratios, cuemax_all, late_hi, late_ratio, ons, ons_half = 0.0, [], [], 0.0, [], [], []
     op_band, op_late = [], []
-    late_pos, late_k0, late_km1, late_all_hi = [], [], [], 0.0
+    late_pos, late_k0, late_km1, late_all_hi, late_p = [], [], [], 0.0, []
+    band_end_onset = []
     for t, name, disp in avail:
         for dm in DOMAINS:
             S = summ(t, dm)
@@ -165,6 +166,9 @@ def main_results():
             late_hi = max(late_hi, max(abs(x) for x in lJ[1:]))
             nm1 = ent(S, "zj/carrier/EMIT", -1)["late"]
             late_pos.append(lJ[1] > 0 or lJ[2] < 0)
+            _it = np.array([v for _, v in ent(S, "zj/carrier/EMIT")["late_items"]])
+            _bm = _it[np.random.default_rng(0).integers(0, len(_it), (4000, len(_it)))].mean(1)
+            late_p.append(float(min(1.0, 2 * min((_bm <= 0).mean(), (_bm >= 0).mean()))))
             late_k0.append(lJ[0]); late_km1.append(nm1[0])
             la = ent(S, "zj/carrier_all/EMIT")["late"]
             late_all_hi = max(late_all_hi, max(abs(x) for x in la[1:]))
@@ -174,6 +178,8 @@ def main_results():
             late_ratio.append(max(abs(x) for x in lJ[1:]) / ent(S, "zj/cue_last/EMIT")["late"][0])
             o = onset(S, "zj/cue_last/EMIT")
             ons.append(o)
+            _L = len(ent(S, "zj/cue_last/EMIT")["layer"]); _l = round(o * _L) - 1
+            band_end_onset.append((3 * _L) // 4 - 2 <= _l < (3 * _L) // 4)
             ons_half.append(onset(S, "zj/cue_last/EMIT", thr=0.5))
             P = S["patch"]
             fc = lambda k: f"{P[k]['flip_correct']:.2f}"
@@ -190,6 +196,15 @@ def main_results():
         mac("lateRatioPct", 100 * max(late_ratio), "{:.1f}")
         mac("opBandMax", max(op_band), "{:.3f}")
         mac("lateNsig", str(sum(late_pos)), "{}")
+        # Holm across cells (two-sided bootstrap p)
+        order, m_, nh = np.argsort(late_p), len(late_p), 0
+        for j, ix in enumerate(order):
+            if late_p[ix] <= 0.05 / (m_ - j):
+                nh += 1
+            else:
+                break
+        mac("lateNholm", str(nh), "{}")
+        mac("onsetBandEnd", str(sum(band_end_onset)), "{}")
         mac("lateNkZeroMax", max(late_k0), "{:.3f}")
         mac("lateNkOpMin", min(late_km1), "{:.3f}")
         mac("lateKzeroBelowOp", str(sum(a < b for a, b in zip(late_k0, late_km1))), "{}")
@@ -372,6 +387,7 @@ def v32_results():
         adj = [min(1.0, max((m - j) * holm_p[order[j]] for j in range(i + 1))) for i in range(m)]
         mac("bareNCells", str(n_cells), "{}")
         mac("bareModels", str(len(bare_models)), "{}")
+        mac("bareModelList", _names(bare_models), "{}")
         mac("bareHolmSig", str(sum(a < 0.05 for a in adj)), "{}")
         mac("bareNkZeroBound", max(b1_k0_hi), "{:.3f}")
         mac("bareRatioPct", 100 * max(b1_ratio), "{:.1f}")
@@ -736,7 +752,7 @@ def carrier_patch_lp():
 def defs_tokens_table():
     """F1: readouts at the needed definition's post-operand token Pn (late layers), bare vs copy."""
     rows, nz, nsig, rd, rpos, ndr, cpn, ratio_car = [], [], 0, [], 0, [], [], []
-    on_rd, dz_b, dz_c = [], [], []
+    on_rd, dz_b, dz_c, dz_l = [], [], [], []
     for t, _, disp in MODELS:
         for dm in DOMAINS:
             fb = R("results_v2", "bare", t, f"defs_tokens_{dm}.json")
@@ -775,6 +791,7 @@ def defs_tokens_table():
             on_rd.append((float(np.percentile(dO, 2.5)), float(np.percentile(dO, 97.5))))
             ndr.append(n0[0] / g(B, "zj/Pn/D", 0)["late"][0])
             dz_b.append(g(B, "zj/Pn/D", 0)["late"][0]); dz_c.append(g(C, "zj/Pn/D", 0)["late"][0])
+            dz_l.append(g(B, "zl/Pn/D", 0)["late"][0])
             c = lambda v, f="{:+.3f}": (f + " [" + f + ", " + f + "]").format(*v)
             rows.append(" & ".join([disp, dm, c(n0), c(nm), c(c0), f"{dz_b[-1]:.2f} / {dz_c[-1]:.2f}",
                                     f"{r0[0] / r0[1]:.2f} / {r0[2] / r0[3]:.2f}",
@@ -787,7 +804,8 @@ def defs_tokens_table():
     mac("pnCopyNzeroMin", min(cpn), "{:.3f}"); mac("pnCopyNzeroMax", max(cpn), "{:.3f}")
     mac("pnRpos", str(rpos), "{}")
     mac("pnNDratioMax", max(ndr), "{:.2f}")
-    mac("pnOverCarMin", min(ratio_car), "{:.0f}")
+    mac("pnOverCarMin", min(ratio_car), "{:.1f}")
+    mac("pnDzeroLogitMin", min(dz_l)); mac("pnDzeroLogitMax", max(dz_l))
     mac("pnDzeroBareMin", min(dz_b)); mac("pnDzeroBareMax", max(dz_b))
     mac("pnDzeroCopyMin", min(dz_c)); mac("pnDzeroCopyMax", max(dz_c))
     mac("pnDzeroCopyHigher", str(sum(c_ >= b_ for b_, c_ in zip(dz_b, dz_c))), "{}")
@@ -895,6 +913,12 @@ def review_misc(avail):
         mac("probeEarlyMin", min(early)); mac("probeEarlyMax", max(early))
 
 
+def _names(tags):
+    """Display names of the given model tags, in MODELS order, joined for running text."""
+    n = [disp for t, _, disp in MODELS if t in tags]
+    return n[0] if len(n) == 1 else ", ".join(n[:-1]) + (" and " if len(n) == 2 else ", and ") + n[-1]
+
+
 def _bare_gate(t, dm):
     """EMIT accuracy of the bare design (eligibility gate for v3.3/v3.4), or None if not run."""
     sb = R("results_v2", "bare", t, f"summary_{dm}.json")
@@ -952,6 +976,7 @@ def locate_results():
         return
     mac("locCells", str(cells), "{}")
     mac("locModels", str(len(loc_models)), "{}")
+    mac("locModelList", _names(loc_models), "{}")
     mac("locKeepOk", str(keep_ok), "{}"); mac("locRone", str(r1), "{}"); mac("locRtwo", str(r2), "{}")
     for c, nm in (("ko_On", "KoOn"), ("ko_Pn", "KoPn"), ("ko_Do", "KoDo"), ("keep_On", "KeepOn"),
                   ("keep_Pn", "KeepPn"), ("keep_Dn", "KeepDn"), ("clean", "Clean"), ("ko_all", "KoAll")):
@@ -1006,7 +1031,7 @@ def relation_results():
             ge_early.append(A(f"ko_On_ge_{q1}"))
             xm.append(x_rel); oth_rel.append(O("rel_clean")); keep_rel_xm.append(k_rel)
             sw_on.append(sp_on); sw_r.append(sp_r)
-            hq_drop.append(clean - A("ko_Hq")); hq_oth.append(O("ko_Hq") - O("clean"))
+            hq_drop.append(A("ko_Hq") - clean); hq_oth.append(O("ko_Hq") - O("clean"))
             n_skip.append(2 * meta["n_use"] - len(recs))
             trows.append(" & ".join([disp, dm, str(len(recs)), f"{clean:.2f}", f"{A('ko_Hq'):.2f}"]
                                     + [f"{A(f'ko_On_lt_{c}'):.2f} / {A(f'ko_On_ge_{c}'):.2f}" for c in (q1, q2, q3)]
@@ -1016,6 +1041,7 @@ def relation_results():
     if not trows:
         return
     mac("relCells", str(n_cells), "{}"); mac("relModels", str(len(models)), "{}")
+    mac("relModelList", _names(models), "{}")
     mac("relSanity", str(sanity), "{}"); mac("relSone", str(s1), "{}"); mac("relStwo", str(s2), "{}")
     mac("relSthree", str(s3), "{}"); mac("relSthreeDescr", str(s3d), "{}"); mac("relT", str(tpass), "{}")
     mac("relGeLateMax", max(ge_late)); mac("relGeMidMax", max(ge_mid)); mac("relGeEarlyMax", max(ge_early))
@@ -1025,7 +1051,7 @@ def relation_results():
     mac("relOthMin", min(oth_rel)); mac("relOthMax", max(oth_rel))
     mac("relKeepXmMin", min(keep_rel_xm)); mac("relKeepXmMax", max(keep_rel_xm))
     mac("relSwOnMin", min(sw_on)); mac("relSwOnMax", max(sw_on)); mac("relSwRMin", min(sw_r)); mac("relSwRMax", max(sw_r))
-    mac("relHqDropMin", min(hq_drop), "{:+.2f}"); mac("relHqDropMax", max(hq_drop), "{:+.2f}")
+    mac("relHqDiffMin", min(hq_drop), "{:+.2f}"); mac("relHqDiffMax", max(hq_drop), "{:+.2f}")
     mac("relHqOthMax", max(hq_oth), "{:+.2f}")
     mac("relSkipMax", str(max(n_skip)), "{}")
     lines = [r"\begin{tabular}{llc cc ccc c}", r"\toprule",

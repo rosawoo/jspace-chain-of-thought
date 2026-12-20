@@ -1,10 +1,11 @@
 \begin{abstract}
 When a question comes before the information needed to answer it, does a language model compute the needed value early and carry it forward, or only when it must answer?
-We build a question-first paradigm (\texttt{Find P.}, then \texttt{P is the month after March. Q is \dots}, unrelated filler, and an answer cue) whose within-item contrasts isolate what was asked and what was defined.
-Read with the logit lens or the Jacobian lens (J-lens), for which we give exact candidate-restricted rows, the needed value appears before the answer: at the end of its own definition, though about as strongly in an identity-definition control where nothing is computed, and as a faint trace in the filler.
-Causal tests show that the model uses neither.
-In \nModels{} small open models, overwriting all filler states with those of a counterfactual prompt switched \carValidFlips{} of \carValidN{} correct answers, and in a variant whose cue does not name the variable (\bareModels{} models), blocking the cue from the question and definitions drops accuracy to chance.
-Pre-registered localisations show that the answer depends on the cue reading the needed operand token itself, and only in the last quarter of the layers: blocking that read makes the model answer with the other variable's value, while the token at which the lenses read the value can be blocked or overwritten with almost no effect.
+We build a question-first paradigm (\texttt{Find P.}, then \texttt{P is the month after March. Q is \dots}, unrelated filler sentences, and an answer cue) whose within-item contrasts isolate what was asked and what was defined.
+Read with the logit lens or the Jacobian lens (J-lens), the value of each defined variable appears well before the answer, at the end of its own definition.
+It appears about as strongly in an identity-definition control where nothing is computed, and the filler carries only a faint trace of it.
+The answer depends on neither position.
+In a design whose cue does not name the variable (\bareModels{} models), blocking the cue from the question and definitions drops accuracy to chance, so the filler does not relay the value; across \nModels{} models, overwriting all filler states with those of a counterfactual prompt switched \carValidFlips{} of \carValidN{} correct answers in the cells whose positive controls pass.
+Pre-registered localisations show that the answer needs the cue to read the needed operand token itself: blocking it drops accuracy to zero, and blocking it only in the last quarter of the layers does the same (\relModelList{}), while the token at which the lenses read the value can be blocked or overwritten with almost no effect.
 %NEEDABS
 Value-like lens readouts before the output can thus be real and still lie off the route the model takes to its answer.
 \end{abstract}

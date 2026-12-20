@@ -7,11 +7,11 @@ Each item defines two variables by one successor step in a test domain (months, 
 \small\texttt{P is the month after March. Q is the month after September.}
 \end{center}
 so the computed values $X_P=\text{April}$ and $X_Q=\text{October}$ never appear in the prompt.
-The question is asked \emph{before} the definitions (\texttt{Find P.}), followed by $d=4$ neutral carrier sentences and the cue \texttt{Answer: P is}; the model must emit $X_P$ as its next token.
+The question is asked \emph{before} the definitions (\texttt{Find P.}), followed by four neutral carrier sentences and the cue \texttt{Answer: P is}; the model must emit $X_P$ as its next token.
 Three in-context exemplars from the \emph{other} domain (letters for a months test and vice versa) demonstrate the format, so no candidate token of the test domain occurs anywhere except as an operand.
 Constraints (all asserted in code): $X_P$ and $X_Q$ are at least two steps apart, and no successor of one value equals the other value or its operand; $X_P$ is stratified uniformly over admissible values; definition order is randomised; carrier sentences are sampled per item from a pool disjoint from the exemplar carriers; dev and test splits use disjoint carrier pools and item seeds.
 
-\paragraph{Three minimal contrasts.}
+\paragraph{Two minimal contrasts.}
 All contrasts are within item and hold every token outside the manipulated span fixed.
 \emph{Need} swaps one letter in the instruction and cue (\texttt{Find P.} vs.\ \texttt{Find Q.}); carrier tokens are identical and at identical positions.
 For a readout $Z_c(v)$ of value $v$ in cell $c$ we report the symmetrised need effect
@@ -43,5 +43,12 @@ Two further measurements accompany it.
 \emph{Relay test}: at every layer, the cue tokens are blocked from attending to the question and definition lines (an attention-mask knockout), so any information about the answer must pass through the carriers; as a control, the cue tokens are instead blocked from attending to the carriers.
 
 \paragraph{Localisation (second addendum, pre-registered before running).}
-To ask which tokens the cue reads, we split the needed definition into its operand token(s) $O_n$, the tokens after the operand to the end of the sentence $P_n$ (the full stop), and the rest, and call the other definition $D_o$.
+To ask which tokens the cue reads, we call the question line $H_q$ and the needed and other definition sentences $D_n$ and $D_o$, and split $D_n$ into its operand token(s) $O_n$, the tokens after the operand to the end of the sentence $P_n$ (the full stop), and the rest. Throughout, the \emph{cue tokens} whose attention is blocked are all tokens of the cue line (\texttt{Answer: the month is}).
 On the first 32 bare-cue items per domain, the cue is blocked, at every layer, from attending to one of these sets, or from all of the question and definition line except one set, and the residual stream at one set is replaced by that of the operand-counterfactual prompt.
+Pre-registered readings: R1, the cue reads $P_n$ (with $P_n$ the only visible token of $H_q$ and the definitions, accuracy above chance${}+0.20$, and patching it switches at least $25\%$ of correct answers); R2, $O_n$ alone suffices (accuracy above chance${}+0.20$ when it is the only visible token of $H_q$ and the definitions).
+
+\paragraph{Timing and question route (third and fourth addenda, pre-registered before running).}
+The third addendum blocks the cue from $O_n$ only at layers $[\ell,L)$ or only at $[0,\ell)$, for $\ell\in\{\lfloor L/4\rfloor,\lfloor L/2\rfloor,\lfloor 3L/4\rfloor\}$ (implemented by restoring the unmodified causal mask in the other layers; blocking at all or no layers reproduces the full knockout and the clean run), and blocks the cue from $H_q$ alone.
+Its late-read reading requires accuracy at most chance${}+0.10$ when blocked from $\lfloor 3L/4\rfloor$ on, and within $0.15$ of clean when blocked only before.
+It also swaps the needed relation to \emph{before} (sanity criterion: predecessor rate above chance${}+0.20$).
+The fourth addendum asks how the asked variable reaches the cue when $H_q$ is blocked, by patching positions from the prompt with the other question (\texttt{Find Q.}) under that knockout.
