@@ -30,22 +30,29 @@ We report every intervention on all prompts and, in \cref{app:both}, on items an
 \subsection{Where is the successor readable?}
 \label{sec:readable}
 \paragraph{At the cue, late.}
-At the final cue token the need effect is near zero through most of the network and rises in the last quarter of the layers (\cref{fig:layers}); the J-lens and logit lens give the same shape ($r\ge\rJLmin{}$).
+At the final cue token the need effect is near zero through most of the network and rises in the last quarter of the layers (\cref{fig:layers}); the J-lens and logit lens give the same shape ($r\ge\rJLminBare{}$).
 There the lenses decode the needed value as the top candidate in \decBareCueTopMin{}--\decBareCueTopMax{} of prompts (\cref{tab:decode}).
 
 \paragraph{At the definition, about as much as in the identity control.}
 At the operand token the lens already ranks the successor highly: it outscores the other variable's value in \decBareOnPairMin{}--\decBareOnPairMax{} of prompts, and at the token after it ($P_n$) in \decBarePnPairMin{}--\decBarePnPairMax{}.
 A monitor reading these positions would see the answer before the cue.
 Most of this is association with the written operand: in the identity control, where nothing is computed, the same rates are \decCopyOnPairMin{}--\decCopyOnPairMax{} and \decCopyPnPairMin{}--\decCopyPnPairMax{}, and the definition effect for the successor at $P_n$ is \pnDzeroCopyMin{}--\pnDzeroCopyMax{} in the control versus \pnDzeroBareMin{}--\pnDzeroBareMax{} with successor definitions (\cref{fig:route}, top).
-Its ratio to the operand's effect, $R=D(0)/D({-}1)$, is higher with successor definitions, but because the operand component is smaller (paired difference \rcPnOpMin{} to \rcPnOpMax{}, below zero in \rcPnOpNeg{} of \rcPnOpN{} conditions), not because the value component is larger (\rcPnValMin{} to \rcPnValMax{}; above zero in \rcPnValPos{}, below in \rcPnValNeg{}).
+Its ratio to the operand's effect, $R=D(0)/D({-}1)$, is higher with successor definitions, but (\cref{fig:kprofile_bare}) because the operand component is smaller (paired difference \rcPnOpMin{} to \rcPnOpMax{}, below zero in \rcPnOpNeg{} of \rcPnOpN{} conditions), not because the value component is larger (\rcPnValMin{} to \rcPnValMax{}; above zero in \rcPnValPos{}, below in \rcPnValNeg{}).
 So the readout gives no evidence of a successor computed at the definition beyond what association explains; a format the lenses cannot read is not excluded.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figs/kprofile_bare.pdf}
+\caption{Definition effect for the values $X{+}k$ around the answer (last quarter of layers, J-lens): successor definitions (solid, filled) versus identity control (dashed, hollow); colours and markers as in \cref{fig:route}. The control has the larger operand peak ($k={-1}$), while the value ($k=0$) is similar.}
+\label{fig:kprofile_bare}
+\end{figure}
 
 \paragraph{In the filler, a faint trace.}
 At the carriers the late-layer need effect is small but positive (CI above zero in \bareHolmSig{} of \bareNCells{} conditions after Holm correction; at most \bareNkZeroBound{} $z$), and smaller than that for the operand in \bareKzeroBelowOp{} of \bareNCells{}.
 It is not decodable: the needed value is top-ranked in at most \decBareCarTopMax{} of prompts (chance $1/12$ and $1/22$) and outscores the other value in \decBareCarPairMin{}--\decBareCarPairMax{}.
 Its definition effect lies below the identity control's for both value (\rcCarValMin{} to \rcCarValMax{}) and operand (\rcCarOpMin{} to \rcCarOpMax{}).
 A linear probe recovers which variable was asked from the mean carrier state (last quarter, at least \bareProbeLateMin{}; null at most \bareProbeNullMax{}), so the carriers encode the question, not the answer.
-The J-lens, which reads states through their effect on future outputs, differs from the logit lens there by at most \carJLmax{} $z$.
+The J-lens, which reads states through their effect on future outputs, differs from the logit lens there by at most \carJLmaxBare{} $z$.
 
 \begin{figure*}[t]
 \centering

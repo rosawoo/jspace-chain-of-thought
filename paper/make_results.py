@@ -271,6 +271,19 @@ def lens_agreement(avail):
                 dAB.append(float(np.abs(a - b).max()))
                 if seg == "cue_last":
                     rJL.append(float(np.corrcoef(j, g)[0, 1]))
+    rb, cb = [], []
+    for t, _, _ in MODELS:
+        for dm in DOMAINS:
+            f = R("results_v2", "bare", t, f"summary_{dm}.json")
+            g_ = _bare_gate(t, dm)
+            if not os.path.exists(f) or g_ is None or g_ <= CHANCE[dm] + GATE:
+                continue
+            S = json.load(open(f))
+            j, g = (np.array(S[f"{k}/cue_last/EMIT"]["0"]["layer"]) for k in ("zj", "zl"))
+            cj, cg = (np.array(S[f"{k}/carrier/EMIT"]["0"]["layer"]) for k in ("zj", "zl"))
+            rb.append(float(np.corrcoef(j, g)[0, 1])); cb.append(float(np.abs(cj - cg).max()))
+    if rb:
+        mac("rJLminBare", min(rb), "{:.2f}"); mac("carJLmaxBare", max(cb), "{:.3f}")
     if rJL:
         mac("rJLmin", min(rJL), "{:.3f}")
         mac("dJLmax", max(dJL))
@@ -1542,6 +1555,40 @@ def bench_results():
     mac("benchErr", f"$10^{{{int(np.ceil(np.log10(e)))}}}$", "{}")
 
 
+def fig_kprofile_bare():
+    """Late-layer J-lens definition effect D(k) for values X+k: successor definitions (solid) vs identity control
+    (dashed), at the post-operand token P_n and at the carriers (bare cue)."""
+    cells = []
+    for t, _, disp in MODELS:
+        for dm in DOMAINS:
+            g = _bare_gate(t, dm)
+            fb, fc = R("results_v2", "bare", t, f"defs_tokens_{dm}.json"), R("results_v2", "copy", t, f"defs_tokens_{dm}.json")
+            if g is None or g <= CHANCE[dm] + GATE or not (os.path.exists(fb) and os.path.exists(fc)):
+                continue
+            cells.append((t, disp, dm))
+    if not cells:
+        return
+    fig, axes = plt.subplots(1, 2, figsize=(3.25, 1.55))
+    for t, disp, dm in cells:
+        mk = "o" if dm == "months" else "s"
+        for run, ls, mfc in (("bare", "-", None), ("copy", "--", "white")):
+            B = json.load(open(R("results_v2", run, t, f"defs_tokens_{dm}.json")))
+            S = json.load(open(R("results_v2", run, t, f"summary_{dm}.json")))
+            ks = [-2, -1, 0, 1, 2]
+            y1 = [B["zj/Pn/D"][str(k)]["late"][0] for k in ks]
+            y2 = [S["zj/carrier/DEF"][str(k)]["late"][0] for k in ks]
+            for ax, y in ((axes[0], y1), (axes[1], y2)):
+                ax.plot(ks, y, ls, color=_mcol(t), lw=0.9, marker=mk, ms=2.5, mfc=mfc or _mcol(t))
+    for ax, title in zip(axes, ("post-operand $P_n$", "carriers")):
+        ax.axhline(0, color=INK2, lw=0.4); ax.set_title(title)
+        ax.set_xticks([-2, -1, 0, 1, 2]); ax.set_xticklabels(["$-2$", "$-1$\n(op.)", "$0$\n($X$)", "$1$", "$2$"])
+        ax.spines[["top", "right"]].set_visible(False)
+    axes[0].set_ylabel("$D(k)$, late ($z$)")
+    fig.tight_layout(w_pad=0.6)
+    fig.savefig(os.path.join(FIG, "kprofile_bare.pdf"), bbox_inches="tight")
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     head_checks()
     screen_table()
@@ -1568,6 +1615,7 @@ if __name__ == "__main__":
     fig_layers_split("bare", "need_layers_bare.pdf")
     fig_layers_split("main", "need_layers_std.pdf")
     fig_route()
+    fig_kprofile_bare()
     # every camelCase macro used in the text must be generated; missing ones are rendered as ?? and listed
     import re
     used = set()
