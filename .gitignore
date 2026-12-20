@@ -18,7 +18,7 @@ results/*.log
 results/gates/*.log
 NOTES.md
 report/report_iclr.pdf
-results_v2/main/*/probe.log
+results_v2/*/*/probe.log
 paper/*.aux
 paper/*.bbl
 paper/*.blg
