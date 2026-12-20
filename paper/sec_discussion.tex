@@ -1,19 +1,21 @@
 \section{Discussion and limitations}
 \label{sec:discussion}
 
-\paragraph{Just-in-time computation.}
+\paragraph{Where the hop happens.}
 Even when the question announces which value will be needed, small models do not compute it in advance in a form they later use.
-The value is assembled in a narrow band of late layers at the cue, which reads the question and the definitions directly (\cref{fig:layers,tab:bare}).
-The intervening states are not empty: they encode the question and lean towards the needed operand, and a small part of their need effect looks like the value itself.
-Our identity-definition control rules out simple spill-over from the written operand as the whole explanation, but it cannot tell whether this residue is a partial computation or a statistical association between the operand and its successor.
-Either way, the model does not rely on it.
-This is the economical strategy for a model that cannot know whether a cue will come, and it agrees with the failure of every model on a second silent hop: if the first hop is computed only at the output position, there is no earlier position at which a second hop could build on it.
+The answer cue selects an operand according to the question, reads that operand's own token, and produces its successor in the last quarter of the layers (\cref{tab:locate,fig:layers}).
+When the needed operand is hidden from the cue, the model does not fall back on a value stored elsewhere; it applies the step to the other operand.
+The positions that a lens would point to are not on this route.
+The token that ends the definition reads as the value mostly because the operand is associated with its successor, as the identity control shows, and blocking or overwriting it has almost no effect.
+The carriers hold a faint trace of the value beyond that control and encode which variable was asked, yet the relay test shows they pass neither on.
+Whether this trace is a partial computation or a statistical association we cannot tell; the model does not rely on it.
+Computing at the output is the economical strategy for a model that cannot know whether a cue will come.
 
 \paragraph{Implications for lens-based monitoring.}
-A monitor that reads intermediate positions would see, at best, a faint trace of the needed value, an order of magnitude weaker than at the output, under either lens.
-Such a trace is real but causally inert, so a lens signal before the output is not evidence that the model has computed, or will use, the value there; and the absence of a strong signal is weak evidence that the model will not produce it.
-Relay knockouts of the kind we use here are a cheap way to check whether lens-readable content is load-bearing.
-The J-lens is designed to surface content that matters for future outputs, yet it agrees with the logit lens to $r\ge\rJLmin{}$; in these models, its averaging over future positions reveals no held intermediate that the logit lens misses.
+Lens readouts at intermediate positions can show the very value a model will later produce while being causally irrelevant to producing it, and in our setting they do so for an uninteresting reason: the needed value is a frequent neighbour of the written operand.
+A value-like readout before the output is therefore not evidence that the model has computed, or will use, the value there.
+Two cheap checks guard against this reading: a control in which the same tokens appear but nothing needs to be computed, and a knockout or patch that tests whether the position is on the route to the output.
+The J-lens is designed to surface content that matters for future outputs, yet at the carriers and the cue it agrees with the logit lens to within \carJLmax{} standard units and $r\ge\rJLmin{}$; averaging over future positions does not, in these models, reveal a held intermediate that the logit lens misses, although it reads the written operand more strongly at the definition line.
 
 \paragraph{Limitations.}
 (i) \emph{Scale and task.}
@@ -23,12 +25,14 @@ Our paradigm and the restricted-row estimator are designed to make that test che
 (ii) \emph{Readout format.}
 Lens readouts only see a value in the unembedding's candidate basis.
 The relay knockout is format-agnostic, however: with the question and definitions out of the cue's reach, any usable information at the carriers, in whatever format, would have kept accuracy above chance.
+Conversely, the localisation shows which token the cue reads, not that nothing is computed there: the successor could be partly prepared at the operand token in a format the lens does not read.
 (iii) \emph{Analysis choices.}
 The pre-registered layer band ends before the depth at which the value appears even at the cue.
 We therefore also report every layer and the last quarter; for the main runs these, the probe, the late-layer profile and the question-use test are post hoc, as are the definition-token analyses added after an internal review.
 The deviations are listed in \cref{app:deviations}.
 (iv) \emph{Sample size.}
-We use 96 items per domain in the main runs and 64 in the follow-up (48 and 32 for patching), so the bounds are only as tight as the reported CIs.
+We use 96 items per domain in the main runs, 64 in the follow-up and 32 in the localisation (48 and 32 for patching), so the bounds are only as tight as the reported CIs.
 (v) \emph{Knockout.}
 Blocking attention changes the attention distribution of the cue tokens, not only the information they can reach.
-Blocking a different set of tokens, the carriers, changes accuracy by only \koCtrlDiffMin{} to \koCtrlDiffMax{}, so the mask does not by itself disable the computation, but it does not bound this effect for the question and definition lines.
+Two controls suggest that the mask does not by itself disable the computation: blocking the carriers changes accuracy by only \koCtrlDiffMin{} to \koCtrlDiffMax{}, and blocking everything in the question and definition lines except the needed definition leaves accuracy at \locKeepDnMin{}--\locKeepDnMax{}.
+They do not bound this effect for every blocked set.

@@ -61,19 +61,20 @@ Because the probe is already at \probeEarlyMin{}--\probeEarlyMax{} in the first 
 \label{fig:kprofile}
 \end{figure*}
 
-\paragraph{At its own definition, the value is already readable (post hoc).}
+\paragraph{At its own definition, the value is readable, but mostly by association (post hoc).}
 The carriers are not the only place to look.
-At the token right after the needed operand (the full stop in \texttt{\dots after March.}), late-layer readouts of the bare-cue runs show the value $X$ clearly (\cref{tab:defs}).
-Its definition effect there leans further towards the value, relative to the operand, than in the identity control in \pnRpos{} of \pnCells{} cells, consistent with the successor being computed in place as the definition is read.
-This content appears to be largely present whether or not the variable was asked: the need effect for the value at this token is at most \pnNDratioMax{} of its definition effect.
-The need effect itself (\pnNzeroMin{}--\pnNzeroMax{}, CI above zero in \pnNsig{} of \pnCells{} cells) is at least \pnOverCarMin{} times that at the carriers, but it is of similar size in the identity control (\pnCopyNzeroMin{}--\pnCopyNzeroMax{}), where nothing needs to be computed; it is therefore consistent with emphasis on the asked definition rather than need-driven computation.
+At the token right after the needed operand (the full stop in \texttt{\dots after March.}), late-layer readouts of the bare-cue runs show the value $X$ with a definition effect of \pnDzeroBareMin{}--\pnDzeroBareMax{} (\cref{tab:defs}).
+Most of this is association, not computation: in the identity control (\texttt{P is March.}), where the value is not the answer and nothing has to be computed, the same readout is \pnDzeroCopyMin{}--\pnDzeroCopyMax{}, as large or larger in \pnDzeroCopyHigher{} of \pnCells{} cells.
+Relative to the operand, the bare readout leans further towards the value than the control does in \pnRpos{} of \pnCells{} cells ($D(0)/D(-1)$), which leaves room for a component computed in place as the definition is read.
+The need effect for the value at this token (\pnNzeroMin{}--\pnNzeroMax{}, CI above zero in \pnNsig{} of \pnCells{} cells) is at least \pnOverCarMin{} times that at the carriers but of similar size in the identity control (\pnCopyNzeroMin{}--\pnCopyNzeroMax{}), so it is consistent with emphasis on the asked definition rather than need-driven computation.
+A monitor reading this position would thus see the needed value, for reasons largely unrelated to the computation.
 These analyses were added after an internal review of the collected data; the localisation test below was pre-registered in response.
 
 \begin{table}[t]
 \centering\scriptsize\setlength{\tabcolsep}{2.5pt}
 \input{tab_defs}
 \caption{Readouts at the token after the needed operand, last quarter of layers (J-lens, bare cue and identity control; item-bootstrap 95\% CIs).
-$N$: need effect for the value and the operand. $D(0)/D(-1)$: definition-effect profile, value relative to operand; last column: paired bootstrap difference, bare minus identity control.}
+$N$: need effect for the value and the operand. $D(0)$: definition effect for the value; $D(0)/D(-1)$: definition-effect profile, value relative to operand; last column: paired bootstrap difference of the profile, bare minus identity control.}
 \label{tab:defs}
 \end{table}
 
@@ -133,7 +134,7 @@ The knockout leaves the computation intact when the needed definition stays in v
 The operand token is necessary.
 Blocking it alone drops accuracy to \locKoOnMax{} or below, and the model then answers with the \emph{other} variable's value in \locKoOnOtherMin{}--\locKoOnOtherMax{} of prompts (without intervention, at most \locCleanOtherMax{}): the cue applies the step to whichever operand it can read.
 Patching the operand token alone from the counterfactual prompt switches \locSwOnMin{}--\locSwOnMax{} of correct answers to $X^\ast$, within \locOnDnDiffMax{} of patching the whole definition sentence, and with the operand as the only visible token of the question and definitions, accuracy is \locKeepOnMin{}--\locKeepOnMax{} (reading R2, above chance${}+0.20$, holds in \locRtwo{} of \locCells{} cells).
-The token after the operand, where the lenses read the value (\cref{tab:defs}), is not used.
+The token after the operand, where the lenses read value-like content (\cref{tab:defs}), is not used.
 Blocking it lowers accuracy by at most \locPnDropMax{}, with it as the only visible token accuracy is \locKeepPnMin{}--\locKeepPnMax{}, and patching it switches \locSwPnMax{} of correct answers (reading R1 holds in \locRone{} of \locCells{} cells; the largest mean change in $\log p(\text{answer})$ under either intervention is \locPnDlpMax{} nats).
 Nor does the operand token itself carry more successor content than when there is nothing to compute: its late-layer profile $D(0)/D(-1)$ exceeds that of the identity control, by a CI excluding zero, in only \onRpos{} of \pnCells{} cells, and falls below it in \onRneg{} (J-lens; a format the lens cannot read is not excluded).
 Blocking the other definition instead raises accuracy by \locDoGainMin{}--\locDoGainMax{}, so many errors come from interference between the two definitions.

@@ -137,6 +137,8 @@ def onset(S, key, thr=None):
 def main_results():
     avail = [(t, n, d) for t, n, d in MODELS if all(summ(t, dm) for dm in DOMAINS)]
     mac("nModels", str(len(avail)), "{}")
+    names = [d for _, _, d in avail]
+    mac("modelList", ", ".join(names[:-1]) + (" and " if len(names) > 1 else "") + names[-1] if names else "none")
     ci = lambda v, f="{:+.3f}": (f + " [" + f + ", " + f + "]").format(*v)
     tab = [r"\begin{tabular}{ll c cc c c c ccc}", r"\toprule",
            r" & & & \multicolumn{2}{c}{carriers, mid band (pre-reg.)} & carriers, late & cue `is' & & \multicolumn{3}{c}{patching: flip to donor}\\",
@@ -727,7 +729,7 @@ def carrier_patch_lp():
 def defs_tokens_table():
     """F1: readouts at the needed definition's post-operand token Pn (late layers), bare vs copy."""
     rows, nz, nsig, rd, rpos, ndr, cpn, ratio_car = [], [], 0, [], 0, [], [], []
-    on_rd = []
+    on_rd, dz_b, dz_c = [], [], []
     for t, _, disp in MODELS:
         for dm in DOMAINS:
             fb = R("results_v2", "bare", t, f"defs_tokens_{dm}.json")
@@ -765,8 +767,10 @@ def defs_tokens_table():
             dO = MO[:, 0] / MO[:, 1] - MO[:, 2] / MO[:, 3]
             on_rd.append((float(np.percentile(dO, 2.5)), float(np.percentile(dO, 97.5))))
             ndr.append(n0[0] / g(B, "zj/Pn/D", 0)["late"][0])
+            dz_b.append(g(B, "zj/Pn/D", 0)["late"][0]); dz_c.append(g(C, "zj/Pn/D", 0)["late"][0])
             c = lambda v, f="{:+.3f}": (f + " [" + f + ", " + f + "]").format(*v)
-            rows.append(" & ".join([disp, dm, c(n0), c(nm), c(c0), f"{r0[0] / r0[1]:.2f} / {r0[2] / r0[3]:.2f}",
+            rows.append(" & ".join([disp, dm, c(n0), c(nm), c(c0), f"{dz_b[-1]:.2f} / {dz_c[-1]:.2f}",
+                                    f"{r0[0] / r0[1]:.2f} / {r0[2] / r0[3]:.2f}",
                                     c(dd, "{:+.2f}")]) + r"\\")
     if not rows:
         return
@@ -777,13 +781,16 @@ def defs_tokens_table():
     mac("pnRpos", str(rpos), "{}")
     mac("pnNDratioMax", max(ndr), "{:.2f}")
     mac("pnOverCarMin", min(ratio_car), "{:.0f}")
+    mac("pnDzeroBareMin", min(dz_b)); mac("pnDzeroBareMax", max(dz_b))
+    mac("pnDzeroCopyMin", min(dz_c)); mac("pnDzeroCopyMax", max(dz_c))
+    mac("pnDzeroCopyHigher", str(sum(c_ >= b_ for b_, c_ in zip(dz_b, dz_c))), "{}")
     mac("onRpos", str(sum(lo > 0 for lo, _ in on_rd)), "{}")
     mac("onRneg", str(sum(hi < 0 for _, hi in on_rd)), "{}")
     mac("onRloMin", min(lo for lo, _ in on_rd)); mac("onRhiMax", max(hi for _, hi in on_rd))
-    lines = [r"\begin{tabular}{ll ccc c c}", r"\toprule",
-             r" & & \multicolumn{3}{c}{need effect $N$ at the post-operand token} & $D(0)/D(-1)$ & \\",
+    lines = [r"\begin{tabular}{ll ccc c c c}", r"\toprule",
+             r" & & \multicolumn{3}{c}{need effect $N$ at the post-operand token} & $D(0)$ & $D(0)/D(-1)$ & \\",
              r"\cmidrule(lr){3-5}",
-             r"model & dom. & bare, value & bare, operand & copy, value & bare / copy & bare$-$copy\\",
+             r"model & dom. & bare, value & bare, operand & copy, value & bare / copy & bare / copy & bare$-$copy\\",
              r"\midrule"] + rows + [r"\bottomrule", r"\end{tabular}"]
     open(R("paper", "tab_defs.tex"), "w").write("\n".join(lines) + "\n")
 
@@ -886,6 +893,7 @@ def locate_results():
     conds = ["clean", "ko_all", "ko_On", "ko_Pn", "ko_Do", "keep_On", "keep_Pn", "keep_Dn"]
     rows, keep_ok, r1, r2, cells = [], 0, 0, 0, 0
     pn_drop, pn_dlp, do_gain, on_vs_dn, on_other, clean_other = [], [], [], [], [], []
+    loc_models = set()
     acc_all = {c: [] for c in conds}
     sw = {k: [] for k in ("On", "Pn", "Dn")}
     for t, _, disp in MODELS:
@@ -905,6 +913,7 @@ def locate_results():
                 continue
             recs = jl(f)
             cells += 1
+            loc_models.add(t)
             acc = {c: float(np.mean([r[c]["top1"] == r["ans_tok"] for r in recs])) for c in conds}
             corr = [r for r in recs if r["clean"]["top1"] == r["ans_tok"]]
             s_ = {k: float(np.mean([r[f"patch_{k}_cf"]["top1"] == r["xs_tok"] for r in corr])) if corr else float("nan")
@@ -931,6 +940,7 @@ def locate_results():
     if not rows:
         return
     mac("locCells", str(cells), "{}")
+    mac("locModels", str(len(loc_models)), "{}")
     mac("locKeepOk", str(keep_ok), "{}"); mac("locRone", str(r1), "{}"); mac("locRtwo", str(r2), "{}")
     for c, nm in (("ko_On", "KoOn"), ("ko_Pn", "KoPn"), ("ko_Do", "KoDo"), ("keep_On", "KeepOn"),
                   ("keep_Pn", "KeepPn"), ("keep_Dn", "KeepDn"), ("clean", "Clean"), ("ko_all", "KoAll")):

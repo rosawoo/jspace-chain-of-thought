@@ -1,10 +1,10 @@
 \begin{abstract}
-When a question comes before the information needed to answer it, does a language model compute the answer as soon as it can and carry it forward, or only when it has to respond?
-We introduce a question-first paradigm with two symmetric variables and minimal within-item contrasts that test whether a needed but never-written value (e.g.\ \emph{the month after March}) is held in the residual stream while unrelated text is read, and whether it is used.
-We read these states with the logit lens and the Jacobian lens (J-lens), and give two exact tools for the latter: candidate-restricted lens rows that make fitting cheap, and an additive decomposition of the lens by source--target lag.
-In \nModels{} small open models from five families and two domains, the intervening positions encode which variable was asked and, in late layers, a small need effect that comes mostly from the operand, plus a faint trace of the value beyond what an identity-definition control explains.
-None of this is used.
-Overwriting these states with those of a counterfactual prompt switched none of \carCfNTotal{} correct answers, and when the answer cue cannot attend to the question and definitions, so that information must be relayed through the intervening positions, accuracy falls to chance, even when the question is needed to answer.
-The value first becomes readable at the answer cue, after about three quarters of the network's depth, and the J-lens finds nothing the logit lens misses.
-Small models thus compute silent one-hop answers just in time at the output position; what a lens reads at earlier positions can be a faint, causally inert echo.
+When a question comes before the information needed to answer it, where does a language model compute a needed value that it never writes down?
+We build a question-first paradigm (\texttt{Find P.}, then \texttt{P is the month after March. Q is \dots}, unrelated filler, and an answer cue) with two symmetric variables and within-item contrasts that isolate what was asked and what was defined.
+Lens readouts alone would suggest early computation.
+Late-layer readouts with the logit lens and the Jacobian lens (J-lens), for which we give exact candidate-restricted rows and an additive decomposition by lag, show the needed value at the end of its own definition (though about as strongly in an identity-definition control, where nothing is computed) and a faint value-like trace in the filler beyond that control.
+Causal tests place the computation elsewhere.
+In \nModels{} small open models, overwriting all filler states with those of a counterfactual prompt switched \carValidFlips{} of \carValidN{} correct answers in cells whose controls pass, and blocking the cue from the question and definitions drops accuracy to chance, even when the cue does not name the variable.
+A pre-registered localisation in \locModels{} models shows that the cue reads the needed operand token itself: blocking it makes the model answer with the other variable's value, and patching it moves the answer as much as patching the whole definition, while the token at which the lenses read value-like content can be blocked or overwritten with almost no effect.
+Small models thus compute the silent hop at the answer, from the operand; value-like lens readouts at earlier positions are real but are not what the model uses.
 \end{abstract}
