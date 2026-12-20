@@ -5,11 +5,10 @@ The logit lens asks which vocabulary tokens a hidden state directly encodes: it 
 The J-lens \citep{gurnee2026verbalizable} first maps the state through the average Jacobian from that layer and position to the final states at the same and all later positions, so it reads content by its average effect on present and future outputs.
 With $h_\ell[p]$ the residual stream after block $\ell$ at position $p$, $L$ blocks, and $\mathrm{head}(x)=W\,\mathrm{norm}(x)$,
 \begin{equation}
-J_\ell=\frac{1}{|S|}\sum_{p\in S}\;\sum_{t'\in S,\,t'\ge p}\frac{\partial h_L[t']}{\partial h_\ell[p]},\qquad
-\mathrm{lens}_\ell(h)=\mathrm{head}(J_\ell h),
+J_\ell=\frac{1}{|S|}\sum_{p\in S}\;\sum_{t'\in S,\,t'\ge p}\frac{\partial h_L[t']}{\partial h_\ell[p]},
 \label{eq:jlens}
 \end{equation}
-averaged over generic-text prompts ($S$: valid positions); the logit lens is $J_\ell=I$.
+averaged over generic-text prompts ($S$: valid positions), and reads $\mathrm{lens}_\ell(h)=\mathrm{head}(J_\ell h)$; the logit lens is $J_\ell=I$.
 We follow the reference implementation's settings and fit on $24$ FineWeb prompts \citep{penedo2024fineweb} (about $2.7$k source positions; split-half reliability in \cref{app:splithalf}).
 
 Because we only compare a small candidate set (12 months or 22 letters), we compute exact candidate rows $c_t^\top J_\ell$ with one backward pass per batch of dense cotangents $c_t=\gamma\odot w_t$ instead of the full $d\times d$ matrix; for an RMSNorm head these give the lens logits up to a positive factor shared by all tokens, so within-candidate $z$-scores are exact (\cref{app:restricted}).
