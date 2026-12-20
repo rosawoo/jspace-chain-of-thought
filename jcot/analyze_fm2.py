@@ -147,12 +147,18 @@ def analyze(run, domain, outs=("EMIT",), lenses=("zl", "zj"), segs=("carrier", "
     P = {}
     for p in patches:
         b = base[(p["i"], p["out"], p["need"])]
-        for src in ("other", "neither"):
+        for src in ("other", "neither", "head_other", "cueletter_other"):
             if src in p:
-                P.setdefault(f"{p['out']}/{src}", {"dlp": [], "dacc": []})
-                P[f"{p['out']}/{src}"]["dlp"].append(p[src]["lp_ans"] - b["lp_ans"])
-                P[f"{p['out']}/{src}"]["dacc"].append(int(p[src]["top1"] == b["ans_tok"]) - b["acc"])
-    res["patch"] = {k: dict(dlp=boot(v["dlp"]), dacc=boot(v["dacc"])) for k, v in P.items()}
+                e = P.setdefault(f"{p['out']}/{src}", {"dlp": [], "dacc": [], "other_top1": []})
+                e["dlp"].append(p[src]["lp_ans"] - b["lp_ans"])
+                e["dacc"].append(int(p[src]["top1"] == b["ans_tok"]) - b["acc"])
+                if "lp_other" in p[src]:
+                    o = base[(p["i"], p["out"], "Q" if p["need"] == "P" else "P")]
+                    e["other_top1"].append(int(p[src]["top1"] == o["ans_tok"]))
+    res["patch"] = {k: dict(dlp=boot(v["dlp"]), dacc=boot(v["dacc"]),
+                            flip_to_other=(float(np.mean(v["other_top1"])) if v["other_top1"] else None),
+                            n=len(v["dlp"]))
+                    for k, v in P.items()}
     return res
 
 
@@ -179,7 +185,7 @@ def main():
                 print("      k0/layer:", " ".join(f"{x:+.2f}" for x in ent[0]["layer"]))
         for k, v in res["patch"].items():
             print(f"  patch {k}: dlp={v['dlp'][0]:+.3f}[{v['dlp'][1]:+.3f},{v['dlp'][2]:+.3f}] "
-                  f"dacc={v['dacc'][0]:+.3f}[{v['dacc'][1]:+.3f},{v['dacc'][2]:+.3f}]")
+                  f"dacc={v['dacc'][0]:+.3f}[{v['dacc'][1]:+.3f},{v['dacc'][2]:+.3f}] flip->other={v['flip_to_other']} n={v['n']}")
 
 
 if __name__ == "__main__":

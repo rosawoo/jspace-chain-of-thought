@@ -123,6 +123,7 @@ def main():
                 labs = label_tokens(tok, prompt, T, args.d, out, False)
                 pos = [q for q in range(T) if labs[q] not in ("prefix", "head")]
                 car = [q for q in range(T) if labs[q] == "carrier"]
+                hdp = [q for q in range(T) if labs[q] == "head"]
                 cid = ids[0, car].tolist()
                 if car_ids is None:
                     car_ids = cid
@@ -164,20 +165,20 @@ def main():
                         else:
                             zj[l] = zA[l] = zB[l] = zl[l]
                     res_car = torch.stack([hs[l][car].float().mean(0) for l in range(L)]).half()
-                    res_last = torch.stack([hs[l][-1].float() for l in range(L)]).half()
+                    res_last = torch.stack([hs[l][-4:].float() for l in range(L)]).half()   # [L, 4, d]
                 store.append(dict(zl=zl.half(), zj=zj.half(), zA=zA.half(), zB=zB.half(),
                                   top10=top10.short() if top10.max() < 32767 else top10.int(),
                                   res_car=res_car, res_last=res_last))
                 if args.patch and out != "NEITHER":
                     acts[(out, need)] = {l: rec.activations[l].detach() for l in range(L)}
-                    cells[(out, need)] = (ids, car, ans_tok)
+                    cells[(out, need)] = (ids, car, ans_tok, hdp)
                 if args.patch and out == "NEITHER":
                     acts[("NEITHER", "-")] = {l: rec.activations[l].detach() for l in range(L)}
-                    cells[("NEITHER", "-")] = (ids, car, ans_tok)
+                    cells[("NEITHER", "-")] = (ids, car, ans_tok, hdp)
             if args.patch:
                 for out in [o for o in OUTPUTS if o in args.outputs.split(",")]:
                     for need in ("P", "Q"):
-                        ids, car, ans_tok = cells[(out, need)]
+                        ids, car, ans_tok, hdp = cells[(out, need)]
                         oth = "Q" if need == "P" else "P"
                         res = {}
                         for src_name, src_key in (("other", (out, oth)), ("neither", ("NEITHER", "-"))):
@@ -189,6 +190,20 @@ def main():
                             with torch.inference_mode(), patch_positions(lm.layers, src, car, scar):
                                 lg = hf(ids).logits[0, -1].float().log_softmax(-1)
                             res[src_name] = dict(lp_ans=float(lg[ans_tok]), top1=int(lg.argmax()))
+                        # positive control: patch the instruction line from the other-need prompt
+                        o_ids, _, o_ans, o_hdp = cells[(out, oth)]
+                        assert o_hdp == hdp
+                        with torch.inference_mode(), patch_positions(lm.layers, acts[(out, oth)], hdp):
+                            lg = hf(ids).logits[0, -1].float().log_softmax(-1)
+                        res["head_other"] = dict(lp_ans=float(lg[ans_tok]), top1=int(lg.argmax()),
+                                                 lp_other=float(lg[o_ans]))
+                        if out == "EMIT":
+                            # the need letter in the cue ("Answer: P is") sits at T-2
+                            assert tok.decode(ids[0, -2]).strip() == need
+                            with torch.inference_mode(), patch_positions(lm.layers, acts[(out, oth)], [ids.shape[1] - 2]):
+                                lg = hf(ids).logits[0, -1].float().log_softmax(-1)
+                            res["cueletter_other"] = dict(lp_ans=float(lg[ans_tok]), top1=int(lg.argmax()),
+                                                          lp_other=float(lg[o_ans]))
                         recs.append(dict(i=idx, domain=domain, out=out, need=need, kind="patch", **res))
             if idx % 8 == 0:
                 print(f"{domain} {idx}/{len(items)} {time.time()-t0:.0f}s", flush=True)
