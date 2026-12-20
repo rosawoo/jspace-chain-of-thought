@@ -1,0 +1,25 @@
+months 0/64 7s
+months 8/64 65s
+months 16/64 123s
+months 24/64 182s
+months 32/64 240s
+months 40/64 298s
+months 48/64 355s
+months 56/64 413s
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.984375, "lp_ans": -0.3866330285090953, "emitX": 0.0, "mass": 0.9818349992856383}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.96875, "lp_ans": -0.5026405632961541, "emitX": 0.0, "mass": 0.9798371102660894}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.3975657243281603, "emitX": null, "mass": 0.09471347353246529}
+letters 0/64 7s
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/jspace-chain-of-thought/jcot/run_fm2.py", line 280, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/jspace-chain-of-thought/jcot/run_fm2.py", line 130, in main
+    check_prompted(pc, cells=[("EMIT", "P"), ("EMIT", "Q")])   # leak checks on the cf prompts too
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jspace-chain-of-thought/jcot/fm2.py", line 384, in check_prompted
+    assert dom.values[b] not in words, (dom.values[b], out, need)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('P', 'EMIT', 'P')
