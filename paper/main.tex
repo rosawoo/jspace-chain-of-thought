@@ -1,19 +1,33 @@
-\documentclass[10pt,twocolumn]{article}
-% Placeholder layout; replaced by the official ICML style when available (see README in paper/).
-\usepackage[margin=0.75in]{geometry}
-\usepackage{times}
-\usepackage{amsmath,amssymb,booktabs,graphicx,xcolor,microtype}
-\usepackage[numbers,sort&compress]{natbib}
+\documentclass{article}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
 \usepackage{hyperref}
-\usepackage[capitalise,nameinlink]{cleveref}
+\newcommand{\theHalgorithm}{\arabic{algorithm}}
+\usepackage{icml2026}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{mathtools}
+\usepackage{xcolor}
+\usepackage[capitalize,noabbrev]{cleveref}
 \input{numbers}
 
-\title{Readable but Unused: Lens Signals of a Silent Hop\\Lie Off the Route to the Answer}
-\author{Anonymous}
-\date{}
+\icmltitlerunning{Readable but Unused: Lens Signals of a Silent Hop}
 
 \begin{document}
-\maketitle
+
+\twocolumn[
+  \icmltitle{Readable but Unused: Lens Signals of a Silent Hop\\Lie Off the Route to the Answer}
+  \begin{icmlauthorlist}
+    \icmlauthor{Anonymous Authors}{anon}
+  \end{icmlauthorlist}
+  \icmlaffiliation{anon}{Anonymous Institution}
+  \icmlcorrespondingauthor{Anonymous Authors}{anon@anon.org}
+  \icmlkeywords{interpretability, logit lens, Jacobian lens, latent reasoning, activation patching}
+  \vskip 0.3in
+]
+
+\printAffiliationsAndNotice{}
 
 \input{sec_abstract}
 \input{sec_intro}
@@ -23,9 +37,10 @@
 \input{sec_related}
 \input{sec_discussion}
 
-\bibliographystyle{plainnat}
 \bibliography{refs}
+\bibliographystyle{icml2026}
 
+\newpage
 \appendix
 \onecolumn
 \input{sec_appendix}

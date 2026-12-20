@@ -1069,6 +1069,50 @@ def relation_results():
     open(R("paper", "tab_relation.tex"), "w").write("\n".join(lines) + "\n")
 
 
+def need_results():
+    """Addendum v3.5: route of the asked variable to the cue when the question line is blocked (results_v2/need)."""
+    rows, n_cells, models = [], 0, set()
+    san = v1 = v2 = 0
+    vals = {k: [] for k in ("hq", "hqc", "mid", "C", "D", "Dn", "Do", "pC")}
+    for t, _, disp in MODELS:
+        for dm in DOMAINS:
+            f = R("results_v2", "need", t, f"{dm}.jsonl")
+            g = _bare_gate(t, dm)
+            if g is None or not os.path.exists(f) or g <= CHANCE[dm] + GATE:
+                continue
+            recs = jl(f)
+            n_cells += 1; models.add(t)
+            A = lambda c: float(np.mean([r[c]["top1"] == r["ans_tok"] for r in recs]))
+            base = [r for r in recs if r["ko_Hq"]["top1"] == r["ans_tok"]]
+            corr = [r for r in recs if r["clean"]["top1"] == r["ans_tok"]]
+            SW = lambda c, rr=base: float(np.mean([r[c]["top1"] == r["oth_tok"] for r in rr])) if rr else float("nan")
+            clean, hq = A("clean"), A("ko_Hq")
+            sw = {k: SW(f"koHq_patch_{k}") for k in ("mid", "C", "D", "Dn", "Do")}
+            ok = hq >= clean - 0.15 and sw["mid"] >= 0.50
+            san += ok; v1 += ok and sw["C"] >= 0.25; v2 += ok and sw["D"] >= 0.25
+            pc = SW("patch_C", corr)
+            for k, v in (("hq", hq - clean), ("hqc", A("ko_Hq_C") - clean), ("pC", pc)):
+                vals[k].append(v)
+            for k in sw:
+                vals[k].append(sw[k])
+            rows.append(" & ".join([disp, dm, str(len(recs)), f"{clean:.2f}", f"{hq:.2f}", f"{A('ko_Hq_C'):.2f}"]
+                                   + [f"{sw[k]:.2f}" for k in ("mid", "C", "D", "Dn", "Do")] + [f"{pc:.2f}"]) + r"\\")
+    if not rows:
+        return
+    mac("needCells", str(n_cells), "{}"); mac("needModelList", _names(models), "{}")
+    mac("needSanity", str(san), "{}"); mac("needVone", str(v1), "{}"); mac("needVtwo", str(v2), "{}")
+    for k, nm in (("hq", "HqDiff"), ("hqc", "HqCDiff")):
+        mac(f"need{nm}Min", min(vals[k]), "{:+.2f}"); mac(f"need{nm}Max", max(vals[k]), "{:+.2f}")
+    for k, nm in (("mid", "Mid"), ("C", "C"), ("D", "D"), ("Dn", "Dn"), ("Do", "Do"), ("pC", "PatchC")):
+        mac(f"needSw{nm}Min", min(vals[k])); mac(f"needSw{nm}Max", max(vals[k]))
+    lines = [r"\begin{tabular}{llc ccc ccccc c}", r"\toprule",
+             r" & & & & \multicolumn{2}{c}{cue blocked from} & \multicolumn{5}{c}{blocked from $H_q$; patched from \texttt{Find Q.}: $\to$ other} & \\",
+             r"\cmidrule(lr){5-6}\cmidrule(lr){7-11}",
+             r"model & dom. & $n$ & clean & $H_q$ & $H_q$+car. & all & car. & defs & $D_n$ & $D_o$ & car.\\", r"\midrule"] + rows + \
+            [r"\bottomrule", r"\end{tabular}"]
+    open(R("paper", "tab_need.tex"), "w").write("\n".join(lines) + "\n")
+
+
 if __name__ == "__main__":
     head_checks()
     screen_table()
@@ -1088,6 +1132,7 @@ if __name__ == "__main__":
     review_misc(avail)
     locate_results()
     relation_results()
+    need_results()
     # every camelCase macro used in the text must be generated; missing ones are rendered as ?? and listed
     import re
     used = set()
