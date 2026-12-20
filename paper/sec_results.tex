@@ -29,16 +29,16 @@ Patching: fraction of correctly answered prompts whose output switches to the do
 \label{tab:main}
 \end{table*}
 
-\paragraph{Carriers hold neither the need nor the value (H1, H2).}
-In every model and domain the carrier need effect and definition effect are indistinguishable from zero within the pre-registered margin: all band-averaged 95\% CIs lie within $\pm\carrierCIbound$, at most \ratioBoundPct\% of the peak need effect at the cue (\cref{tab:main,fig:layers}).
+\paragraph{Pre-registered band (H1, H2).}
+In every model and domain the carrier need and definition effects lie within the pre-registered margin: all band-averaged 95\% CIs lie within $\pm\carrierCIbound$, at most \ratioBoundPct\% of the peak need effect at the cue (\cref{tab:main,fig:layers}).
 This holds for the J-lens and the logit lens alike.
 In this band, however, the readout is insensitive even to content that is certainly present: the operand, which is written in the definition line, yields a definition effect of at most \opBandMax{} at the carriers.
 The band analysis therefore constrains little on its own, and the informative tests are the late layers and the patching below.
 
 \paragraph{The value appears only at the cue, late in depth (H4).}
-At the final cue position the need effect is zero through most of the network and then rises abruptly, reaching \cueMaxMin{}--\,$2$ standard units (\cref{fig:layers}).
-Its CI first excludes zero at relative depth \onsetMin{}--\onsetMax{}, and it exceeds $0.5$ from depth \onsetHalfMin{}--\onsetHalfMax{}.
-Because this onset falls after the pre-registered band, we also report the last quarter of layers (post hoc), where the carrier readout is sensitive: the operand gives a definition effect of \opLateMin{}--\opLateMax{} there.
+At the final cue position the need effect is near zero through most of the network and then rises abruptly, to a peak of at least \cueMaxMin{} (\cref{fig:layers}).
+Its per-layer CI first excludes zero at relative depth \onsetMin{}--\onsetMax{}, still inside the band, but the effect exceeds $0.5$ only from depth \onsetHalfMin{}--\onsetHalfMax{}, after it.
+Because the rise falls after the pre-registered band, we also report the last quarter of layers (post hoc), where the carrier readout is sensitive: the operand gives a definition effect of \opLateMin{}--\opLateMax{} there.
 The carrier need effect in these layers stays within $\pm\lateCarBound$, at most \lateRatioPct\% of the cue effect at the same layers.
 The cue positions before the last one (\texttt{:}, \texttt{P}) show the same late onset with smaller effects.
 
@@ -52,8 +52,8 @@ The cue positions before the last one (\texttt{:}, \texttt{P}) show the same lat
 \paragraph{What the carriers do contain: the operand and the question.}
 Late carrier states are not empty.
 Reading out the neighbours $X{+}k$ of the computed value separates operand from answer (\cref{fig:kprofile}): at the carriers the definition effect peaks at $k={-1}$, the \emph{operand} that is present in the text, in \carPeakOperand{} of \nCells{} model--domain cells, whereas at the cue it peaks at the computed value $k=0$ in \cuePeakValue{} of \nCells{}.
-The question is also represented: a linear probe recovers which variable was asked from the mean carrier state with cross-validated accuracy \probeMidMin{}--\probeMidMax{} in the middle band and at least \probeLateMin{} in the last quarter (95th percentile of a permutation null: \probeNullMax{}; exploratory).
-The models thus carry \emph{what} was asked and \emph{what} was given, but not the answer.
+The identity of the asked variable is also represented, possibly by copying of the letter token: a linear probe recovers it from the mean carrier state with cross-validated accuracy \probeMidMin{}--\probeMidMax{} in the middle band and at least \probeLateMin{} in the last quarter (95th percentile of a permutation null: \probeNullMax{}; exploratory).
+The carriers thus carry the asked letter and the operands; we find no evidence beyond operand spill-over that they carry the answer.
 
 \begin{figure*}[t]
 \centering

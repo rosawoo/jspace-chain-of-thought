@@ -138,6 +138,7 @@ def main_results():
            r"\midrule"]
     worst_hi, ratios, cuemax_all, late_hi, late_ratio, ons, ons_half = 0.0, [], [], 0.0, [], [], []
     op_band, op_late = [], []
+    late_pos, late_k0, late_km1, late_all_hi = [], [], [], 0.0
     for t, name, disp in avail:
         for dm in DOMAINS:
             S = summ(t, dm)
@@ -153,6 +154,11 @@ def main_results():
             worst_hi = max(worst_hi, hi)
             ratios.append(hi / cmax)
             late_hi = max(late_hi, max(abs(x) for x in lJ[1:]))
+            nm1 = ent(S, "zj/carrier/EMIT", -1)["late"]
+            late_pos.append(lJ[1] > 0 or lJ[2] < 0)
+            late_k0.append(lJ[0]); late_km1.append(nm1[0])
+            la = ent(S, "zj/carrier_all/EMIT")["late"]
+            late_all_hi = max(late_all_hi, max(abs(x) for x in la[1:]))
             op = ent(S, "zj/carrier/DEF", -1)                  # operand, present in the text: calibration
             op_band.append(op["band"][0])
             op_late.append(op["late"][0])
@@ -174,6 +180,11 @@ def main_results():
         mac("lateCarBound", late_hi, "{:.3f}")
         mac("lateRatioPct", 100 * max(late_ratio), "{:.1f}")
         mac("opBandMax", max(op_band), "{:.3f}")
+        mac("lateNsig", str(sum(late_pos)), "{}")
+        mac("lateNkZeroMax", max(late_k0), "{:.3f}")
+        mac("lateNkOpMin", min(late_km1), "{:.3f}")
+        mac("lateNkOpMax", max(late_km1), "{:.3f}")
+        mac("lateAllBound", late_all_hi, "{:.3f}")
         mac("opLateMin", min(op_late))
         mac("opLateMax", max(op_late))
         mac("onsetMin", min(ons))
