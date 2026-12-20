@@ -100,3 +100,30 @@ Committed before any v3.2 readout or patching result was inspected. Seen beforeh
 ## Robustness applied to all runs (v3 and v3.2)
 - Carrier effects with and without the top-10 position exclusion.
 - Exact (Clopper-Pearson) upper bounds for patch flip counts of 0.
+
+---
+
+# Addendum v3.3: where does the cue read from? (committed before any v3.3 run)
+
+**Motivation.** An internal review of the v3.2 results found, in data already collected but not inspected for this purpose, a need-dependent, value-like readout at the needed definition's own post-operand token (the `.` after `March`), late layers. The v3.2 knockout blocks the whole definition line, so it cannot tell whether the cue reads the operand and computes the value itself, or reads content placed at the post-operand token. Those definition-line readouts are reported as post hoc. This addendum adds a small causal localisation.
+
+**Design.**
+- `bare` style, test split, seed 0, generated with n=64 (so items match the v3.2 runs), first 32 items, both domains, `EMIT` only, both needs. Models: every model × domain that passed the v3.2 eligibility rule.
+- Token sets in the test block (by character offsets):
+  - `Hq`: question line.
+  - `Dn`: the needed variable's definition sentence; within it, `On` = operand token(s), `Pn` = tokens after the operand up to the end of the sentence, the rest = `P is the month after`.
+  - `Do`: the other variable's definition sentence.
+  - cue = all tokens after the carriers (as in v3.2).
+- Attention knockouts, at every layer, cue tokens blocked from:
+  - `ko_all`: Hq ∪ Dn ∪ Do (replicates v3.2 `ko`);
+  - `ko_On`, `ko_Pn`, `ko_Dn`, `ko_Do`: that set only;
+  - `keep_Pn`, `keep_On`, `keep_Dn`: Hq ∪ Dn ∪ Do except that set.
+- Patches (no mask), residual stream at every layer replaced at these positions by the operand-counterfactual prompt's (same tokens except the operand): `patch_Pn_cf`, `patch_On_cf`, `patch_Dn_cf`. Layer-0 keys/values at `On` keep the original embedding.
+
+**Measures.** Top-1 accuracy (all prompts); for patches, the fraction of clean-correct prompts whose top-1 becomes X*; Δlog p(answer) and Δlog p(X*) relative to clean; item bootstrap.
+
+**Pre-stated readings.**
+- **Sanity / positive control for the knockout:** `keep_Dn` accuracy ≥ clean accuracy − 0.15 (the knockout mechanism leaves the computation intact when the needed definition stays visible).
+- **R1 (read from the post-operand token):** `keep_Pn` accuracy > chance + 0.20 **and** `patch_Pn_cf` switches ≥ 25% of clean-correct prompts to X*.
+- **R2 (operand route):** `keep_On` accuracy > chance + 0.20.
+- Neither reading alone separates a value computed at `Pn` from operand information copied into `Pn`; for that we report, descriptively, the late-layer k-profile at `Pn` in bare vs copy runs.
