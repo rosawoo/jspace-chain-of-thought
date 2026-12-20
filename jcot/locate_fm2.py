@@ -27,7 +27,11 @@ def token_sets(tok, prompt, T, it, need, n_car):
     d0 = blk + len(lines[0]) + 1                       # start of the defs line
     dline = lines[1]
     oth = "Q" if need == "P" else "P"
-    sent = lambda v: f"{v} is the {dom.noun} after {dom.values[it.op[v]]}."
+    import jcot.fm2 as fm2
+    if fm2.STYLE == "copy":
+        sent = lambda v: f"{v} is {dom.values[it.op[v]]}."
+    else:
+        sent = lambda v: f"{v} is the {dom.noun} after {dom.values[it.op[v]]}."
     sn, so = sent(need), sent(oth)
     assert dline.count(sn) == 1 and dline.count(so) == 1, dline
     a_n = d0 + dline.index(sn)

@@ -1,0 +1,14 @@
+\begin{tabular}{lllccc}
+\toprule
+cue & model & dom. & $\Delta\log p(\text{answer})$ & $\Delta\log p(X^\ast)$ & controls pass\\
+\midrule
+standard & Qwen2.5-1.5B & months & -0.0020 [-0.0037, -0.0004] & +0.0055 [+0.0034, +0.0078] & yes\\
+standard & Qwen2.5-1.5B & letters & -0.0027 [-0.0064, +0.0000] & +0.0026 [-0.0036, +0.0091] & yes\\
+standard & SmolLM2-1.7B & months & -0.0086 [-0.0107, -0.0066] & +0.0097 [+0.0064, +0.0130] & no\\
+standard & SmolLM2-1.7B & letters & +0.0013 [-0.0012, +0.0037] & +0.0010 [-0.0034, +0.0053] & no\\
+bare & Qwen2.5-1.5B & months & -0.0030 [-0.0045, -0.0015] & +0.0050 [+0.0037, +0.0064] & no\\
+bare & Qwen2.5-1.5B & letters & +0.0003 [-0.0032, +0.0040] & +0.0038 [-0.0005, +0.0083] & yes\\
+bare & SmolLM2-1.7B & months & -0.0125 [-0.0161, -0.0096] & +0.0158 [+0.0112, +0.0222] & yes\\
+bare & SmolLM2-1.7B & letters & +0.0012 [-0.0021, +0.0044] & -0.0020 [-0.0061, +0.0022] & no\\
+\bottomrule
+\end{tabular}

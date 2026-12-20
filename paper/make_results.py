@@ -640,6 +640,270 @@ def head_checks():
         mac("checkHeadMaxBf", bound(max(vals["bfloat16"])))
 
 
+# ------------------------------------------------------------------ analyses added after review 2 (post hoc)
+def _rv(dm):
+    import sys
+    sys.path.insert(0, ROOT)
+    from jcot.fm2 import DOMAINS as D_, readout_values
+    return readout_values(D_[dm])
+
+
+def _item_boot(per_item, n=4000, seed=0):
+    x = np.array(list(per_item.values()), float)
+    rng = np.random.default_rng(seed)
+    m = x[rng.integers(0, len(x), (n, len(x)))].mean(1)
+    return float(x.mean()), float(np.percentile(m, 2.5)), float(np.percentile(m, 97.5))
+
+
+def carrier_patch_lp():
+    """F2: per-cell change in log p(answer) and log p(X*) when carriers come from the cf prompt."""
+    sig_ans, sig_xs, max_ans, max_xs, rows = 0, 0, 0.0, 0.0, []
+    valid_k, valid_n = 0, 0
+    for run in ("main", "bare"):
+        for t, _, disp in MODELS:
+            for dm in DOMAINS:
+                f = R("results_v2", run, t, f"{dm}.jsonl")
+                sp = R("results_v2", run, t, f"summary_{dm}.json")
+                if not (os.path.exists(f) and os.path.exists(sp)):
+                    continue
+                S = json.load(open(sp))
+                b = S["behaviour"]
+                if 0.5 * (b["EMIT/P"]["acc"] + b["EMIT/Q"]["acc"]) <= CHANCE[dm] + GATE:
+                    continue
+                rv = _rv(dm)
+                recs = jl(f)
+                base = {(r["i"], r["out"], r["need"]): r for r in recs if r.get("kind") != "patch"}
+                da, dx = {}, {}
+                for r in recs:
+                    if r.get("kind") != "patch" or r["out"] != "EMIT" or "carrier_cf" not in r:
+                        continue
+                    b0 = base[(r["i"], "EMIT", r["need"])]
+                    cf = base[(r["i"], "EMIT_CF", r["need"])]
+                    j = rv.index(cf["ans"])
+                    lx0 = b0["cand_lp"][j] + np.log(b0["mass"])
+                    da.setdefault(r["i"], []).append(r["carrier_cf"]["lp_ans"] - b0["lp_ans"])
+                    dx.setdefault(r["i"], []).append(r["carrier_cf"]["lp_other"] - lx0)
+                ca = _item_boot({k: np.mean(v) for k, v in da.items()})
+                cx = _item_boot({k: np.mean(v) for k, v in dx.items()})
+                sig_ans += (ca[1] > 0 or ca[2] < 0); sig_xs += (cx[1] > 0 or cx[2] < 0)
+                max_ans = max(max_ans, abs(ca[0])); max_xs = max(max_xs, cx[0])
+                P = S["patch"]
+                ctrl = P["EMIT/defs_cf"]["flip_correct"] >= 0.5 and (
+                    run == "bare" or P["EMIT/cueletter_other"]["flip_correct"] >= 0.5)
+                pc = P["EMIT/carrier_cf"]
+                if ctrl:
+                    valid_k += int(round(pc["flip_correct"] * pc["n_correct"])); valid_n += pc["n_correct"]
+                c = lambda v: f"{v[0]:+.4f} [{v[1]:+.4f}, {v[2]:+.4f}]"
+                rows.append(" & ".join([{"main": "standard", "bare": "bare"}[run], disp, dm, c(ca), c(cx),
+                                        "yes" if ctrl else "no"]) + r"\\")
+    if not rows:
+        return
+    from scipy.stats import beta
+    n_cells = len(rows)
+    mac("carLpCells", str(n_cells), "{}")
+    mac("carLpSigAns", str(sig_ans), "{}"); mac("carLpSigXs", str(sig_xs), "{}")
+    mac("carLpMaxAns", max_ans, "{:.3f}"); mac("carLpMaxXs", max_xs, "{:.3f}")
+    mac("carValidFlips", str(valid_k), "{}"); mac("carValidN", str(valid_n), "{}")
+    mac("carValidUpper", 100 * float(beta.ppf(0.95, valid_k + 1, valid_n - valid_k)), "{:.1f}")
+    lines = [r"\begin{tabular}{lllccc}", r"\toprule",
+             r"cue & model & dom. & $\Delta\log p(\text{answer})$ & $\Delta\log p(X^\ast)$ & controls pass\\",
+             r"\midrule"] + rows + [r"\bottomrule", r"\end{tabular}"]
+    open(R("paper", "tab_carlp.tex"), "w").write("\n".join(lines) + "\n")
+
+
+def defs_tokens_table():
+    """F1: readouts at the needed definition's post-operand token Pn (late layers), bare vs copy."""
+    rows, nz, nsig, rd, rpos, ndr, cpn, ratio_car = [], [], 0, [], 0, [], [], []
+    for t, _, disp in MODELS:
+        for dm in DOMAINS:
+            fb = R("results_v2", "bare", t, f"defs_tokens_{dm}.json")
+            fc = R("results_v2", "copy", t, f"defs_tokens_{dm}.json")
+            sb = R("results_v2", "bare", t, f"summary_{dm}.json")
+            if not (os.path.exists(fb) and os.path.exists(fc) and os.path.exists(sb)):
+                continue
+            Sb = json.load(open(sb))
+            b = Sb["behaviour"]
+            if 0.5 * (b["EMIT/P"]["acc"] + b["EMIT/Q"]["acc"]) <= CHANCE[dm] + GATE:
+                continue
+            B, C = json.load(open(fb)), json.load(open(fc))
+            g = lambda X, key, k: X[key][str(k)]
+            n0, nm = g(B, "zj/Pn/N", 0)["late"], g(B, "zj/Pn/N", -1)["late"]
+            c0 = g(C, "zj/Pn/N", 0)["late"]
+            nz.append(n0[0]); nsig += n0[1] > 0; cpn.append(c0[0])
+            car0 = ent(Sb, "zj/carrier/EMIT", 0)["late"][0]
+            ratio_car.append(n0[0] / car0 if car0 > 0 else np.inf)
+            # D-profile ratio D(0)/D(-1) at Pn, bare vs copy, paired item bootstrap
+            it = lambda X, k: {a: v for a, v in g(X, "zj/Pn/D", k)["items"]}
+            b0, bm, q0, qm = it(B, 0), it(B, -1), it(C, 0), it(C, -1)
+            ids = sorted(set(b0) & set(bm) & set(q0) & set(qm))
+            A = np.array([[b0[i], bm[i], q0[i], qm[i]] for i in ids])
+            M = A[np.random.default_rng(0).integers(0, len(ids), (4000, len(ids)))].mean(1)
+            d = M[:, 0] / M[:, 1] - M[:, 2] / M[:, 3]
+            r0 = A.mean(0)
+            dd = (float(r0[0] / r0[1] - r0[2] / r0[3]), float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5)))
+            rd.append(dd); rpos += dd[1] > 0
+            ndr.append(n0[0] / g(B, "zj/Pn/D", 0)["late"][0])
+            c = lambda v, f="{:+.3f}": (f + " [" + f + ", " + f + "]").format(*v)
+            rows.append(" & ".join([disp, dm, c(n0), c(nm), c(c0), f"{r0[0] / r0[1]:.2f} / {r0[2] / r0[3]:.2f}",
+                                    c(dd, "{:+.2f}")]) + r"\\")
+    if not rows:
+        return
+    mac("pnCells", str(len(rows)), "{}")
+    mac("pnNzeroMin", min(nz), "{:.3f}"); mac("pnNzeroMax", max(nz), "{:.3f}")
+    mac("pnNsig", str(nsig), "{}")
+    mac("pnCopyNzeroMin", min(cpn), "{:.3f}"); mac("pnCopyNzeroMax", max(cpn), "{:.3f}")
+    mac("pnRpos", str(rpos), "{}")
+    mac("pnNDratioMax", max(ndr), "{:.2f}")
+    mac("pnOverCarMin", min(ratio_car), "{:.0f}")
+    lines = [r"\begin{tabular}{ll ccc c c}", r"\toprule",
+             r" & & \multicolumn{3}{c}{need effect $N$ at the post-operand token} & $D(0)/D(-1)$ & \\",
+             r"\cmidrule(lr){3-5}",
+             r"model & dom. & bare, value & bare, operand & copy, value & bare / copy & bare$-$copy\\",
+             r"\midrule"] + rows + [r"\bottomrule", r"\end{tabular}"]
+    open(R("paper", "tab_defs.tex"), "w").write("\n".join(lines) + "\n")
+
+
+def review_misc(avail):
+    """M2, M5c, M7, minor items: paired value-vs-operand need effects, need-profile bare vs copy,
+    KO margins, carrier-only J-vs-logit bound, definition-line lens sensitivity, probe early layers."""
+    # paired N(0) - N(-1) at the carriers, late layers (main and bare)
+    below, cells = 0, 0
+    for run in ("main", "bare"):
+        for t, _, _ in MODELS:
+            for dm in DOMAINS:
+                p = R("results_v2", run, t, f"summary_{dm}.json")
+                if not os.path.exists(p):
+                    continue
+                S = json.load(open(p))
+                b = S["behaviour"]
+                if 0.5 * (b["EMIT/P"]["acc"] + b["EMIT/Q"]["acc"]) <= CHANCE[dm] + GATE:
+                    continue
+                a = {i: v for i, v in ent(S, "zj/carrier/EMIT", 0)["late_items"]}
+                m = {i: v for i, v in ent(S, "zj/carrier/EMIT", -1)["late_items"]}
+                d = _item_boot({i: a[i] - m[i] for i in a if i in m})
+                below += d[2] < 0; cells += 1
+    if cells:
+        mac("pairedBelow", str(below), "{}"); mac("pairedCells", str(cells), "{}")
+    # need-profile R^N = N(0)/N(-1) at the carriers, bare vs copy
+    rn_pos, rn_cells = 0, 0
+    for t, _, _ in MODELS:
+        for dm in DOMAINS:
+            pb, pc = R("results_v2", "bare", t, f"summary_{dm}.json"), R("results_v2", "copy", t, f"summary_{dm}.json")
+            if not (os.path.exists(pb) and os.path.exists(pc)):
+                continue
+            B, C = json.load(open(pb)), json.load(open(pc))
+            b = B["behaviour"]
+            if 0.5 * (b["EMIT/P"]["acc"] + b["EMIT/Q"]["acc"]) <= CHANCE[dm] + GATE:
+                continue
+            it = lambda S, k: {i: v for i, v in ent(S, "zj/carrier/EMIT", k)["late_items"]}
+            b0, bm, c0, cm = it(B, 0), it(B, -1), it(C, 0), it(C, -1)
+            ids = sorted(set(b0) & set(bm) & set(c0) & set(cm))
+            A = np.array([[b0[i], bm[i], c0[i], cm[i]] for i in ids])
+            M = A[np.random.default_rng(0).integers(0, len(ids), (4000, len(ids)))].mean(1)
+            d = M[:, 0] / M[:, 1] - M[:, 2] / M[:, 3]
+            rn_pos += np.percentile(d, 2.5) > 0; rn_cells += 1
+    if rn_cells:
+        mac("needProfilePos", str(rn_pos), "{}")
+    # KO: margin p(answer) - p(other variable's value), clean vs knockout (bare runs, patched items)
+    mk, mc, dko = [], [], []
+    for t, _, _ in MODELS:
+        for dm in DOMAINS:
+            f = R("results_v2", "bare", t, f"{dm}.jsonl")
+            if not os.path.exists(f):
+                continue
+            rv = _rv(dm)
+            recs = jl(f)
+            base = {(r["i"], r["need"]): r for r in recs if r.get("kind") != "patch" and r["out"] == "EMIT"}
+            pr = [r for r in recs if r.get("kind") == "patch" and "ko" in r]
+            if not pr:
+                continue
+            ko, cl, kc = [], [], []
+            for r in pr:
+                b0 = base[(r["i"], r["need"])]
+                xo = b0["xQ"] if r["need"] == "P" else b0["xP"]
+                po = np.exp(b0["cand_lp"][rv.index(xo)]) * b0["mass"]
+                cl.append(np.exp(b0["lp_ans"]) - po)
+                ko.append(np.exp(r["ko"]["lp_ans"]) - np.exp(r["ko"]["lp_other"]))
+                kc.append(int(r["ko_ctrl"]["top1"] == b0["ans_tok"]) - b0["acc"])
+            mk.append(float(np.mean(ko))); mc.append(float(np.mean(cl))); dko.append(float(np.mean(kc)))
+    if mk:
+        mac("koMarginMax", max(abs(x) for x in mk), "{:.4f}")
+        mac("cleanMarginMin", min(mc))
+        mac("koCtrlDiffMin", min(dko), "{:+.2f}"); mac("koCtrlDiffMax", max(dko), "{:+.2f}")
+    # lens: carrier-only |J - logit| for N(k=0), and definition-line operand D(-1), middle band
+    carJL, opJ, opL = [], [], []
+    for t, _, _ in avail:
+        for dm in DOMAINS:
+            S = summ(t, dm)
+            j = np.array(ent(S, "zj/carrier/EMIT")["layer"]); g = np.array(ent(S, "zl/carrier/EMIT")["layer"])
+            carJL.append(float(np.abs(j - g).max()))
+            opJ.append(ent(S, "zj/defs/DEF", -1)["band"][0]); opL.append(ent(S, "zl/defs/DEF", -1)["band"][0])
+    if carJL:
+        mac("carJLmax", max(carJL), "{:.3f}")
+        mac("defsOpJmin", min(opJ)); mac("defsOpJmax", max(opJ))
+        mac("defsOpLmin", min(opL)); mac("defsOpLmax", max(opL))
+        mac("defsOpRatioMin", min(a / b for a, b in zip(opJ, opL)), "{:.1f}")
+        mac("defsOpRatioMax", max(a / b for a, b in zip(opJ, opL)), "{:.1f}")
+    # probe: early layers [0, L/4)
+    early = []
+    for t, _, _ in avail:
+        for dm in DOMAINS:
+            p = R("results_v2", "main", t, f"probe_need_{dm}.json")
+            if os.path.exists(p):
+                a = np.array(json.load(open(p))["acc"])
+                early.append(a[: len(a) // 4].mean())
+    if early:
+        mac("probeEarlyMin", min(early)); mac("probeEarlyMax", max(early))
+
+
+def locate_results():
+    """Addendum v3.3: which tokens of the needed definition does the cue read? (results_v2/locate)"""
+    conds = ["clean", "ko_all", "ko_On", "ko_Pn", "ko_Do", "keep_On", "keep_Pn", "keep_Dn"]
+    rows, keep_ok, r1, r2, cells = [], 0, 0, 0, 0
+    acc_all = {c: [] for c in conds}
+    sw = {k: [] for k in ("On", "Pn", "Dn")}
+    for t, _, disp in MODELS:
+        for dm in DOMAINS:
+            f = R("results_v2", "locate", t, f"{dm}.jsonl")
+            sb = R("results_v2", "bare", t, f"summary_{dm}.json")
+            if not (os.path.exists(f) and os.path.exists(sb)):
+                continue
+            b = json.load(open(sb))["behaviour"]
+            if 0.5 * (b["EMIT/P"]["acc"] + b["EMIT/Q"]["acc"]) <= CHANCE[dm] + GATE:
+                continue
+            recs = jl(f)
+            cells += 1
+            acc = {c: float(np.mean([r[c]["top1"] == r["ans_tok"] for r in recs])) for c in conds}
+            corr = [r for r in recs if r["clean"]["top1"] == r["ans_tok"]]
+            s_ = {k: float(np.mean([r[f"patch_{k}_cf"]["top1"] == r["xs_tok"] for r in corr])) if corr else float("nan")
+                  for k in sw}
+            for c in conds:
+                acc_all[c].append(acc[c])
+            for k in sw:
+                sw[k].append(s_[k])
+            ch = CHANCE[dm]
+            keep_ok += acc["keep_Dn"] >= acc["clean"] - 0.15
+            r1 += acc["keep_Pn"] > ch + GATE and s_["Pn"] >= 0.25
+            r2 += acc["keep_On"] > ch + GATE
+            rows.append(" & ".join([disp, dm, str(len(recs))] + [f"{acc[c]:.2f}" for c in conds]
+                                   + [f"{s_[k]:.2f}" for k in ("On", "Pn", "Dn")]) + r"\\")
+    if not rows:
+        return
+    mac("locCells", str(cells), "{}")
+    mac("locKeepOk", str(keep_ok), "{}"); mac("locRone", str(r1), "{}"); mac("locRtwo", str(r2), "{}")
+    for c, nm in (("ko_On", "KoOn"), ("ko_Pn", "KoPn"), ("ko_Do", "KoDo"), ("keep_On", "KeepOn"),
+                  ("keep_Pn", "KeepPn"), ("keep_Dn", "KeepDn"), ("clean", "Clean"), ("ko_all", "KoAll")):
+        mac(f"loc{nm}Min", min(acc_all[c])); mac(f"loc{nm}Max", max(acc_all[c]))
+    for k in sw:
+        mac(f"locSw{k}Min", min(sw[k])); mac(f"locSw{k}Max", max(sw[k]))
+    head = (r"model & dom. & $n$ & clean & all & $O_n$ & $P_n$ & $D_o$ & $O_n$ & $P_n$ & $D_n$ & $O_n$ & $P_n$ & $D_n$\\")
+    lines = [r"\begin{tabular}{llc c cccc ccc ccc}", r"\toprule",
+             r" & & & & \multicolumn{4}{c}{cue blocked from} & \multicolumn{3}{c}{cue sees only (of Q + defs)} & \multicolumn{3}{c}{patched from cf: $\to X^\ast$}\\",
+             r"\cmidrule(lr){5-8}\cmidrule(lr){9-11}\cmidrule(lr){12-14}", head, r"\midrule"] + rows + \
+            [r"\bottomrule", r"\end{tabular}"]
+    open(R("paper", "tab_locate.tex"), "w").write("\n".join(lines) + "\n")
+
+
 if __name__ == "__main__":
     head_checks()
     screen_table()
@@ -654,6 +918,10 @@ if __name__ == "__main__":
     probe_results(avail)
     patch_numbers(avail)
     lag_results()
+    carrier_patch_lp()
+    defs_tokens_table()
+    review_misc(avail)
+    locate_results()
     # every camelCase macro used in the text must be generated; missing ones are rendered as ?? and listed
     import re
     used = set()
