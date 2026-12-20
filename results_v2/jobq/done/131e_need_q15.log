@@ -5,3 +5,8 @@ months 12/32 894s skipped={}
 months 16/32 1165s skipped={}
 months 20/32 1759s skipped={}
 months 24/32 3568s skipped={}
+months 28/32 4548s skipped={}
+{"domain": "months", "n": 64, "skipped": {}, "clean": [0.5, 0.188], "full_mask": [0.5, 0.188], "ko_Hq": [0.484, 0.203], "ko_Hq_other": [0.203, 0.484], "ko_Hq_C": [0.656, 0.266], "koHq_patch_C": [0.5, 0.219, 0.0], "koHq_patch_D": [0.219, 0.5, 0.29], "koHq_patch_Dn": [0.391, 0.266, 0.097], "koHq_patch_Do": [0.359, 0.391, 0.161], "koHq_patch_mid": [0.203, 0.484, 0.258], "patch_C": [0.484, 0.203]}
+letters 0/32 285s skipped={}
+letters 4/32 1245s skipped={}
+letters 8/32 1647s skipped={}

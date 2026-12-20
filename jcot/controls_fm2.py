@@ -37,7 +37,7 @@ def cue_attention_mass(hf, ids, cue):
         with torch.inference_mode():
             out = hf(ids, output_attentions=True)
         A = torch.stack([a[0].float() for a in out.attentions])     # [L, H, T, T]
-        return A[:, :, cue, :].mean((0, 1, 2))                       # [T]
+        return A[:, :, cue, :].mean((0, 1, 2)), out.logits[0, -1]    # [T], eager logits (for a check)
     finally:
         hf.set_attn_implementation(prev)
 
@@ -98,7 +98,7 @@ def main():
                 qd = set(S["Hq"]) | set(S["D"]) | set(S["cue"])
                 outside = [q for q in range(1, T) if q not in qd]
                 k = len(S["On"])
-                mass = cue_attention_mass(hf, ids, S["cue"])
+                mass, eager_lg = cue_attention_mass(hf, ids, S["cue"])
                 m_on = float(mass[S["On"]].mean())
                 S["Amatch"] = sorted(outside, key=lambda q: abs(float(mass[q]) - m_on))[:k]
                 rng = random.Random(f"ctrl-{domain}-{idx}-{need}")
@@ -124,25 +124,77 @@ def main():
                     if extra is not None:
                         r[nm]["lp_x2"] = float(lg[extra])
 
+                # Every knockout only changes what the cue tokens attend to, so all positions before the cue are
+                # identical across conditions: run the prefix once and re-run only the cue tokens with a cached
+                # prefix (exactly equivalent up to floating point; checked below on every prompt and, for the
+                # first prompt of each domain, against full forward passes).
+                c0 = min(S["cue"])
+                assert S["cue"] == list(range(c0, T))
                 with torch.inference_mode():
-                    rec_("clean", hf(ids).logits[0, -1])
-                    rec_("full_mask", hf(ids, attention_mask=base).logits[0, -1])
+                    cache0 = hf(ids[:, :c0], use_cache=True).past_key_values
+
+                def suf_batch(conds, cache=cache0, s=c0, max_b=24):
+                    """conds: list of (name, block_positions or None, active layer set or None=all).
+                    Each condition runs as one batch element; its knockout mask applies in its active layers and the
+                    plain causal mask elsewhere.  The cached prefix is shared (exactly equivalent to separate runs)."""
+                    out = {}
+                    q = T - s
+                    bs = base[:, :, s:, :]
+                    for k0 in range(0, len(conds), max_b):
+                        chunk = conds[k0:k0 + max_b]
+                        B = len(chunk)
+                        mks = [mask(blk)[:, :, s:, :] if blk is not None else bs for _, blk, _ in chunk]
+                        per = [torch.cat([m if (act is None or l in act) else bs for m, (_, _, act) in zip(mks, chunk)], 0)
+                               for l in range(L)]
+                        hs = [layer.register_forward_pre_hook(
+                            lambda mod, a_, kw, l=l: (a_, {**kw, "attention_mask": per[l]}), with_kwargs=True)
+                            for l, layer in enumerate(lm.layers)]
+                        try:
+                            if B > 1:
+                                cache.batch_repeat_interleave(B)
+                            lg = hf(ids[:, s:].expand(B, -1), past_key_values=cache, use_cache=True,
+                                    attention_mask=torch.cat([bs] * B, 0)).logits[:, -1]
+                        finally:
+                            for h in hs:
+                                h.remove()
+                            cache.crop(-q)
+                            if B > 1:
+                                cache.batch_select_indices(torch.tensor([0]))
+                        for (nm, _, _), row in zip(chunk, lg):
+                            out[nm] = row
+                    return out
+
+                with torch.inference_mode():
+                    conds = [("clean", None, None), ("full_mask", None, set())]
                     if "A" in parts:
-                        for nm in ("On", "Oo", "Nn", "Vn", "Amatch", "Rand0", "Rand1", "Rand2"):
-                            rec_(f"ko_{nm}", hf(ids, attention_mask=mask(S[nm])).logits[0, -1])
+                        conds += [(f"ko_{nm}", S[nm], None)
+                                  for nm in ("On", "Oo", "Nn", "Vn", "Amatch", "Rand0", "Rand1", "Rand2")]
                     if "B" in parts:
-                        base_proc = capture_masks(hf, lm.layers, ids, base)
                         for nm in ("On", "Pn", "Oo", "car"):
-                            mS = mask(S[nm])
-                            for b in range(8):
-                                with LayerMask(lm.layers, base_proc, set(range(bins[b], bins[b + 1]))):
-                                    rec_(f"bin_{nm}_{b}", hf(ids, attention_mask=mS).logits[0, -1])
+                            for b_ in range(8):
+                                conds.append((f"bin_{nm}_{b_}", S[nm], set(range(bins[b_], bins[b_ + 1]))))
                                 if nm in ("On", "Pn"):
-                                    with LayerMask(lm.layers, base_proc, set(range(bins[b], L))):
-                                        rec_(f"ge_{nm}_{b}", hf(ids, attention_mask=mS).logits[0, -1])
-                        for c in cuts:
-                            with LayerMask(lm.layers, base_proc, set(range(0, c))):
-                                rec_(f"lt_On_{c}", hf(ids, attention_mask=mask(S["On"])).logits[0, -1])
+                                    conds.append((f"ge_{nm}_{b_}", S[nm], set(range(bins[b_], L))))
+                        conds += [(f"lt_On_{c}", S["On"], set(range(0, c))) for c in cuts]
+                    res = suf_batch(conds)
+                    for nm, _, _ in conds:
+                        rec_(nm, res[nm])
+                    lg_clean = res["clean"]
+                    assert abs(float(eager_lg.float().log_softmax(-1)[ans_tok]) - r["clean"]["lp_ans"]) < TOL
+                    if not recs:      # first prompt of the domain: batched cached passes vs full forward passes
+                        full = hf(ids).logits[0, -1].float().log_softmax(-1)
+                        assert abs(float(full[ans_tok]) - r["clean"]["lp_ans"]) < TOL
+                        if "A" in parts:
+                            full = hf(ids, attention_mask=mask(S["On"])).logits[0, -1].float().log_softmax(-1)
+                            assert abs(float(full[ans_tok]) - r["ko_On"]["lp_ans"]) < TOL
+                        if "B" in parts:
+                            bp_full = capture_masks(hf, lm.layers, ids, base)
+                            with LayerMask(lm.layers, bp_full, set(range(bins[6], L))):
+                                full = hf(ids, attention_mask=mask(S["On"])).logits[0, -1].float().log_softmax(-1)
+                            assert abs(float(full[ans_tok]) - r["ge_On_6"]["lp_ans"]) < TOL
+                            with LayerMask(lm.layers, bp_full, set(range(bins[2], bins[3]))):
+                                full = hf(ids, attention_mask=mask(S["car"])).logits[0, -1].float().log_softmax(-1)
+                            assert abs(float(full[ans_tok]) - r["bin_car_2"]["lp_ans"]) < TOL
                 if "C" in parts and args.rel and (args.rel_domains is None or domain in args.rel_domains.split(",")):
                     fm2.REL = RELS[args.rel]
                     good = valid(p, need)
@@ -151,8 +203,6 @@ def main():
                     fm2.REL = None
                     ids_b = encode(tok, prompt_b)
                     if good and ids_b.shape == ids.shape:
-                        # positions of On/Pn must be the same in both prompts (single-token relation phrases
-                        # of equal length are not guaranteed): find the operand by its token in prompt_b
                         Tb = ids_b.shape[1]
                         fm2.REL = RELS[args.rel]
                         Sb, okb = token_sets_rel(tok, prompt_b, Tb, it, need, args.d, dom)
@@ -163,19 +213,44 @@ def main():
                             with torch.inference_mode(), ActivationRecorder(lm.layers, at=list(range(L))) as rec:
                                 lg_b = hf(ids_b).logits[0, -1]
                             src_b = {l: rec.activations[l].detach() for l in range(L)}
+                            s1 = min(S["On"])     # positions before the operand are unaffected by the transplant
+                            tconds = []
+                            for nm in ("On", "Pn"):
+                                tconds.append((f"tp_{nm}_all", nm, set(range(L))))
+                                tconds += [(f"tp_{nm}_lt_{c}", nm, set(range(0, c))) for c in cuts]
+                                tconds += [(f"tp_{nm}_ge_{c}", nm, set(range(c, L))) for c in cuts]
+                            B = len(tconds)
+                            q1 = T - s1
                             with torch.inference_mode():
+                                cache1 = hf(ids[:, :s1], use_cache=True).past_key_values
                                 rec_("rel_clean", lg_b, x2_tok)
-                                rec_("clean_x2", hf(ids).logits[0, -1], x2_tok)
-                                for nm in ("On", "Pn"):
-                                    with patch_positions(lm.layers, src_b, S[nm]):
-                                        rec_(f"tp_{nm}_all", hf(ids).logits[0, -1], x2_tok)
-                                    for c in cuts:
-                                        src_lt = {l: (src_b[l] if l < c else None) for l in range(L)}
-                                        src_ge = {l: (src_b[l] if l >= c else None) for l in range(L)}
-                                        with patch_positions(lm.layers, {l: v for l, v in src_lt.items() if v is not None}, S[nm]):
-                                            rec_(f"tp_{nm}_lt_{c}", hf(ids).logits[0, -1], x2_tok)
-                                        with patch_positions(lm.layers, {l: v for l, v in src_ge.items() if v is not None}, S[nm]):
-                                            rec_(f"tp_{nm}_ge_{c}", hf(ids).logits[0, -1], x2_tok)
+                                rec_("clean_x2", lg_clean, x2_tok)
+
+                                def hook(mod, args_, output, l):
+                                    h = output[0] if isinstance(output, tuple) else output
+                                    h = h.clone()
+                                    for e, (_, nm, act) in enumerate(tconds):
+                                        if l in act:
+                                            h[e, [x - s1 for x in S[nm]], :] = src_b[l][0, S[nm], :].to(h.dtype)
+                                    return (h,) + tuple(output[1:]) if isinstance(output, tuple) else h
+                                hs = [layer.register_forward_hook(lambda m_, a_, o_, l=l: hook(m_, a_, o_, l))
+                                      for l, layer in enumerate(lm.layers)]
+                                try:
+                                    cache1.batch_repeat_interleave(B)
+                                    lg = hf(ids[:, s1:].expand(B, -1), past_key_values=cache1, use_cache=True).logits[:, -1]
+                                finally:
+                                    for h_ in hs:
+                                        h_.remove()
+                                for (nm_, _, _), row in zip(tconds, lg):
+                                    rec_(nm_, row, x2_tok)
+                                if not any("tp_On_all" in q for q in recs):
+                                    with patch_positions(lm.layers, src_b, S["On"]):
+                                        full = hf(ids).logits[0, -1].float().log_softmax(-1)
+                                    assert abs(float(full[x2_tok]) - r["tp_On_all"]["lp_x2"]) < TOL
+                                    srcl = {l: v for l, v in src_b.items() if l >= cuts[-1]}
+                                    with patch_positions(lm.layers, srcl, S["Pn"]):
+                                        full = hf(ids).logits[0, -1].float().log_softmax(-1)
+                                    assert abs(float(full[x2_tok]) - r[f"tp_Pn_ge_{cuts[-1]}"]["lp_x2"]) < TOL
                         else:
                             skipped["rel_sets"] = skipped.get("rel_sets", 0) + 1
                     else:
