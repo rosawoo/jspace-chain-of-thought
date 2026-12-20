@@ -1,0 +1,32 @@
+{
+ "months/before": {
+  "n": 14,
+  "acc": 0.2857142857142857,
+  "other": 0.14285714285714285
+ },
+ "months/two_after": {
+  "n": 32,
+  "acc": 0.0625,
+  "other": 0.03125
+ },
+ "months/two_before": {
+  "n": 8,
+  "acc": 0.0,
+  "other": 0.0
+ },
+ "letters/before": {
+  "n": 12,
+  "acc": 0.08333333333333333,
+  "other": 0.08333333333333333
+ },
+ "letters/two_after": {
+  "n": 32,
+  "acc": 0.1875,
+  "other": 0.1875
+ },
+ "letters/two_before": {
+  "n": 6,
+  "acc": 0.0,
+  "other": 0.0
+ }
+}

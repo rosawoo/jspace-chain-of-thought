@@ -1,0 +1,1 @@
+{"model": "HuggingFaceTB/SmolLM2-1.7B", "domains": "months,letters", "n": 64, "n_use": 32, "d": 4, "split": "test", "seed": 0, "kshot": 3, "dtype": "float32", "rel": "before", "rel_domains": "months", "parts": "A,B,C", "out": "results_v2/controls/s17", "n_layers": 24, "bins": [0, 3, 6, 9, 12, 15, 18, 21, 24], "cuts": [6, 12, 18]}
