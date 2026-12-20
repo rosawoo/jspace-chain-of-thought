@@ -87,7 +87,8 @@ Blocking the token after the operand lowers accuracy by at most \locPnDropMax{},
 Carrier patches from the counterfactual prompt shift the log-odds by \loCarMin{} to \loCarMax{} nats and switched \bareCarFlips{} of \bareCarN{} correct answers to $X^\ast$.
 These effects are small but not always zero, and blocking the cue from the carriers changes accuracy by \koCtrlDiffMin{} to \koCtrlDiffMax{}, which may reflect some use of the carriers or a side effect of the mask.
 The carrier states therefore exert at most small effects on the output distribution and do not redirect the answer; we find no evidence that they are a route to it.
-\needText{}
+How does the cue know which variable was asked?
+Blocking it from the question line changes accuracy by only \needHqDiffMin{} to \needHqDiffMax{} (pre-registered v3.5, \needModelList{}), so the asked variable also reaches the cue through later positions: under that knockout, patching the definition line from the other-question prompt switches \needSwDMin{}--\needSwDMax{} of answers to the other value, and patching the carriers \needSwCMax{} (\cref{app:need}).
 
 \begin{table*}[t]
 \caption{Localisation within the definitions (bare cue; first $32$ items, both needs; top-1 accuracy).

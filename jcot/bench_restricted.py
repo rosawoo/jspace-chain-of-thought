@@ -50,7 +50,7 @@ def main():
     hf = transformers.AutoModelForCausalLM.from_pretrained(a.model, dtype=torch.float32).eval()
     lm = jlens.from_hf(hf, tok)
     L = lm.n_layers
-    src = list(range(L))
+    src = list(range(L - 1))          # sources must precede the target (final block)
     rss0 = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024
     if a.mode == "restricted":
         ids = list(candidate_ids(tok, "months")) + list(candidate_ids(tok, "letters"))

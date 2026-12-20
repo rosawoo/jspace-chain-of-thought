@@ -1,0 +1,17 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/jspace-chain-of-thought/jcot/bench_restricted.py", line 74, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/jspace-chain-of-thought/jcot/bench_restricted.py", line 59, in main
+    rows, _ = restricted_rows_for_prompt(lm, TEXT, C, src, batch=8)
+              ~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/user/jspace-chain-of-thought/jcot/restricted.py", line 59, in restricted_rows_for_prompt
+    source_layers, target_layer = _check_layer_indices(source_layers, target_layer, n_layers)
+                                  ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/claude-0/s/827211034361/scratchpad/ref/jacobian-lens/jlens/fitting.py", line 94, in _check_layer_indices
+    raise ValueError(
+        f"source_layers must all be < target_layer={target}; got max={sources[-1]}"
+    )
+ValueError: source_layers must all be < target_layer=23; got max=23

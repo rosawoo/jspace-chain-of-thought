@@ -1,0 +1,2 @@
+eligible: months,letters
+months before {'n': 14, 'acc': 0.2857142857142857, 'other': 0.21428571428571427}

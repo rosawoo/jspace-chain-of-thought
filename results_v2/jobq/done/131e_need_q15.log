@@ -13,3 +13,6 @@ letters 8/32 1647s skipped={}
 letters 12/32 2338s skipped={}
 letters 16/32 2610s skipped={}
 letters 20/32 2864s skipped={}
+letters 24/32 3082s skipped={}
+letters 28/32 3305s skipped={}
+{"domain": "letters", "n": 64, "skipped": {}, "clean": [0.875, 0.109], "full_mask": [0.875, 0.109], "ko_Hq": [0.828, 0.172], "ko_Hq_other": [0.172, 0.828], "ko_Hq_C": [0.688, 0.297], "koHq_patch_C": [0.828, 0.172, 0.0], "koHq_patch_D": [0.172, 0.828, 0.792], "koHq_patch_Dn": [0.469, 0.516, 0.434], "koHq_patch_Do": [0.547, 0.438, 0.321], "koHq_patch_mid": [0.172, 0.828, 0.792], "patch_C": [0.875, 0.109]}
