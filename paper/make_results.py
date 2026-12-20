@@ -727,6 +727,7 @@ def carrier_patch_lp():
 def defs_tokens_table():
     """F1: readouts at the needed definition's post-operand token Pn (late layers), bare vs copy."""
     rows, nz, nsig, rd, rpos, ndr, cpn, ratio_car = [], [], 0, [], 0, [], [], []
+    on_rd = []
     for t, _, disp in MODELS:
         for dm in DOMAINS:
             fb = R("results_v2", "bare", t, f"defs_tokens_{dm}.json")
@@ -755,6 +756,14 @@ def defs_tokens_table():
             r0 = A.mean(0)
             dd = (float(r0[0] / r0[1] - r0[2] / r0[3]), float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5)))
             rd.append(dd); rpos += dd[1] > 0
+            # same profile ratio at the operand token itself
+            itO = lambda X, k: {a: v for a, v in g(X, "zj/On/D", k)["items"]}
+            o0, om, p0, pm = itO(B, 0), itO(B, -1), itO(C, 0), itO(C, -1)
+            idO = sorted(set(o0) & set(om) & set(p0) & set(pm))
+            AO = np.array([[o0[i], om[i], p0[i], pm[i]] for i in idO])
+            MO = AO[np.random.default_rng(0).integers(0, len(idO), (4000, len(idO)))].mean(1)
+            dO = MO[:, 0] / MO[:, 1] - MO[:, 2] / MO[:, 3]
+            on_rd.append((float(np.percentile(dO, 2.5)), float(np.percentile(dO, 97.5))))
             ndr.append(n0[0] / g(B, "zj/Pn/D", 0)["late"][0])
             c = lambda v, f="{:+.3f}": (f + " [" + f + ", " + f + "]").format(*v)
             rows.append(" & ".join([disp, dm, c(n0), c(nm), c(c0), f"{r0[0] / r0[1]:.2f} / {r0[2] / r0[3]:.2f}",
@@ -768,6 +777,9 @@ def defs_tokens_table():
     mac("pnRpos", str(rpos), "{}")
     mac("pnNDratioMax", max(ndr), "{:.2f}")
     mac("pnOverCarMin", min(ratio_car), "{:.0f}")
+    mac("onRpos", str(sum(lo > 0 for lo, _ in on_rd)), "{}")
+    mac("onRneg", str(sum(hi < 0 for _, hi in on_rd)), "{}")
+    mac("onRloMin", min(lo for lo, _ in on_rd)); mac("onRhiMax", max(hi for _, hi in on_rd))
     lines = [r"\begin{tabular}{ll ccc c c}", r"\toprule",
              r" & & \multicolumn{3}{c}{need effect $N$ at the post-operand token} & $D(0)/D(-1)$ & \\",
              r"\cmidrule(lr){3-5}",
@@ -873,16 +885,23 @@ def locate_results():
     """Addendum v3.3: which tokens of the needed definition does the cue read? (results_v2/locate)"""
     conds = ["clean", "ko_all", "ko_On", "ko_Pn", "ko_Do", "keep_On", "keep_Pn", "keep_Dn"]
     rows, keep_ok, r1, r2, cells = [], 0, 0, 0, 0
+    pn_drop, pn_dlp, do_gain, on_vs_dn, on_other, clean_other = [], [], [], [], [], []
     acc_all = {c: [] for c in conds}
     sw = {k: [] for k in ("On", "Pn", "Dn")}
     for t, _, disp in MODELS:
         for dm in DOMAINS:
             f = R("results_v2", "locate", t, f"{dm}.jsonl")
             sb = R("results_v2", "bare", t, f"summary_{dm}.json")
-            if not (os.path.exists(f) and os.path.exists(sb)):
+            if os.path.exists(sb):
+                b = json.load(open(sb))["behaviour"]
+                gate_acc = 0.5 * (b["EMIT/P"]["acc"] + b["EMIT/Q"]["acc"])
+            elif os.path.exists(R("results_v2", "bare_beh", t, f"{dm}.jsonl")):
+                # gate from a behaviour-only bare run (same items, no lens fit needed)
+                bb = [r for r in jl(R("results_v2", "bare_beh", t, f"{dm}.jsonl")) if r["out"] == "EMIT"]
+                gate_acc = float(np.mean([r["acc"] for r in bb]))
+            else:
                 continue
-            b = json.load(open(sb))["behaviour"]
-            if 0.5 * (b["EMIT/P"]["acc"] + b["EMIT/Q"]["acc"]) <= CHANCE[dm] + GATE:
+            if not os.path.exists(f) or gate_acc <= CHANCE[dm] + GATE:
                 continue
             recs = jl(f)
             cells += 1
@@ -892,6 +911,15 @@ def locate_results():
                   for k in sw}
             for c in conds:
                 acc_all[c].append(acc[c])
+            pn_drop.append(acc["clean"] - acc["ko_Pn"])
+            pn_dlp.append(max(abs(float(np.mean([r[c]["lp_ans"] - r["clean"]["lp_ans"] for r in recs])))
+                              for c in ("ko_Pn", "patch_Pn_cf")))
+            do_gain.append(acc["ko_Do"] - acc["clean"])
+            ans = {(r["i"], r["need"]): r["ans_tok"] for r in recs}
+            oth = [ans[(r["i"], "Q" if r["need"] == "P" else "P")] for r in recs]
+            on_other.append(float(np.mean([r["ko_On"]["top1"] == o for r, o in zip(recs, oth)])))
+            clean_other.append(float(np.mean([r["clean"]["top1"] == o for r, o in zip(recs, oth)])))
+            on_vs_dn.append(abs(s_["On"] - s_["Dn"]))
             for k in sw:
                 sw[k].append(s_[k])
             ch = CHANCE[dm]
@@ -909,6 +937,11 @@ def locate_results():
         mac(f"loc{nm}Min", min(acc_all[c])); mac(f"loc{nm}Max", max(acc_all[c]))
     for k in sw:
         mac(f"locSw{k}Min", min(sw[k])); mac(f"locSw{k}Max", max(sw[k]))
+    mac("locPnDropMax", max(pn_drop)); mac("locPnDlpMax", max(pn_dlp))
+    mac("locDoGainMin", min(do_gain)); mac("locDoGainMax", max(do_gain))
+    mac("locOnDnDiffMax", max(on_vs_dn))
+    mac("locKoOnOtherMin", min(on_other)); mac("locKoOnOtherMax", max(on_other))
+    mac("locCleanOtherMax", max(clean_other))
     head = (r"model & dom. & $n$ & clean & all & $O_n$ & $P_n$ & $D_o$ & $O_n$ & $P_n$ & $D_n$ & $O_n$ & $P_n$ & $D_n$\\")
     lines = [r"\begin{tabular}{llc c cccc ccc ccc}", r"\toprule",
              r" & & & & \multicolumn{4}{c}{cue blocked from} & \multicolumn{3}{c}{cue sees only (of Q + defs)} & \multicolumn{3}{c}{patched from cf: $\to X^\ast$}\\",

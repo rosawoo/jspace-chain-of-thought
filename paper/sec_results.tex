@@ -125,9 +125,30 @@ A relay test settles where the answer comes from.
 When attention from the cue tokens to the question and definition lines is blocked, so that any information about them must reach the cue through the carriers, accuracy falls to chance or below in every cell (\koAccMin{}--\koAccMax{}; chance $0.08$ for months and $0.05$ for letters).
 More tellingly, the margin between the probabilities of the answer and of the other variable's value, \cleanMarginMin{} or more without intervention, falls to at most \koMarginMax{}: the carriers relay neither the value nor which variable was asked, although a probe can decode the latter from them.
 Blocking the cue from the carriers instead changes accuracy by \koCtrlDiffMin{} to \koCtrlDiffMax{}.
-The answer is therefore assembled at the cue from the question and definition lines; the next test asks from which of their tokens.
+The answer is therefore assembled at the cue from the question and definition lines; the next test asks which of their tokens it reads.
 
-%LOCATE
+\paragraph{The cue reads the operand and applies the step itself.}
+A second pre-registered addendum asks which tokens of the needed definition the cue uses (\cref{tab:locate}; first $32$ items of the follow-up, both needs, \locCells{} eligible cells).
+The knockout leaves the computation intact when the needed definition stays in view: if the cue may attend to that sentence alone among the question and definition lines, accuracy is \locKeepDnMin{}--\locKeepDnMax{} (clean \locCleanMin{}--\locCleanMax{}; pre-registered sanity criterion met in \locKeepOk{} of \locCells{} cells).
+The operand token is necessary.
+Blocking it alone drops accuracy to \locKoOnMax{} or below, and the model then answers with the \emph{other} variable's value in \locKoOnOtherMin{}--\locKoOnOtherMax{} of prompts (without intervention, at most \locCleanOtherMax{}): the cue applies the step to whichever operand it can read.
+Patching the operand token alone from the counterfactual prompt switches \locSwOnMin{}--\locSwOnMax{} of correct answers to $X^\ast$, within \locOnDnDiffMax{} of patching the whole definition sentence, and with the operand as the only visible token of the question and definitions, accuracy is \locKeepOnMin{}--\locKeepOnMax{} (reading R2, above chance${}+0.20$, holds in \locRtwo{} of \locCells{} cells).
+The token after the operand, where the lenses read the value (\cref{tab:defs}), is not used.
+Blocking it lowers accuracy by at most \locPnDropMax{}, with it as the only visible token accuracy is \locKeepPnMin{}--\locKeepPnMax{}, and patching it switches \locSwPnMax{} of correct answers (reading R1 holds in \locRone{} of \locCells{} cells; the largest mean change in $\log p(\text{answer})$ under either intervention is \locPnDlpMax{} nats).
+Nor does the operand token itself carry more successor content than when there is nothing to compute: its late-layer profile $D(0)/D(-1)$ exceeds that of the identity control, by a CI excluding zero, in only \onRpos{} of \pnCells{} cells, and falls below it in \onRneg{} (J-lens; a format the lens cannot read is not excluded).
+Blocking the other definition instead raises accuracy by \locDoGainMin{}--\locDoGainMax{}, so many errors come from interference between the two definitions.
+Together with the relay test, this places the hop at the cue, as far as these tests can resolve it: the question selects an operand, and the cue reads that operand's token and produces its successor in the last layers.
+
+\begin{table*}[t]
+\centering\scriptsize\setlength{\tabcolsep}{3pt}
+\input{tab_locate}
+\caption{Localisation within the needed definition (pre-registered second addendum; bare cue, test split, first $32$ items, both needs; top-1 accuracy).
+$O_n$: needed operand token(s); $P_n$: tokens after it to the end of its sentence; $D_n$, $D_o$: needed and other definition sentences.
+\emph{cue blocked from}: attention from all cue tokens to the named set is blocked at every layer (\emph{all}: question and both definitions).
+\emph{cue sees only}: the cue is blocked from the question and both definitions except the named set.
+\emph{patched from cf}: the residual stream at the named positions is replaced, at every layer, by that of the prompt whose needed operand differs; fraction of clean-correct prompts whose output becomes the counterfactual answer $X^\ast$.}
+\label{tab:locate}
+\end{table*}
 
 \paragraph{The J-lens agrees with the logit lens at the carriers and the cue.}
 At the carriers the J-lens and logit-lens need-effect curves differ by at most \carJLmax{} standard units at any layer; at the cue they correlate at $r\ge\rJLmin{}$.
