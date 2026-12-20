@@ -315,7 +315,7 @@ def render(it: Item, out: str, need: str, carriers: list[str], *, answer: bool,
         head = {"EMIT": f"Find {need}.",
                 "COMPOSE": f"Find the {nn} after {need}.",
                 "LATE": f"Find the {nn} r {nn}s after {need}, with r given at the end."}[out]
-        cue = {"EMIT": "Answer:" if STYLE in ("bare", "copy") else f"Answer: {need} is",
+        cue = {"EMIT": f"Answer: the {nn} is" if STYLE in ("bare", "copy") else f"Answer: {need} is",
                "COMPOSE": f"Answer: the {nn} after {need} is",
                "LATE": f"Answer: the {nn} r {nn}s after {need} is"}[out]
         ans = " " + dom.values[it.answer(out, need)]

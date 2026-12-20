@@ -66,12 +66,13 @@ Committed before any v3.2 readout or patching result was inspected. Seen beforeh
 - **Operand spill-over (months).** Late-layer carrier readouts of the value (k=0) can come from spill-over of the operand (k=-1), which is present in the text, onto its neighbours.
 
 ## Design (code: `--style` in `jcot/run_fm2.py`, `jcot/fm2.py`)
-- **`bare` style:** `Find P.` ... `Answer:`. The cue does not name the variable, so the question is necessary.
+- **`bare` style:** `Find P.` ... `Answer: the month is` (or `the letter is`). The cue does not name the variable, so the question is necessary.
+  - Amended before any bare run: in the feasibility check the cue `Answer:` alone gave months accuracy 0.08 (Qwen2.5-1.5B), mostly non-month outputs that follow the letter-valued exemplars. `Answer: the month is` gave 0.48, with the needed value chosen 0.48 vs the other variable's 0.23.
   - Exemplars use the same style.
   - Split `test`, seed 0, n=64 per domain.
   - Patching on the first 32 items.
   - Same lenses, carriers and cells as v3.
-- **`copy` style (control, readouts only):** identity definitions `P is March. Q is August.`, cue `Answer:`, answer = operand.
+- **`copy` style (control, readouts only):** identity definitions `P is March. Q is August.`, the same cue as `bare`, answer = operand.
   - Same items, n=64 (item order depends on n, so the same n is needed for exact pairing).
   - Item.X stays operand+1, so the k-profile is aligned with the bare run.
 - **Relay test (bare, patched items):** the cue tokens (`Answer:` line) are blocked from attending to the question and definition lines at all layers (4D attention mask). The runs are:

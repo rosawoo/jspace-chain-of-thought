@@ -52,13 +52,14 @@ def zbar(by_i, lens, seg, sid, dom):
             rel.add(r["ans"])
     bad = set().union(*(sid[v] for v in rel))
     out = {}
-    if seg == "carrier":
+    if seg in ("carrier", "carrier_all"):
         idx = {c: [k for k, lab in enumerate(r["labels"]) if lab == "carrier"] for c, (r, s) in by_i.items()}
         n = {len(v) for v in idx.values()}
         assert len(n) == 1
         n = n.pop()
         keep = [m for m in range(n)
-                if not any(bad & set(s["top10"][idx[c][m]].tolist()) for c, (r, s) in by_i.items())]
+                if seg == "carrier_all" or
+                not any(bad & set(s["top10"][idx[c][m]].tolist()) for c, (r, s) in by_i.items())]
         if not keep:
             return None, 0
         for c, (r, s) in by_i.items():
@@ -115,7 +116,7 @@ def boot(x, n=4000, seed=0):
 
 
 def analyze(run, domain, outs=("EMIT",), lenses=("zl", "zj", "zA", "zB"),
-            segs=("carrier", "defs", "cue_last", "cue-2", "cue-3"),
+            segs=("carrier", "carrier_all", "defs", "cue_last", "cue-2", "cue-3"),
             ks=range(-3, 4)):
     meta, cells, patches, store = load(run, domain)
     tok = transformers.AutoTokenizer.from_pretrained(meta["model"])
@@ -130,6 +131,7 @@ def analyze(run, domain, outs=("EMIT",), lenses=("zl", "zj", "zA", "zB"),
         for seg in segs:
             for out in outs:
                 curves = {k: [] for k in ks}
+                ids_k = {}
                 nk = []
                 for i, cl in by.items():
                     Z, n = zbar(cl, lens, seg, sid, dom)
@@ -148,6 +150,7 @@ def analyze(run, domain, outs=("EMIT",), lenses=("zl", "zj", "zA", "zB"),
                             e = need_effect(Z, out, rv, dom, r0["xP"], r0["xQ"], k)
                         if e is not None:
                             curves[k].append(e)
+                            ids_k.setdefault(k, []).append(int(i))
                 key = f"{lens}/{seg}/{out}"
                 ent = {}
                 for k in ks:
@@ -159,6 +162,7 @@ def analyze(run, domain, outs=("EMIT",), lenses=("zl", "zj", "zA", "zB"),
                     bm = C[bi].mean(1)                            # [2000, L] bootstrap layer means
                     ent[k] = dict(n=len(band), band=boot(band),
                                   late=boot(C[:, hi:].mean(1)),   # post hoc: layers [3L/4, L)
+                                  late_items=[[a, float(b)] for a, b in zip(ids_k[k], C[:, hi:].mean(1))],
                                   layer=[float(x) for x in C.mean(0)],
                                   layer_se=[float(x) for x in C.std(0, ddof=1) / np.sqrt(len(C))],
                                   layer_lo=[float(x) for x in np.percentile(bm, 2.5, axis=0)],

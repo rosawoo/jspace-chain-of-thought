@@ -263,6 +263,88 @@ def splithalf_table(avail):
     open(R("paper", "tab_splithalf.tex"), "w").write("\n".join(lines) + "\n")
 
 
+def v32_results():
+    """Addendum v3.2: bare cue (question necessary), identity-definition control, relay knockout."""
+    rows, b1_ratio, b1_k0_hi, b2_hi, ko_acc, koc_acc, ko_cf, ko_oth, base_acc = [], [], [], [], [], [], [], [], []
+    holm_p = []
+    n_cells = 0
+    for t, _, disp in MODELS:
+        for dm in DOMAINS:
+            pb = R("results_v2", "bare", t, f"summary_{dm}.json")
+            pc = R("results_v2", "copy", t, f"summary_{dm}.json")
+            if not (os.path.exists(pb) and os.path.exists(pc)):
+                continue
+            B, C = json.load(open(pb)), json.load(open(pc))
+            b = B["behaviour"]
+            acc = 0.5 * (b["EMIT/P"]["acc"] + b["EMIT/Q"]["acc"])
+            if acc <= CHANCE[dm] + GATE:
+                rows.append(" & ".join([disp, dm, f"{acc:.2f}"] + ["\\multicolumn{7}{c}{below gate}"]) + r"\\")
+                continue
+            n_cells += 1
+            nk0 = ent(B, "zj/carrier/EMIT", 0)["late"]
+            nkm = ent(B, "zj/carrier/EMIT", -1)["late"]
+            cue = ent(B, "zj/cue_last/EMIT", 0)["late"][0]
+            b1_ratio.append(max(abs(nk0[1]), abs(nk0[2])) / cue)
+            b1_k0_hi.append(max(abs(nk0[1]), abs(nk0[2])))
+            # one-sided bootstrap p for N(k=0) > 0, for Holm across cells
+            it = np.array([v for _, v in ent(B, "zj/carrier/EMIT", 0)["late_items"]])
+            bm = it[np.random.default_rng(0).integers(0, len(it), (4000, len(it)))].mean(1)
+            holm_p.append(float(min(1.0, 2 * min((bm <= 0).mean(), (bm >= 0).mean()))))
+            # B2: profile ratio D(0)/D(-1) at the carriers, bare vs copy, paired bootstrap over shared items
+            def items(S, k):
+                return {i: v for i, v in ent(S, "zj/carrier/DEF", k)["late_items"]}
+            b0, bm1, c0, cm1 = items(B, 0), items(B, -1), items(C, 0), items(C, -1)
+            ids = sorted(set(b0) & set(bm1) & set(c0) & set(cm1))
+            A = np.array([[b0[i], bm1[i], c0[i], cm1[i]] for i in ids])
+            rr = np.random.default_rng(0).integers(0, len(ids), (4000, len(ids)))
+            M = A[rr].mean(1)
+            d = M[:, 0] / M[:, 1] - M[:, 2] / M[:, 3]
+            r0 = A.mean(0)
+            b2 = (float(r0[0] / r0[1] - r0[2] / r0[3]), float(np.percentile(d, 2.5)), float(np.percentile(d, 97.5)))
+            b2_hi.append(b2[2])
+            # B3: relay knockout, from the patch records
+            recs = jl(R("results_v2", "bare", t, f"{dm}.jsonl"))
+            base = {(r["i"], r["need"]): r for r in recs if r.get("kind") != "patch" and r["out"] == "EMIT"}
+            pr = [r for r in recs if r.get("kind") == "patch" and "ko" in r]
+            okb = [base[(r["i"], r["need"])] for r in pr]
+            a_base = float(np.mean([x["acc"] for x in okb]))
+            a_ko = float(np.mean([r["ko"]["top1"] == x["ans_tok"] for r, x in zip(pr, okb)]))
+            a_koc = float(np.mean([r["ko_ctrl"]["top1"] == x["ans_tok"] for r, x in zip(pr, okb)]))
+            kc = [r for r, x in zip(pr, okb) if r["ko"]["top1"] == x["ans_tok"] and "ko_carrier_cf" in r]
+            f_cf = float(np.mean([r["ko_carrier_cf"]["top1"] == r["ko_carrier_cf"]["other_tok"] for r in kc])) if kc else float("nan")
+            oth = {(r["i"], r["need"]): base[(r["i"], "Q" if r["need"] == "P" else "P")]["ans_tok"] for r in pr}
+            f_oth = float(np.mean([r["ko_carrier_other"]["top1"] == oth[(r["i"], r["need"])] for r in kc])) if kc else float("nan")
+            base_acc.append(a_base); ko_acc.append(a_ko); koc_acc.append(a_koc); ko_cf.append(f_cf); ko_oth.append(f_oth)
+            c = lambda v, f="{:+.3f}": (f + " [" + f + ", " + f + "]").format(*v)
+            rows.append(" & ".join([disp, dm, f"{acc:.2f}", c(nk0), c(nkm), f"{cue:.2f}", c(b2, "{:+.2f}"),
+                                    f"{a_base:.2f} / {a_ko:.2f} / {a_koc:.2f}", f"{f_cf:.2f}", f"{f_oth:.2f}"]) + r"\\")
+    if not rows:
+        open(R("paper", "tab_bare.tex"), "w").write("\\textbf{??} (v3.2 results missing)\n")
+        return
+    lines = [r"\begin{tabular}{ll c cc c c c cc}", r"\toprule",
+             r" & & & \multicolumn{2}{c}{carriers, late: $N$} & cue & carriers, late & relay: acc & \multicolumn{2}{c}{relay: switch to donor}\\",
+             r"\cmidrule(lr){4-5}\cmidrule(lr){9-10}",
+             r"model & dom. & acc & value $k{=}0$ & operand $k{=}{-1}$ & $N$ & $R_{\text{bare}}-R_{\text{copy}}$ & clean / KO / KO-ctrl & car.$\leftarrow$cf & car.$\leftarrow$oth.\\",
+             r"\midrule"] + rows + [r"\bottomrule", r"\end{tabular}"]
+    open(R("paper", "tab_bare.tex"), "w").write("\n".join(lines) + "\n")
+    if n_cells:
+        # Holm across cells for 'N(k=0) != 0'
+        order = np.argsort(holm_p)
+        m = len(holm_p)
+        adj = [min(1.0, max((m - j) * holm_p[order[j]] for j in range(i + 1))) for i in range(m)]
+        mac("bareNCells", str(n_cells), "{}")
+        mac("bareHolmSig", str(sum(a < 0.05 for a in adj)), "{}")
+        mac("bareNkZeroBound", max(b1_k0_hi), "{:.3f}")
+        mac("bareRatioPct", 100 * max(b1_ratio), "{:.1f}")
+        mac("bareBtwoHi", max(b2_hi), "{:+.2f}")
+        mac("bareAccMin", min(base_acc)); mac("bareAccMax", max(base_acc))
+        mac("koAccMin", min(ko_acc)); mac("koAccMax", max(ko_acc))
+        mac("koCtrlAccMin", min(koc_acc)); mac("koCtrlAccMax", max(koc_acc))
+        f = [x for x in ko_cf if not np.isnan(x)]
+        if f:
+            mac("koCfMin", min(f)); mac("koCfMax", max(f))
+
+
 def boot_mean(x, n=4000, seed=0):
     x = np.asarray(x, float)
     rng = np.random.default_rng(seed)
@@ -511,6 +593,7 @@ if __name__ == "__main__":
     lens_agreement(avail)
     question_use(avail)
     splithalf_table(avail)
+    v32_results()
     probe_results(avail)
     patch_numbers(avail)
     lag_results()
