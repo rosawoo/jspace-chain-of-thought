@@ -370,6 +370,8 @@ def check_prompted(p: Prompted, tok_text_values=None, cells=None):
     it = p.item
     banned = set()
     for v in it.relevant() - set(it.op.values()):
+        if v is None or not (0 <= v < len(dom.values)) or not dom.ok(v):
+            continue                       # e.g. 'P'/'Q' in letters: not a readout value, used as variable names
         banned.add(v)
         for k in (-1, 1):
             b = dom.succ(v, k)

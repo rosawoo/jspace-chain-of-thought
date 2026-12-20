@@ -1,1 +1,0 @@
-.venv/bin/python -u -m jcot.run_fm2 --model Qwen/Qwen2.5-1.5B --dtype float32 --lens results_v2/lenses/qwen2.5-1.5b_ml24.pt --n 64 --d 4 --outputs EMIT --domains months,letters --split test --style copy --out results_v2/copy/q15
