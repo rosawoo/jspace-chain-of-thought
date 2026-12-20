@@ -1,0 +1,136 @@
+# Response to review 5 (external review of draft 4)
+
+Each point of the review is listed with what was changed and where to check it in `paper/main.pdf`. "Not done" items say why. Numbers come from the macros in `paper/numbers.tex`, which `paper/make_results.py` generates from the committed result files. They describe the draft at the time of writing; the paper text is authoritative.
+
+## 2. Make the main finding prominent
+
+- **Done.** The abstract, the introduction (running example, three-questions table, paragraph after it) and Fig. 1 (`fig:route`) now lead with the dissociation:
+  - The operand token: knocking it out drops accuracy to ≤ 0.00.
+  - The token after it: the successor is readable there, but knocking it out costs ≤ 0.06 and patching it shifts the log-odds by ≤ 0.044 nats.
+- **Done.** The redirection to the other operand's successor (0.64–1.00 of prompts) is in the abstract, the introduction and §4.3.
+
+## Weakness 1: when is the successor computed?
+
+- **Done.** The introduction separates three questions: readable / depended on / applied.
+  - The "applied" row says the question is not settled.
+  - The discussion names both mechanisms (late application at the cue; a successor prepared at the operand in a format the lenses miss) and says the evidence does not distinguish them.
+- **Done.** The sentence "We find no sign that small models compute it in advance…" was removed. `grep "no sign"` returns nothing.
+- **Done, outcome negative.** The operation-swap transplant (addendum v3.6, pre-registered before any test run) ran.
+  - The pre-registered rule, applied on dev items, chose *before*. *Two after* and *two before* scored 0–0.13 on dev.
+  - On test items the alternative prompt is answered correctly in only 0.35–0.41 of prompts.
+  - Only 6–11 prompts per condition qualify, short of the pre-registered 16. The sanity check fails and the transplant is reported as uninterpretable (§4.5, App. L).
+  - Larger, more capable models were not feasible on this hardware (CPU, 15 GB).
+
+## Weakness 2: "readable but unused" is too strong
+
+- **Done.** "Unused", "not on the route" and "do not relay" were removed (`grep` returns nothing). The paper now says that carrier states have small, sometimes nonzero effects that do not redirect the answer.
+- **Done.** Continuous log-odds shifts Δ (eq. 3) are reported for the operand, P_n, the definition line and the carriers (Table in App. H, plus the introduction and §4.3).
+  - Operand patch: 2.7–5.7 nats.
+  - P_n patch: ≤ 0.044 nats, at least 61 times smaller than the operand.
+  - Carrier patch: −0.003 to 0.028 nats.
+- **Done.** The carrier-knockout accuracy change (−0.19 to +0.11) is stated in §4.3, with both readings: some use of the carriers, or a side effect of the mask.
+
+## Weakness 3: identity-control confound
+
+- **Done.** The numerator and denominator are reported separately (§4.2, "ratio components").
+  - At P_n, the value component D(0), successor minus identity, ranges from −0.26 to +0.07.
+  - The operand component D(−1) ranges from −0.58 to −0.35.
+  - So the higher ratio comes from a weaker operand component, not from more value content. The claim of an extra value trace was withdrawn.
+- **Partly done.** A better-matched relational control was attempted: *before* is the same form as *after*. It failed its behavioural check, both as a control (v3.4) and in the transplant. This is stated in the limitations ("Readouts and controls").
+- **Not done: arbitrary in-context mappings.** These are listed as the main open control in the limitations. The models here barely perform *before*, so an arbitrary mapping was not expected to pass a behavioural gate.
+
+## Weakness 4: eligibility is weak
+
+- **Done.** Paired accuracy, question sensitivity and conditional selection are reported for every condition (Table `tab:select`, §4.1).
+  - Paired accuracy is 0.11–0.64. The text says plainly that the models use the question only partly.
+- **Done.** All causal analyses are repeated on items answered correctly for both needs (App. H). The same pattern holds.
+
+## Weakness 5: bare cue as the centrepiece
+
+- **Done.** The bare cue is now the primary design (§§2–4.5). The standard cue is a comparison (§4.6, App. F).
+- **Done.** The carrier bounds are split:
+  - bare cue: 0/87, upper bound 3.4%;
+  - standard cue: 0/333, upper bound 0.9%.
+  - Both are stated as treating prompts as independent.
+- **Qualification.** The bare-cue runs cover only the conditions that pass the bare-cue gate. More items were not feasible.
+
+## Weakness 6: novelty
+
+- **Done.** The related-work section has a paragraph contrasting this paper with O'Neill & Reid, MicroLens (Zahedi et al.), Shalev Merin and Gurnee et al. Each claim was checked against the arXiv abstract.
+- **Done.** The contributions were rewritten as four single-idea items centred on localisation, late operand access and redirection. The restricted J-lens is no longer a headline contribution; it is a method detail with a benchmark in App. B.
+  - *Pending:* the benchmark macros fill in when job `132ab_bench` finishes.
+
+## 4.1 Model coverage
+
+- **In progress.** The Qwen2.5-3B bare-cue, identity, localisation and v3.6 runs are queued and are reported if they finish.
+- **Not feasible.** A 7–8B model does not fit this hardware; this is stated in the limitations.
+
+## 4.2 Timing
+
+- **Done.** The language is qualified throughout: the knockout timing shows when the cue's read matters, not where a representation forms.
+- **Done.** The timing was rerun on all 64 prompts (v3.6 T′). T′ holds in all conditions run so far.
+- **New result.** The dependence lies in a single eighth of the layers. For Qwen2.5-1.5B (layers 21–23 of 28), blocking only that band removes ≥ 97% of the full effect (Fig. `fig:heatmap`).
+
+## 4.3 Knockout side effects
+
+- **Done.** Knockout controls (v3.6, Table `tab:controls`) block, in turn:
+  - the noun of the needed definition;
+  - its variable letter;
+  - an attention-matched set;
+  - three random sets;
+  - the other operand.
+- **Reported honestly.** Blocking the noun costs 0.16–0.17 accuracy, just over the pre-registered tolerance of 0.15, so K1 and K2 fail. The text now says that the dependence is concentrated on the operand but not confined to it. Every other control changes accuracy by ≤ 0.05.
+
+## 4.4 Statistics
+
+- **Done.**
+  - The operand-pair cluster bootstrap widens CIs by a factor of at most 1.2.
+  - Leave-one-value-out leaves the three causal contrasts qualitatively unchanged.
+  - Onset with a three-consecutive-layer persistence rule changes 1 of 4 onsets (App. I).
+
+## 4.5 Decoding metrics
+
+- **Done.** Table `tab:decode` reports top-1, top-3, MRR and pairwise accuracy at O_n, P_n, the carriers and the cue, for the successor and identity conditions. The appendix version also splits by correct and incorrect answers.
+
+## 5. Submission issues
+
+| Issue | Status |
+|---|---|
+| ?? in behaviour screen / Table 9 | Pending the `132c_screen_all` job; checked by the MISSING-macro check in `make_results.py` |
+| Table 2 / Table 5 overflow | Fixed: wide tables use `table*`; no overfull boxes in the log |
+| Unresolved ?? reference | Fixed (`tab:need` exists; no undefined references) |
+| Fourth addendum (v3.5) missing | Reported in App. K and §4.3 |
+| Subset of models in App. G | The list of what ran is stated; deferred runs are listed |
+| Main body ≤ 8 pages | Discussion ends on page 8 |
+| Impact and AI-use statements | Added; **the author must confirm the AI-use wording** |
+| Captions above tables | Checked by script: all tables have captions above |
+| Figure 3 contradicts text | Fixed: it plotted the unconditional donor rate. It now plots the switch rate among clean-correct prompts, with an assert in `make_results.py` |
+
+## 6. Writing
+
+- The abstract is about 185 words. It is rewritten along the suggested lines.
+- Task before method; the J-lens is introduced in two sentences before its equation.
+- Running-example notation table (`tab:notation`).
+- Explicit equations for N, D, D(k), R and Δ.
+- Organised by research question (§§4.1–4.6). The chronology of the pre-registration addenda moved to App. A, which has a status table (`tab:prereg`).
+- "Cells" replaced by "conditions" (`grep` finds no "cell").
+- Limitations split into headed paragraphs.
+
+## 7. Figures
+
+- Fig. 1 (`fig:route`) is the flagship figure: lens readout, knockout accuracy and patch log-odds by position.
+- The need-effect figure is split into separately scaled panels for the cue and the carriers, with CIs.
+- Layer × position heatmap (`fig:heatmap`).
+- k-profile figure in the main text (`fig:kprofile_bare`).
+
+## 8–9. Abstract and title
+
+- **Done.** The title is now "Early Readability, Late Retrieval: Where Lens Readouts and Causal Dependence Diverge".
+
+## 11. The reviewer's five questions
+
+1. **Items where the model follows both questions:** yes, App. H. The pattern holds, but these items are few in some conditions.
+2. **A stronger model:** Qwen2.5-3B is queued. A 7–8B model is not feasible here.
+3. **Precomputed versus cue computation:** attempted and uninterpretable (failed sanity check); stated as open.
+4. **Association-breaking controls:** the identity control and the ratio components are reported. Arbitrary mappings were not done; this is a limitation.
+5. **Continuous effects:** yes. The operand patch effect is at least 61 times the P_n effect; carrier effects are ≤ 0.028 nats.

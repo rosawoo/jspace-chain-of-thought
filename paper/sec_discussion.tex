@@ -14,20 +14,23 @@ In our setting it is a frequent neighbour of the written operand.
 Two cheap checks guard against misreading it: a control in which the same tokens appear but nothing has to be computed, and an intervention that tests whether the position is on the route to the output.
 Where the route runs through a token that holds an operand, a monitor should watch what the model reads from that token late in depth, not the readout next to it.
 
-\paragraph{Limitations.}
-\emph{Scale and task.}
+\paragraph{Limitations: scale and task.}
 We study base models of 1.5--3B parameters on synthetic one-step relations in two domains, with one template.
 Larger models did not fit our compute (CPU only, 15\,GB of memory), and eager computation may emerge with scale or with tasks that reward it; \citet{gurnee2026verbalizable} report question-dependent J-space content in a frontier model.
 Months and letters have strong successor associations; a domain with arbitrary in-context mappings would test whether the dissociation survives without them.
-\emph{Behavioural competence.}
+
+\paragraph{Behavioural competence.}
 With the bare cue, the models use the question but often not reliably (paired accuracy \selBarePairedMin{}--\selBarePairedMax{}); the pattern also holds on items answered correctly for both needs (\cref{app:both}), but these are few in some conditions.
-\emph{Interventions.}
+
+\paragraph{Intervention validity.}
 Knockouts change the attention distribution, not only what is reachable; the controls in \cref{tab:controls} bound this for single tokens but not for every set.
 Patches leave the layer-0 keys and values in place.
 Knockout timing shows when the cue's read matters, not where a representation is formed.
-\emph{Readouts.}
+
+\paragraph{Readouts and controls.}
 Lenses see a value only in the unembedding's candidate basis, so a successor prepared in another format is not excluded by the readouts; the interventions do not depend on a basis.
-$z$ units depend on the candidate-set size, so magnitudes are not comparable between months (12 candidates) and letters (22).
-\emph{Statistics.}
-Items share values (12 months, 22 letters) and conditions share items; bootstrapping over operand pairs instead of items widens CIs by at most a factor of \clusWidthMax{}, and leaving out any one value changes no conclusion (\cref{app:stats}).
+$z$ units depend on the candidate-set size, so magnitudes are not comparable between months (12 candidates) and letters (22). The identity control changes the definition's length and syntax as well as the operation, so it bounds association only approximately; a relation matched in form (e.g.\ \emph{before}) was not performed reliably enough to serve as a control.
+
+\paragraph{Statistics and exploratory analyses.}
+Items share values (12 months, 22 letters) and conditions share items; bootstrapping over operand pairs instead of items widens CIs by at most a factor of \clusWidthMax{}, and leaving out any one value leaves the three main causal contrasts qualitatively unchanged (\cref{app:stats}). Analyses not in a pre-registration are labelled post hoc (\cref{app:prereg}).
 Exact binomial bounds treat prompts as independent.
