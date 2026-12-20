@@ -131,7 +131,7 @@ def main():
                     lg = lg.float().log_softmax(-1)
                     r[nm] = dict(top1=int(lg.argmax()), lp_ans=float(lg[ans_tok]), lp_xs=float(lg[xs_tok]))
                 d = abs(r["full_mask"]["lp_ans"] - r["clean"]["lp_ans"])
-                assert d < 1e-2, f"4D mask not equivalent to default: {d}"
+                assert d < (1e-2 if args.dtype == "float32" else 1e-1), f"4D mask not equivalent to default: {d}"
                 assert r["ko_all"]["lp_ans"] != r["clean"]["lp_ans"], "knockout had no effect: mask ignored?"
                 recs.append(r)
             if idx % 4 == 0:

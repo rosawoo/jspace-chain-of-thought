@@ -154,3 +154,23 @@ Committed before any v3.2 readout or patching result was inspected. Seen beforeh
 - **T (late read):** `ko_On_ge_⌊3L/4⌋` accuracy ≤ chance + 0.10 **and** `ko_On_lt_⌊3L/4⌋` accuracy ≥ clean − 0.15: the read of the operand that matters happens in the last quarter. Other ℓ are descriptive.
 - **Q (question relayed):** descriptive only: `ko_Hq` accuracy and other-value rate vs clean.
 - S1 and S2 are not mutually exclusive; if both fail, neither account is supported.
+
+# Addendum v3.5: how does the asked variable reach the cue when the question is out of view? (committed before any v3.5 run)
+
+**Motivation.** In the v3.4 run on Qwen2.5-1.5B (descriptive measure Q), blocking the cue from the question line (`ko_Hq`) left accuracy near its clean value for both needs (months 0.48 vs 0.50; letters 0.79 vs 0.85; P and Q similar), so the information about which variable was asked reaches the cue through positions after the question: the definition line, whose tokens can attend to the question, or the carriers, from which a probe recovers the asked variable. This addendum tests which route carries it. No other v3.4 result was used to design it.
+
+**Design.** Same prompts, models and eligibility rule as v3.3/v3.4 (`bare` style, test split, seed 0, n=64, first 32 items, both domains, `EMIT`, both needs). The *other-need prompt* is the same prompt with the question letter swapped (`Find Q.`); an item × need is skipped (and counted) if the token sequences differ anywhere outside the question line. Conditions, all on the original prompt:
+- `clean`; `ko_Hq`: cue blocked from the question line (as v3.4).
+- `ko_Hq_C`: cue blocked from the question line and the carriers.
+- Under `ko_Hq`, residual stream replaced at every layer by that of the other-need prompt at: the carriers (`koHq_patch_C`); the whole definition line (`koHq_patch_D`); the needed / other definition sentence (`koHq_patch_Dn`, `koHq_patch_Do`); every position between the question line and the cue (`koHq_patch_mid`).
+- Without knockout: carriers patched from the other-need prompt (`patch_C`).
+- Check: `koHq_patch_mid` must reproduce the other-need prompt under `ko_Hq` (`ko_Hq_other`) up to numerical tolerance.
+
+**Measures.** Top-1 accuracy; rate of the other variable's value; for patches under `ko_Hq`, the fraction of prompts correct under `ko_Hq` whose output becomes the other variable's value ("switch rate").
+
+**Pre-stated readings** (per eligible model × domain cell):
+- **Sanity:** `ko_Hq` accuracy ≥ clean − 0.15 **and** `koHq_patch_mid` switch rate ≥ 0.50 (the asked variable reaches the cue without the question, through positions after it). Cells failing this are reported; V1–V2 are then uninterpretable.
+- **V1 (relayed through the carriers):** `koHq_patch_C` switch rate ≥ 0.25.
+- **V2 (relayed through the definition line):** `koHq_patch_D` switch rate ≥ 0.25.
+- Descriptive: `ko_Hq_C` accuracy, `patch_C` switch rate without knockout, the `Dn`/`Do` split.
+- V1 and V2 are not exclusive.

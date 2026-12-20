@@ -145,11 +145,12 @@ def main():
                             rec_(f"ko_On_ge_{c}", hf(ids, attention_mask=mOn).logits[0, -1])
                         with LayerMask(lm.layers, base_proc, set(range(0, c))):
                             rec_(f"ko_On_lt_{c}", hf(ids, attention_mask=mOn).logits[0, -1])
-                # mechanism checks
-                assert abs(r["full_mask"]["lp_ans"] - r["clean"]["lp_ans"]) < 1e-2
+                # mechanism checks (bf16 runs get a looser numerical tolerance)
+                TOL = 1e-2 if args.dtype == "float32" else 1e-1
+                assert abs(r["full_mask"]["lp_ans"] - r["clean"]["lp_ans"]) < TOL
                 for a_, b_ in ((f"ko_On_ge_0", "ko_On"), (f"ko_On_lt_{L}", "ko_On"),
                                (f"ko_On_ge_{L}", "full_mask"), ("ko_On_lt_0", "full_mask")):
-                    assert abs(r[a_]["lp_ans"] - r[b_]["lp_ans"]) < 1e-2, (a_, b_, r[a_], r[b_])
+                    assert abs(r[a_]["lp_ans"] - r[b_]["lp_ans"]) < TOL, (a_, b_, r[a_], r[b_])
                 assert r["ko_On"]["lp_ans"] != r["clean"]["lp_ans"], "knockout had no effect"
                 recs.append(r)
             if idx % 4 == 0:

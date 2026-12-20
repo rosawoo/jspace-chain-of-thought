@@ -893,6 +893,19 @@ def review_misc(avail):
         mac("probeEarlyMin", min(early)); mac("probeEarlyMax", max(early))
 
 
+def _bare_gate(t, dm):
+    """EMIT accuracy of the bare design (eligibility gate for v3.3/v3.4), or None if not run."""
+    sb = R("results_v2", "bare", t, f"summary_{dm}.json")
+    if os.path.exists(sb):
+        b = json.load(open(sb))["behaviour"]
+        return 0.5 * (b["EMIT/P"]["acc"] + b["EMIT/Q"]["acc"])
+    if os.path.exists(R("results_v2", "bare_beh", t, f"{dm}.jsonl")):
+        # gate from a behaviour-only bare run (same items, no lens fit needed)
+        bb = [r for r in jl(R("results_v2", "bare_beh", t, f"{dm}.jsonl")) if r["out"] == "EMIT"]
+        return float(np.mean([r["acc"] for r in bb]))
+    return None
+
+
 def locate_results():
     """Addendum v3.3: which tokens of the needed definition does the cue read? (results_v2/locate)"""
     conds = ["clean", "ko_all", "ko_On", "ko_Pn", "ko_Do", "keep_On", "keep_Pn", "keep_Dn"]
@@ -904,17 +917,8 @@ def locate_results():
     for t, _, disp in MODELS:
         for dm in DOMAINS:
             f = R("results_v2", "locate", t, f"{dm}.jsonl")
-            sb = R("results_v2", "bare", t, f"summary_{dm}.json")
-            if os.path.exists(sb):
-                b = json.load(open(sb))["behaviour"]
-                gate_acc = 0.5 * (b["EMIT/P"]["acc"] + b["EMIT/Q"]["acc"])
-            elif os.path.exists(R("results_v2", "bare_beh", t, f"{dm}.jsonl")):
-                # gate from a behaviour-only bare run (same items, no lens fit needed)
-                bb = [r for r in jl(R("results_v2", "bare_beh", t, f"{dm}.jsonl")) if r["out"] == "EMIT"]
-                gate_acc = float(np.mean([r["acc"] for r in bb]))
-            else:
-                continue
-            if not os.path.exists(f) or gate_acc <= CHANCE[dm] + GATE:
+            gate_acc = _bare_gate(t, dm)
+            if gate_acc is None or not os.path.exists(f) or gate_acc <= CHANCE[dm] + GATE:
                 continue
             recs = jl(f)
             cells += 1
@@ -965,6 +969,78 @@ def locate_results():
     open(R("paper", "tab_locate.tex"), "w").write("\n".join(lines) + "\n")
 
 
+def relation_results():
+    """Addendum v3.4: relation swap, layer-restricted operand knockouts, question knockout (results_v2/relation)."""
+    trows, rrows = [], []
+    n_cells, models = 0, set()
+    sanity = s1 = s2 = s3 = s3d = tpass = 0
+    ge_late, lt_late_diff, ge_mid, lt_mid_diff, ge_early = [], [], [], [], []
+    xm, oth_rel, hq_drop, hq_oth, keep_rel_xm, sw_on, sw_r, n_skip = [], [], [], [], [], [], [], []
+    for t, _, disp in MODELS:
+        for dm in DOMAINS:
+            f = R("results_v2", "relation", t, f"{dm}.jsonl")
+            g = _bare_gate(t, dm)
+            if g is None or not os.path.exists(f) or g <= CHANCE[dm] + GATE:
+                continue
+            recs = jl(f)
+            meta = json.load(open(R("results_v2", "relation", t, "meta.json")))
+            q1, q2, q3 = meta["cuts"]
+            n_cells += 1; models.add(t)
+            ch = CHANCE[dm]
+            A = lambda c: float(np.mean([r[c]["top1"] == r["ans_tok"] for r in recs]))
+            P = lambda c, rr=recs: float(np.mean([r[c]["top1"] == r["pred_tok"] for r in rr])) if rr else float("nan")
+            O = lambda c: float(np.mean([r[c]["top1"] == r["oth_tok"] for r in recs]))
+            corr = [r for r in recs if r["clean"]["top1"] == r["ans_tok"]]
+            clean = A("clean")
+            x_rel, sp_on, sp_r, k_rel = P("rel_clean"), P("patch_On_rel", corr), P("patch_R_rel", corr), P("keep_On_rel")
+            ok = x_rel > ch + GATE
+            sanity += ok
+            s1 += ok and sp_on >= 0.25; s2 += ok and sp_r >= 0.25; s3 += ok and k_rel > ch + GATE
+            s3d += k_rel > ch + GATE
+            gl, ll = A(f"ko_On_ge_{q3}"), A(f"ko_On_lt_{q3}")
+            tpass += gl <= ch + 0.10 and ll >= clean - 0.15
+            ge_late.append(gl); lt_late_diff.append(ll - clean)
+            ge_mid.append(A(f"ko_On_ge_{q2}")); lt_mid_diff.append(A(f"ko_On_lt_{q2}") - clean)
+            ge_early.append(A(f"ko_On_ge_{q1}"))
+            xm.append(x_rel); oth_rel.append(O("rel_clean")); keep_rel_xm.append(k_rel)
+            sw_on.append(sp_on); sw_r.append(sp_r)
+            hq_drop.append(clean - A("ko_Hq")); hq_oth.append(O("ko_Hq") - O("clean"))
+            n_skip.append(sum(json.load(open(R("results_v2", "relation", t, f"summary_{dm}.json")))["skipped"].values())
+                          if os.path.exists(R("results_v2", "relation", t, f"summary_{dm}.json")) else 0)
+            trows.append(" & ".join([disp, dm, str(len(recs)), f"{clean:.2f}", f"{A('ko_Hq'):.2f}"]
+                                    + [f"{A(f'ko_On_lt_{c}'):.2f} / {A(f'ko_On_ge_{c}'):.2f}" for c in (q1, q2, q3)]
+                                    + [f"{A('ko_On'):.2f}"]) + r"\\")
+            rrows.append(" & ".join([disp, dm, f"{ch + GATE:.2f}", f"{x_rel:.2f}", f"{O('rel_clean'):.2f}",
+                                     f"{k_rel:.2f}", f"{sp_on:.2f}", f"{sp_r:.2f}"]) + r"\\")
+    if not trows:
+        return
+    mac("relCells", str(n_cells), "{}"); mac("relModels", str(len(models)), "{}")
+    mac("relSanity", str(sanity), "{}"); mac("relSone", str(s1), "{}"); mac("relStwo", str(s2), "{}")
+    mac("relSthree", str(s3), "{}"); mac("relSthreeDescr", str(s3d), "{}"); mac("relT", str(tpass), "{}")
+    mac("relGeLateMax", max(ge_late)); mac("relGeMidMax", max(ge_mid)); mac("relGeEarlyMax", max(ge_early))
+    mac("relLtLateDiffMin", min(lt_late_diff), "{:+.2f}"); mac("relLtLateDiffMax", max(lt_late_diff), "{:+.2f}")
+    mac("relLtMidDiffMin", min(lt_mid_diff), "{:+.2f}")
+    mac("relXmMin", min(xm)); mac("relXmMax", max(xm))
+    mac("relOthMin", min(oth_rel)); mac("relOthMax", max(oth_rel))
+    mac("relKeepXmMin", min(keep_rel_xm)); mac("relKeepXmMax", max(keep_rel_xm))
+    mac("relSwOnMin", min(sw_on)); mac("relSwOnMax", max(sw_on)); mac("relSwRMin", min(sw_r)); mac("relSwRMax", max(sw_r))
+    mac("relHqDropMin", min(hq_drop), "{:+.2f}"); mac("relHqDropMax", max(hq_drop), "{:+.2f}")
+    mac("relHqOthMax", max(hq_oth), "{:+.2f}")
+    mac("relSkipMax", str(max(n_skip)), "{}")
+    lines = [r"\begin{tabular}{llc cc ccc c}", r"\toprule",
+             r" & & & & & \multicolumn{3}{c}{cue blocked from $O_n$ before / from layer $\ell$} & \\",
+             r"\cmidrule(lr){6-8}",
+             r"model & dom. & $n$ & clean & no $H_q$ & $\lfloor L/4\rfloor$ & $\lfloor L/2\rfloor$ & $\lfloor 3L/4\rfloor$ & all\\",
+             r"\midrule"] + trows + [r"\bottomrule", r"\end{tabular}"]
+    open(R("paper", "tab_timing.tex"), "w").write("\n".join(lines) + "\n")
+    lines = [r"\begin{tabular}{ll c cc c cc}", r"\toprule",
+             r" & & & \multicolumn{2}{c}{``before'' prompt} & sees only $O_n$ & \multicolumn{2}{c}{patched: $\to X^-$}\\",
+             r"\cmidrule(lr){4-5}\cmidrule(lr){7-8}",
+             r"model & dom. & thr. & $X^-$ & other var. & $X^-$ & $O_n$ & $R$\\", r"\midrule"] + rrows + \
+            [r"\bottomrule", r"\end{tabular}"]
+    open(R("paper", "tab_relation.tex"), "w").write("\n".join(lines) + "\n")
+
+
 if __name__ == "__main__":
     head_checks()
     screen_table()
@@ -983,6 +1059,7 @@ if __name__ == "__main__":
     defs_tokens_table()
     review_misc(avail)
     locate_results()
+    relation_results()
     # every camelCase macro used in the text must be generated; missing ones are rendered as ?? and listed
     import re
     used = set()
