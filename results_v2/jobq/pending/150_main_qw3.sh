@@ -1,0 +1,1 @@
+.venv/bin/python -u -m jcot.run_fm2 --model Qwen/Qwen3-1.7B-Base --lens results_v2/lenses/qwen3-1.7b_ml24.pt --n 96 --d 4 --outputs EMIT --patch --patch-n 48 --domains months,letters --split dev --out results_v2/main/qw3

@@ -1,0 +1,1 @@
+.venv/bin/python -u -m jcot.question_use --model tiiuae/Falcon3-3B-Base --dtype bfloat16 --n 96 --out results_v2/question_use/f3

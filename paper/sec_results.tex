@@ -9,6 +9,17 @@ We therefore study the one-hop case in the \nModels{} eligible models, with $96$
 
 \begin{table*}[t]
 \centering\scriptsize
+\input{tab_screen}
+\caption{Behaviour screen (\screenN{} items per domain and format; top-1 accuracy).
+\texttt{EMIT}: one silent hop (\texttt{Find P.} \dots\ \texttt{Answer: P is}); bold: passes the pre-registered gate (above chance${}+0.20$, chance $=1/12$ for months and $1/22$ for letters).
+\texttt{COMP}: two hops (\texttt{the month after P}); $\to X$: fraction of \texttt{COMPOSE} prompts answered with the intermediate $X_P$.
+\texttt{LATE}: the step size is given after the carriers.
+\texttt{LOOK}: the answer is a colour looked up in a table, given after the carriers, that is keyed by the computed value.}
+\label{tab:screen}
+\end{table*}
+
+\begin{table*}[t]
+\centering\scriptsize
 \input{tab_main}
 \caption{Main results (J-lens, $z$ units; brackets: item-bootstrap 95\% CI).
 \emph{acc}: \texttt{EMIT} accuracy.
@@ -51,7 +62,10 @@ The models thus carry \emph{what} was asked and \emph{what} was given, but not t
 \paragraph{Carriers are not used; the cue letter is (H3).}
 Replacing all carrier states, at every layer, with those of the counterfactual-definition prompt never changes the answer (at most \carCfMaxFlip{} of correct prompts switch; $\Delta\log p\in[\carCfDlpLo,\carCfDlpHi]$), and neither does replacing them with those of the other-question prompt (at most \carOtherMaxFlip{}).
 Both positive controls succeed: patching the definition line switches at least \defsCfMinFlip{} of correct answers to $X^\ast$, and patching only the variable letter in the cue switches \cueLetterMinFlip{}--\cueLetterMaxFlip{} to the other variable's value (\cref{fig:patch}).
-Strikingly, patching the \emph{question} line with that of the other question switches at most \headMaxFlip{} of answers and even raises the log-probability of the original answer ($\Delta\log p$ \headDlpMin{} to \headDlpMax{}): the answer is determined by the letter in the cue, and the advance question, although decodable downstream, is not used.
+The advance question itself has little influence on the answer.
+Behaviourally, swapping the question to the other variable while keeping the cue (\texttt{Find Q.} \dots\ \texttt{Answer: P is}) changes accuracy with respect to the cue by \quMismatchDeltaMin{} to \quMismatchDeltaMax{}, and the output follows the question rather than the cue in at most \quToOtherMax{} of prompts; deleting the question line changes accuracy by \quNoqDeltaMin{} to \quNoqDeltaMax{} (exploratory).
+Consistently, patching the question line with that of the other question switches at most \headMaxFlip{} of correct answers (this patch replaces block outputs but not the input embeddings, so it is reported only as supporting evidence).
+The answer is thus driven by the variable named at the cue, and the advance question, although decodable downstream, is largely ignored.
 
 \begin{figure}[t]
 \centering

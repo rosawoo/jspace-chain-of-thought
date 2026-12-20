@@ -1,0 +1,11 @@
+\begin{abstract}
+When a question comes before the information needed to answer it, does a language model compute the answer as soon as it can, or only when it has to respond?
+We introduce a question-first paradigm with two symmetric variables and minimal within-item contrasts that test whether a needed but never-written value (e.g.\ \emph{the month after March}) is held in the residual stream while unrelated text is read.
+We read these states with the logit lens and the Jacobian lens (J-lens), and give two exact tools for the latter: candidate-restricted lens rows that make fitting cheap, and an additive decomposition of the lens by source--target lag.
+In \nModels{} small open models from five families and two domains, the intervening positions encode which variable was asked and the operands that were given, but not the needed value.
+Need and definition contrasts there are zero to within $\pm\carrierCIbound$ standard units.
+Overwriting these states with those of a counterfactual prompt never changes the answer, while the same intervention on the definition or the cue does.
+The value first becomes readable at the answer cue, after about three quarters of the network's depth.
+The J-lens finds nothing the logit lens misses.
+Small models thus compute silent one-hop answers just in time, which limits what lens-based monitors can see before the output.
+\end{abstract}
