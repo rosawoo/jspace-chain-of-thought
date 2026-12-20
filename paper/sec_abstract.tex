@@ -1,10 +1,9 @@
 \begin{abstract}
-When a language model knows the question before it reads the information needed to answer it, does it compute the answer in advance?
-We study a controlled question-first task: the model learns which of two variables will be asked (\texttt{Find P.}), reads two one-step definitions (\texttt{P is the month after March.}), unrelated filler, and a cue that does not name the variable.
-The logit lens and the Jacobian lens read the successor at the needed definition and faintly in the filler, but an identity control (\texttt{P is March.}) yields a comparable readout, so the signal largely reflects association with the operand.
-Causal tests place the answer elsewhere.
-Blocking the cue's attention to the needed operand token drops accuracy to at most \locKoOnMax{}, and the model then answers with the other operand's successor; blocking or patching the token after it, where the successor is readable, has almost no effect.
-The cue's access to the operand is necessary in the last quarter of the layers and dispensable in the first half.
-\tpAbstract{}
-Where a lens makes the answer visible need not be where the model reads it from.
+When a language model knows the question before the information needed to answer it, does it compute the answer in advance?
+We study a question-first task: the model learns which of two variables is asked (\texttt{Find P.}), reads two definitions (\texttt{P is the month after March.}), filler, and a cue that does not name the variable.
+The logit and Jacobian lenses read the successor at the needed definition and faintly in the filler, but an identity control (\texttt{P is March.}) yields a comparable readout, so the signal largely reflects association with the operand.
+Blocking the cue's attention to the needed operand drops accuracy to at most \locKoOnMax{} and makes the model answer with the other operand's successor; blocking or patching the next token, where the successor is readable, has almost no effect.
+The cue needs this access only in a narrow band of layers about three quarters of the way up.
+Whether the successor is computed at the cue or prepared at the operand in a form the lenses miss remains open.
+Where a lens makes an answer visible need not be where the model reads it from.
 \end{abstract}

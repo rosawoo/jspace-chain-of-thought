@@ -1452,6 +1452,9 @@ def controls_results():
     crow, trow, models = [], [], set()
     n_c = k1 = k2 = tpr = 0
     ctl_dacc, ctl_oth, oo_gain, early, lt_half, ge_late, lt_late = [], [], [], [], [], [], []
+    tp_n, tp_rel = [], None
+    peak_bins, peak_frac, off_peak, oo_peak, pk_lo, pk_hi = set(), [], [], [], [], []
+    nn_dacc, nn_oth, on_dacc, on_oth, rest_dacc, rest_oth, tp_dev = [], [], [], [], [], [], []
     heat = {}
     tp_cells = tp_san = c1 = c2 = 0
     tp_vals = {k: [] for k in ("alt", "all", "early", "late", "pn", "lo")}
@@ -1481,6 +1484,10 @@ def controls_results():
             ctl_dacc += [v - clean for v in ctl.values()]
             ctl_oth += [v - oclean for v in octl.values()]
             oo_gain.append(A("ko_Oo") - clean)
+            nn_dacc.append(ctl["Nn"] - clean); nn_oth.append(octl["Nn"] - oclean)
+            on_dacc.append(kon - clean); on_oth.append(okon - oclean)
+            rest_dacc += [ctl[k] - clean for k in ("Vn", "Amatch", "Rand")]
+            rest_oth += [octl[k] - oclean for k in ("Vn", "Amatch", "Rand")]
             crow.append(" & ".join([disp, dm, f"{clean:.2f}", f"{kon - clean:+.2f} ({okon - oclean:+.2f})"]
                                    + [f"{ctl[k] - clean:+.2f} ({octl[k] - oclean:+.2f})" for k in ("Nn", "Vn", "Amatch", "Rand")]
                                    + [f"{A('ko_Oo') - clean:+.2f}"]) + r"\\")
@@ -1491,6 +1498,11 @@ def controls_results():
                     if S_ in ("On", "Pn"):
                         heat.setdefault((S_, "ge", b), []).append(A(f"ge_{S_}_{b}") - clean)
             early += [abs(A(f"bin_On_{b}") - clean) for b in range(4)]
+            bd = [A(f"bin_On_{b}") - clean for b in range(8)]
+            pb = int(np.argmin(bd)); peak_bins.add(pb); pk_lo.append(bins[pb]); pk_hi.append(bins[pb + 1] - 1)
+            peak_frac.append(bd[pb] / (kon - clean))
+            off_peak += [abs(x) for j, x in enumerate(bd) if j != pb]
+            oo_peak.append(A(f"bin_Oo_{pb}") - clean)
             lt_half.append(A(f"lt_On_{L // 2}") - clean)
             gl, ll = A("ge_On_6"), A(f"lt_On_{(3 * L) // 4}")
             ge_late.append(gl); lt_late.append(ll - clean)
@@ -1499,6 +1511,8 @@ def controls_results():
             tp = [r for r in recs if "tp_On_all" in r]
             if tp:
                 tp_cells += 1
+                fz = json.load(open(R("results_v2", "opswap_feas", f"{t}.json")))
+                tp_dev.append(fz[f"{dm}/{meta['rel']}"]["acc"]); tp_rel = meta["rel"]
                 alt = float(np.mean([r["rel_clean"]["top1"] == r["x2_tok"] for r in tp]))
                 use = [r for r in tp if r["clean"]["top1"] == r["ans_tok"] and r["rel_clean"]["top1"] == r["x2_tok"]]
                 SW = lambda c: float(np.mean([r[c]["top1"] == r["x2_tok"] for r in use])) if use else float("nan")
@@ -1508,6 +1522,7 @@ def controls_results():
                                      - (r["clean_x2"]["lp_x2"] - r["clean_x2"]["lp_ans"]) for r in use])) if use else float("nan")
                 ok = alt > ch + GATE and len(use) >= 16
                 tp_san += ok
+                tp_n.append(len(use))
                 c1 += ok and sw_all >= 0.25
                 c2 += ok and sw_all >= 0.25 and sw_late >= 0.5 * sw_all and sw_early < 0.5 * sw_all
                 for k, v in (("alt", alt), ("all", sw_all), ("early", sw_early), ("late", sw_late), ("pn", sw_pn), ("lo", lo_)):
@@ -1521,6 +1536,17 @@ def controls_results():
     mac("kcCtlDaccMin", min(ctl_dacc), "{:+.2f}"); mac("kcCtlDaccMax", max(ctl_dacc), "{:+.2f}")
     mac("kcCtlOthMax", max(ctl_oth), "{:+.2f}")
     mac("kcOoGainMin", min(oo_gain), "{:+.2f}"); mac("kcOoGainMax", max(oo_gain), "{:+.2f}")
+    mac("kcNnDaccMin", min(nn_dacc), "{:+.2f}"); mac("kcNnDaccMax", max(nn_dacc), "{:+.2f}")
+    mac("kcNnOthMin", min(nn_oth), "{:+.2f}"); mac("kcNnOthMax", max(nn_oth), "{:+.2f}")
+    mac("kcOnDaccMin", min(on_dacc), "{:+.2f}"); mac("kcOnDaccMax", max(on_dacc), "{:+.2f}")
+    mac("kcOnOthMin", min(on_oth), "{:+.2f}"); mac("kcOnOthMax", max(on_oth), "{:+.2f}")
+    mac("kcRestDaccMin", min(rest_dacc), "{:+.2f}"); mac("kcRestDaccMax", max(rest_dacc), "{:+.2f}")
+    mac("kcRestOthMax", max(rest_oth), "{:+.2f}")
+    mac("hmPeakBins", ", ".join(f"{b + 1}" for b in sorted(peak_bins)), "{}")
+    mac("hmPeakSame", "yes" if len(peak_bins) == 1 else "no", "{}")
+    mac("hmPeakFracMin", min(peak_frac)); mac("hmOffPeakMax", max(off_peak))
+    mac("hmOoPeakMin", min(oo_peak), "{:+.2f}"); mac("hmOoPeakMax", max(oo_peak), "{:+.2f}")
+    mac("hmPeakLayers", ", ".join(sorted({f"{a}--{b}" for a, b in zip(pk_lo, pk_hi)})), "{}")
     mac("hmCells", str(n_c), "{}"); mac("hmTprime", str(tpr), "{}")
     mac("hmEarlyMax", max(early)); mac("hmLtHalfMin", min(lt_half), "{:+.2f}"); mac("hmLtHalfMax", max(lt_half), "{:+.2f}")
     mac("hmGeLateMax", max(ge_late)); mac("hmLtLateMin", min(lt_late), "{:+.2f}"); mac("hmLtLateMax", max(lt_late), "{:+.2f}")
@@ -1550,6 +1576,9 @@ def controls_results():
     if trow:
         mac("tpCells", str(tp_cells), "{}"); mac("tpSanity", str(tp_san), "{}")
         mac("tpCone", str(c1), "{}"); mac("tpCtwo", str(c2), "{}")
+        mac("tpRelName", {"before": "\\emph{before}, the predecessor"}.get(tp_rel, tp_rel), "{}")
+        mac("tpDevMin", min(tp_dev)); mac("tpDevMax", max(tp_dev))
+        mac("tpNMin", str(min(tp_n)), "{}"); mac("tpNMax", str(max(tp_n)), "{}")
         for k, nm in (("alt", "Alt"), ("all", "All"), ("early", "Early"), ("late", "Late"), ("pn", "Pn")):
             v = [x for x in tp_vals[k] if x == x]
             if v:

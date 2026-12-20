@@ -189,7 +189,7 @@ Addendum v3.5 asks how the asked variable reaches the cue when the cue cannot at
 
 \section{Operand transplant (v3.6)}
 \label{app:transplant}
-\tpAppText{}
+Addendum v3.6 transplants the needed operand's states (all layers, only before $\lfloor L/2\rfloor$, or only from $\lfloor 3L/4\rfloor$) from a prompt in which every definition and exemplar uses an alternative relation into the original successor prompt, and records whether the answer switches to the alternative prompt's answer $X_2$. The relation was chosen on dev-split items by the pre-registered rule (highest minimum accuracy across domains among \emph{before}, \emph{two after} and \emph{two before}); \emph{two after} and \emph{two before} were at or near zero. On test items the alternative prompt yields $X_2$ in only \tpAltMin{}--\tpAltMax{} of prompts, and only \tpNMin{}--\tpNMax{} prompts per condition are both clean-correct and alternative-correct, short of the pre-registered $16$. The sanity check therefore fails in every condition and we do not interpret the switch rates in \cref{tab:transplant}; they are reported for completeness only.
 \begin{table}[h]
 \caption{Operand transplant from the alternative-operation prompt (v3.6). \emph{alt.}: rate at which the alternative-operation prompt yields its answer $X_2$; $n$: prompts entering the switch rates; switch rate to $X_2$ when $O_n$ (or $P_n$) states are transplanted at all layers, only before $\lfloor L/2\rfloor$, or only from $\lfloor 3L/4\rfloor$.}
 \label{tab:transplant}

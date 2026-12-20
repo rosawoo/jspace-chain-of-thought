@@ -79,7 +79,9 @@ Blocking the cue from the operand token alone drops accuracy to at most \locKoOn
 Patching the operand token's states from the counterfactual prompt shifts the log-odds towards $X^\ast$ by \loOnMin{}--\loOnMax{} nats, as much as patching the whole definition (\loDnMin{}--\loDnMax{}), and switches \locSwOnMin{}--\locSwOnMax{} of correct answers.
 With the operand as the only visible token of the question and definitions, accuracy is \locKeepOnMin{}--\locKeepOnMax{} (above chance${}+0.20$ in \locRtwo{} of \locCells{} conditions).
 This is not a generic effect of masking a token the cue attends to (\cref{tab:controls}).
-Blocking the needed definition's noun or variable letter, the positions whose cue attention best matches the operand's, or random positions changes accuracy by \kcCtlDaccMin{} to \kcCtlDaccMax{} and raises the other-value rate by at most \kcCtlOthMax{} (pre-registered reading K1 holds in \kcKone{} of \kcCells{} conditions; K2, specificity of the redirection, in \kcKtwo{}).
+Blocking the needed definition's variable letter, the positions whose cue attention best matches the operand's, or random positions changes accuracy by \kcRestDaccMin{} to \kcRestDaccMax{} and raises the other-value rate by at most \kcRestOthMax{}, against \kcOnDaccMin{} to \kcOnDaccMax{} and \kcOnOthMin{} to \kcOnOthMax{} for the operand.
+The one control that matters is the needed definition's noun (\texttt{month}/\texttt{letter}), which costs \kcNnDaccMin{} to \kcNnDaccMax{} accuracy and raises the other-value rate by \kcNnOthMin{} to \kcNnOthMax{}; this exceeds the pre-registered tolerance, so the readings of operand-specific dependence (K1) and specific redirection (K2) hold in only \kcKone{} and \kcKtwo{} of \kcCells{} conditions.
+The dependence is therefore concentrated on the operand but not confined to it: the cue also draws, far more weakly, on the rest of the needed definition.
 Blocking the other operand instead raises accuracy by \kcOoGainMin{} to \kcOoGainMax{}: many errors come from interference between the two definitions.
 
 \paragraph{The positions where the successor is readable are not.}
@@ -112,7 +114,7 @@ Blocking it from the question line changes accuracy by only \needHqDiffMin{} to 
 Restricting the operand knockout to ranges of layers shows when the cue's access matters (\cref{fig:heatmap}).
 Blocking it in any one eighth of the layers in the first half changes accuracy by at most \hmEarlyMax{}, and blocking it throughout the first half by \hmLtHalfMin{} to \hmLtHalfMax{}.
 Blocking it from layer $\lfloor 3L/4\rfloor$ onwards drops accuracy to at most \hmGeLateMax{}, close to the full knockout, while blocking it at every layer before $\lfloor 3L/4\rfloor$ changes accuracy by \hmLtLateMin{} to \hmLtLateMax{}; the pre-registered late-read reading T$'$ holds in \hmTprime{} of \hmCells{} conditions.
-\hmText{}
+The dependence is sharply localised in depth (\cref{fig:heatmap}): blocking the operand in a single eighth of the layers, the seventh (layers \hmPeakLayers{}), already removes at least \hmPeakFracMin{} of the full knockout's effect, while blocking it in any other single eighth changes accuracy by at most \hmOffPeakMax{}. Blocking the \emph{other} operand in that same eighth raises accuracy (\hmOoPeakMin{} to \hmOoPeakMax{}), so the competition between the two operands is resolved in the same band.
 The same knockouts at $P_n$ and the carriers have little effect at any depth, and the operand knockout's timing matches the late rise of the need effect at the cue (\cref{fig:layers}).
 This shows when the cue's \emph{read} of the operand matters, not when any representation of the answer is formed.
 
@@ -129,7 +131,8 @@ The interventions above act on whole positions, so they cannot tell whether the 
 To separate them, we transplant the operand's states between prompts that apply different operations to the same operand.
 Our first attempt, changing only the needed definition to \emph{before}, failed its pre-registered sanity check: the ``before'' prompt mostly elicits the other variable's value (\relOthMin{}--\relOthMax{}; predecessor \relXmMin{}--\relXmMax{}; \cref{app:relation}).
 We therefore chose, on dev-split items only and by a pre-registered rule, a relation that the models perform when all definitions and exemplars use it (\tpRelName{}; dev accuracy \tpDevMin{}--\tpDevMax{}), and transplanted the operand's states from that prompt into the original one.
-\tpText{}
+Only \tpNMin{}--\tpNMax{} prompts per condition met the transplant's preconditions (clean prompt correct and alternative prompt answering with its own value $X_2$, which happened in \tpAltMin{}--\tpAltMax{} of prompts), so the pre-registered sanity check failed in \tpCells{} of \tpCells{} conditions and the readings C1--C2 are uninterpretable (\cref{app:transplant}).
+The question of where the step is applied therefore remains open: every result above is consistent both with the cue applying the step to the operand's identity late in depth and with a successor prepared at the operand position in a format both lenses miss.
 
 \subsection{When the cue names the variable}
 \label{sec:standard}

@@ -6,7 +6,7 @@ In a task where the question announces which value will be needed, the lenses sh
 The answer does not depend on those positions.
 It depends on the cue reading the needed operand's own token, in the last quarter of the layers, and when that token is hidden the model answers with the other operand's successor rather than a value stored elsewhere.
 The readout at the definition is about as strong when nothing has to be computed, so it reflects the operand's association with its successor more than a computation.
-\tpDiscussion{}
+What this does not settle is where the successor is computed. The model could read the operand's identity late and apply the step at the cue, or read a successor that was prepared at the operand position in a format neither lens decodes; our position-level interventions cannot tell these apart, and the transplant test designed to do so was uninterpretable because the models rarely perform the alternative operation. A sharper test needs a model, or a relation, with two reliable operations on the same operand.
 
 \paragraph{Implications for lens-based monitoring.}
 A value-like lens readout before the output is not, by itself, evidence that the model has computed that value there or will use it.
