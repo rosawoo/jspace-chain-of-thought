@@ -54,6 +54,7 @@ def main():
     ap.add_argument("--kshot", type=int, default=3)
     ap.add_argument("--dtype", default="float32", choices=["float32", "bfloat16"])
     ap.add_argument("--rel", default=None, help="relation for the operand transplant (Part C), e.g. two_after")
+    ap.add_argument("--rel-domains", default=None, help="domains in which Part C runs (default: all)")
     ap.add_argument("--parts", default="A,B,C")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
@@ -142,7 +143,7 @@ def main():
                         for c in cuts:
                             with LayerMask(lm.layers, base_proc, set(range(0, c))):
                                 rec_(f"lt_On_{c}", hf(ids, attention_mask=mask(S["On"])).logits[0, -1])
-                if "C" in parts and args.rel:
+                if "C" in parts and args.rel and (args.rel_domains is None or domain in args.rel_domains.split(",")):
                     fm2.REL = RELS[args.rel]
                     good = valid(p, need)
                     prompt_b = build(p, "EMIT", need)
