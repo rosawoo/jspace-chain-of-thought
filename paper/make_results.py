@@ -396,7 +396,7 @@ def boot_mean(x, n=4000, seed=0):
 
 def question_use(avail):
     """Behavioural question-use test (jcot.question_use): per item, average over the two needs."""
-    rows, dm_, dn_, to_ = [], [], [], []
+    rows, dm_, dn_, to_, tx_ = [], [], [], [], []
     for t, _, disp in avail:
         for dm in DOMAINS:
             p = R("results_v2", "question_use", t, f"{dm}.jsonl")
@@ -412,7 +412,7 @@ def question_use(avail):
             dnoq = boot_mean(np.array(acc["noq"]) - np.array(acc["match"]))
             toth = float(np.mean(g("mismatch", lambda r: r["to_other"])))
             toth0 = float(np.mean(g("match", lambda r: r["to_other"])))
-            dm_.append(dmis[0]); dn_.append(dnoq[0]); to_.append(toth)
+            dm_.append(dmis[0]); dn_.append(dnoq[0]); to_.append(toth); tx_.append(toth - toth0)
             c = lambda v: f"{v[0]:+.2f} [{v[1]:+.2f}, {v[2]:+.2f}]"
             rows.append(" & ".join([disp if dm == DOMAINS[0] else "", dm, f"{np.mean(acc['match']):.2f}",
                                     c(dmis), c(dnoq), f"{toth0:.2f}", f"{toth:.2f}"]) + r"\\")
@@ -425,6 +425,7 @@ def question_use(avail):
     mac("quNoqDeltaMin", min(dn_), "{:+.2f}")
     mac("quNoqDeltaMax", max(dn_), "{:+.2f}")
     mac("quToOtherMax", max(to_))
+    mac("quToOtherExcessMax", max(tx_), "{:+.2f}")
 
 
 def probe_results(avail):

@@ -67,7 +67,8 @@ Replacing all carrier states, at every layer, with those of the counterfactual-d
 The definition-line patch, a positive control, switches at least \defsCfMinFlip{} of correct answers to $X^\ast$ in every cell.
 The second control, patching only the variable letter in the cue, switches \cueLetterMinFlip{}--\cueLetterMaxFlip{} of correct answers to the other variable's value; it passes our criterion ($\ge 0.5$) in \ctrlPass{} of \ctrlCells{} cells, so where it fails, the null carrier patch is a weaker test (\cref{fig:patch}).
 With the standard cue the advance question is redundant, because the cue repeats the variable.
-Behaviourally, swapping the question to the other variable while keeping the cue (\texttt{Find Q.} \dots\ \texttt{Answer: P is}) changes accuracy by \quMismatchDeltaMin{} to \quMismatchDeltaMax{}, and the output follows the question rather than the cue in at most \quToOtherMax{} of prompts; deleting the question changes accuracy by \quNoqDeltaMin{} to \quNoqDeltaMax{} (exploratory).
+Behaviourally, swapping the question to the other variable while keeping the cue (\texttt{Find Q.} \dots\ \texttt{Answer: P is}) raises the rate at which the output is the other variable's value by at most \quToOtherExcessMax{} (\cref{app:question}), so the question does not select the answer.
+It can still interfere: swapping it changes accuracy by \quMismatchDeltaMin{} to \quMismatchDeltaMax{}, and deleting it by \quNoqDeltaMin{} to \quNoqDeltaMax{} (exploratory).
 The null carrier patch could therefore reflect a model that ignores the question.
 The next experiment removes this possibility.
 
@@ -91,7 +92,7 @@ Relay: accuracy on the patching subset without intervention, when the cue cannot
 
 \paragraph{When the question is needed, the carriers are still not used.}
 In a pre-registered follow-up on held-out items, the cue no longer names the variable (\texttt{Answer: the month is}), so the answer depends on the question (accuracy \bareAccMin{}--\bareAccMax{}; \cref{tab:bare}).
-The models now use the question: patching the question line with that of the other question switches \bareHeadFlipMin{}--\bareHeadFlipMax{} of correct answers to the other variable's value.
+The models now use the question: patching the question line with that of the other question switches \bareHeadFlipMin{}--\bareHeadFlipMax{} of correct answers to the other variable's value, although this patch leaves the input embeddings in place and so can only underestimate (\cref{app:deviations}).
 The carrier states change little.
 The probe recovers the asked variable from them as before (middle band \bareProbeMidMin{}--\bareProbeMidMax{}, last quarter at least \bareProbeLateMin{}; null at most \bareProbeNullMax{}).
 The late need effect for the value stays below that for the operand in \bareKzeroBelowOp{} of \bareNCells{} cells; it remains positive in \bareHolmSig{} of \bareNCells{} after Holm correction and reaches \bareRatioPct\% of the cue effect, exceeding our pre-registered 5\% bound in \bareRatioOverFive{} of \bareNCells{} cells.
