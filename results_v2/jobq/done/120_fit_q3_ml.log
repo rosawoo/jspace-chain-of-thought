@@ -16,3 +16,11 @@ prompt 14/24 valid=111 991s
 prompt 15/24 valid=111 1145s
 prompt 16/24 valid=111 1298s
 prompt 17/24 valid=111 1430s
+prompt 18/24 valid=111 1581s
+prompt 19/24 valid=111 1695s
+prompt 20/24 valid=111 1804s
+prompt 21/24 valid=111 1943s
+prompt 22/24 valid=111 2092s
+prompt 23/24 valid=111 2216s
+prompt 24/24 valid=111 2263s
+saved results_v2/lenses/qwen2.5-3b_ml24.pt

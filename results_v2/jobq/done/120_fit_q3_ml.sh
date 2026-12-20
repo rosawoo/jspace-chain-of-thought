@@ -1,0 +1,1 @@
+.venv/bin/python -u -m jcot.fit_restricted --model Qwen/Qwen2.5-3B --dtype bfloat16 --n-prompts 24 --batch 6 --max-seq-len 128 --n-sketch 0 --vtypes months,letters --out results_v2/lenses/qwen2.5-3b_ml24.pt

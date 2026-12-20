@@ -428,23 +428,26 @@ def question_use(avail):
 
 
 def probe_results(avail):
-    accs_mid, accs_late, nulls = [], [], []
-    for t, _, _ in avail:
-        for dm in DOMAINS:
-            p = R("results_v2", "main", t, f"probe_need_{dm}.json")
-            if not os.path.exists(p):
-                return
-            r = json.load(open(p))
-            a = np.array(r["acc"])
-            L = len(a)
-            accs_mid.append(a[L // 4: 3 * L // 4].mean())
-            accs_late.append(a[3 * L // 4:].mean())
-            nulls.append(max(n[1] for n in r["null"]))
-    if accs_mid:
-        mac("probeMidMin", min(accs_mid))
-        mac("probeMidMax", max(accs_mid))
-        mac("probeLateMin", min(accs_late))
-        mac("probeNullMax", max(nulls))
+    for run, pre in (("main", "probe"), ("bare", "bareProbe")):
+        accs_mid, accs_late, nulls, n = [], [], [], 0
+        for t, _, _ in avail:
+            for dm in DOMAINS:
+                p = R("results_v2", run, t, f"probe_need_{dm}.json")
+                if not os.path.exists(p):
+                    continue
+                r = json.load(open(p))
+                a = np.array(r["acc"])
+                L = len(a)
+                accs_mid.append(a[L // 4: 3 * L // 4].mean())
+                accs_late.append(a[3 * L // 4:].mean())
+                nulls.append(max(n_[1] for n_ in r["null"]))
+                n += 1
+        if accs_mid:
+            mac(pre + "MidMin", min(accs_mid))
+            mac(pre + "MidMax", max(accs_mid))
+            mac(pre + "LateMin", min(accs_late))
+            mac(pre + "NullMax", max(nulls))
+            mac(pre + "Cells", str(n), "{}")
 
 
 def fig_layers(avail):
