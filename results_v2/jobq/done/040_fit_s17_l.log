@@ -1,0 +1,26 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+prompt 1/24 valid=111 35s
+prompt 2/24 valid=111 70s
+prompt 3/24 valid=111 104s
+prompt 4/24 valid=111 139s
+prompt 5/24 valid=111 174s
+prompt 6/24 valid=111 208s
+prompt 7/24 valid=111 246s
+prompt 8/24 valid=111 281s
+prompt 9/24 valid=111 315s
+prompt 10/24 valid=111 349s
+prompt 11/24 valid=111 383s
+prompt 12/24 valid=111 417s
+prompt 13/24 valid=111 451s
+prompt 14/24 valid=111 485s
+prompt 15/24 valid=111 519s
+prompt 16/24 valid=111 552s
+prompt 17/24 valid=111 586s
+prompt 18/24 valid=111 620s
+prompt 19/24 valid=111 653s
+prompt 20/24 valid=111 687s
+prompt 21/24 valid=111 720s
+prompt 22/24 valid=111 754s
+prompt 23/24 valid=111 788s
+prompt 24/24 valid=111 822s
+saved results_v2/lenses/smollm2-1.7b_l24.pt

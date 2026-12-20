@@ -1,0 +1,26 @@
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+prompt 1/24 valid=111 34s
+prompt 2/24 valid=111 68s
+prompt 3/24 valid=111 102s
+prompt 4/24 valid=111 136s
+prompt 5/24 valid=111 170s
+prompt 6/24 valid=111 204s
+prompt 7/24 valid=111 238s
+prompt 8/24 valid=111 271s
+prompt 9/24 valid=111 304s
+prompt 10/24 valid=111 338s
+prompt 11/24 valid=111 371s
+prompt 12/24 valid=111 405s
+prompt 13/24 valid=111 438s
+prompt 14/24 valid=111 474s
+prompt 15/24 valid=111 508s
+prompt 16/24 valid=111 542s
+prompt 17/24 valid=111 575s
+prompt 18/24 valid=111 608s
+prompt 19/24 valid=111 640s
+prompt 20/24 valid=111 673s
+prompt 21/24 valid=111 706s
+prompt 22/24 valid=111 739s
+prompt 23/24 valid=111 772s
+prompt 24/24 valid=111 805s
+saved results_v2/lenses/qwen2.5-1.5b_ml24.pt

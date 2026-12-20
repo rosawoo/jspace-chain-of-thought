@@ -72,7 +72,7 @@ Committed before any v3.2 readout or patching result was inspected. Seen beforeh
   - Patching on the first 32 items.
   - Same lenses, carriers and cells as v3.
 - **`copy` style (control, readouts only):** identity definitions `P is March. Q is August.`, cue `Answer:`, answer = operand.
-  - Same items, n=48.
+  - Same items, n=64 (item order depends on n, so the same n is needed for exact pairing).
   - Item.X stays operand+1, so the k-profile is aligned with the bare run.
 - **Relay test (bare, patched items):** the cue tokens (`Answer:` line) are blocked from attending to the question and definition lines at all layers (4D attention mask). The runs are:
   - `ko`: the knockout alone;

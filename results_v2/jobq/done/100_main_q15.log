@@ -1,0 +1,30 @@
+months 0/96 28s
+months 8/96 228s
+months 16/96 429s
+months 24/96 628s
+months 32/96 872s
+months 40/96 1070s
+months 48/96 1251s
+months 56/96 1310s
+months 64/96 1368s
+months 72/96 1429s
+months 80/96 1490s
+months 88/96 1551s
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.7604166666666666, "lp_ans": -0.9484542854285488, "emitX": 0.7604166666666666, "mass": 0.9609500363779565}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.7083333333333334, "lp_ans": -1.2765300101600587, "emitX": 0.7083333333333334, "mass": 0.9582314205666383}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "months", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.32581229861049604, "emitX": null, "mass": 0.02787676721830697}
+letters 0/96 25s
+letters 8/96 223s
+letters 16/96 426s
+letters 24/96 633s
+letters 32/96 839s
+letters 40/96 1261s
+letters 48/96 1447s
+letters 56/96 1508s
+letters 64/96 1569s
+letters 72/96 1630s
+letters 80/96 1690s
+letters 88/96 1750s
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.8229166666666666, "lp_ans": -1.0632157442936052, "emitX": 0.8229166666666666, "mass": 0.9123695694531003}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 0.90625, "lp_ans": -1.0139870482186477, "emitX": 0.9166666666666666, "mass": 0.8978710006922483}
+{"model": "Qwen/Qwen2.5-1.5B", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.4355725343339145, "emitX": null, "mass": 0.06096200165726865}

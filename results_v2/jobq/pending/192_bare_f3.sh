@@ -1,0 +1,1 @@
+.venv/bin/python -u -m jcot.run_fm2 --model tiiuae/Falcon3-3B-Base --dtype bfloat16 --lens results_v2/lenses/falcon3-3b_ml24.pt --n 64 --d 4 --outputs EMIT --patch --patch-n 32 --domains months,letters --split test --style bare --out results_v2/bare/f3

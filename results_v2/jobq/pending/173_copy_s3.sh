@@ -1,0 +1,1 @@
+.venv/bin/python -u -m jcot.run_fm2 --model HuggingFaceTB/SmolLM3-3B-Base --dtype bfloat16 --lens results_v2/lenses/smollm3-3b_ml24.pt --n 64 --d 4 --outputs EMIT --domains months,letters --split test --style copy --out results_v2/copy/s3

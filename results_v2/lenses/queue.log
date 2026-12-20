@@ -1,0 +1,1 @@
+results_v2/lenses/queue.sh: line 5:  4190 Killed                  .venv/bin/python -u -m jcot.fit_restricted --model $1 --n-prompts 24 --n-sketch 16 --batch 8 --vtypes digits,months --out $out > results_v2/lenses/$2_r24.log 2>&1
