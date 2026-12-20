@@ -112,6 +112,7 @@ def main():
     ap.add_argument("--n-prompts", type=int, default=8)
     ap.add_argument("--dtype", default="float32", choices=["float32", "bfloat16"])
     ap.add_argument("--out", required=True)
+    ap.add_argument("--lens", default=None, help="24-prompt restricted lens, to check agreement with the lag total")
     args = ap.parse_args()
     hf, tok, lm = load(args.model, dtype=getattr(torch, args.dtype))
     st = torch.load(args.lag, weights_only=False)
@@ -121,6 +122,20 @@ def main():
            "fineweb": part_a(hf, tok, lm, st, doms, args.n_prompts)}
     if args.run:
         res["task"] = part_b(args.run, st, tok, doms)
+    if args.lens:
+        # agreement of the lag lens (4 prompts, binned, summed over bins) with the readout lens (24 prompts):
+        # per layer, median over candidates of the cosine between candidate-centred rows
+        lz = torch.load(args.lens, weights_only=False)
+        res["agree"] = {}
+        for dm in doms:
+            Rb, rv = bin_rows(st, dm, tok)
+            tot = Rb.sum(1)                                                 # [L-1, K, d]
+            sel = [lz["cand_ids"].index(lz["token_ids"][dm][i]) for i in rv]
+            RL = lz["rows"].float().mean(0)[:, sel]                         # [L-1, K, d]
+            A, B_ = tot - tot.mean(1, keepdim=True), RL - RL.mean(1, keepdim=True)
+            res["agree"][dm] = torch.nn.functional.cosine_similarity(A, B_, dim=-1).median(-1).values.tolist()
+            print(dm, "lag-total vs readout lens cosine (L/4, L/2, 3L/4):",
+                  [round(res["agree"][dm][l], 3) for l in (len(RL) // 4, len(RL) // 2, 3 * len(RL) // 4)])
     json.dump(res, open(args.out, "w"))
     for dm, r in res["fineweb"].items():
         L = len(r["cos0"])

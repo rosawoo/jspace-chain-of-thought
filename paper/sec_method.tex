@@ -1,4 +1,4 @@
-\section{The Jacobian lens and two exact tools}
+\section{The Jacobian lens and two exact estimators}
 \label{sec:method}
 
 \paragraph{Setup.}
@@ -32,4 +32,4 @@ J_\ell^{(b)}=\mathbb{E}_{t'}\Big[\sum_{p\le t',\;t'-p\in\mathcal{B}_b}K(p,t'-p)\
 for any partition of lags into bins $\mathcal{B}_b$.
 Placing the cotangent at a single sampled target $t'$ and splitting the resulting gradient by source position therefore gives an unbiased, \emph{additive} decomposition of the lens into a self part ($\tau=0$) and future parts ($\tau\ge1$).
 Unlike self-only/future-only lenses \citep{gurnee2026verbalizable} or lag-weighted lenses \citep{ostrow2026mathematical}, the bins sum exactly to the standard lens, so any readout contrast can be attributed to lags without changing the object being studied.
-We use bins $\{0\},[1,4),[4,16),[16,64),[64,\infty)$, stratified target sampling, and prompts disjoint from the main fit; the bins sum to the restricted rows to $10^{-6}$ when all targets are used (\cref{app:tests}).
+We use bins $\{0\},[1,4),[4,16),[16,64),[64,\infty)$, targets sampled without replacement, and prompts disjoint from the main fit; the bins sum to the restricted rows to $10^{-6}$ when all targets are used (\cref{app:tests}).
