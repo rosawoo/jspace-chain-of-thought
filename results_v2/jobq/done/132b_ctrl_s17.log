@@ -10,3 +10,20 @@ transplant relation: before months
 /home/user/jspace-chain-of-thought/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py:1799: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `LlamaForCausalLM.forward`. Use `cache` instead.
   return forward_call(*args, **kwargs)
 months 0/32 46s skipped={'rel': 2}
+months 4/32 235s skipped={'rel': 6}
+months 8/32 382s skipped={'rel': 12}
+months 12/32 520s skipped={'rel': 14}
+months 16/32 646s skipped={'rel': 20}
+months 20/32 761s skipped={'rel': 26}
+months 24/32 881s skipped={'rel': 32}
+months 28/32 1023s skipped={'rel': 36}
+{"domain": "months", "n": 64, "skipped": {"rel": 38}, "clean": 0.484, "full_mask": 0.484, "ko_On": 0.0, "ko_Oo": 0.859, "ko_Nn": 0.469, "ko_Vn": 0.484, "ko_Amatch": 0.5, "ko_Rand0": 0.469, "ko_Rand1": 0.484, "ko_Rand2": 0.484, "lt_On_6": 0.484, "lt_On_12": 0.484, "lt_On_18": 0.188, "rel_clean_x2": 0.231, "n_tp": 3, "sw_tp_On_all": 0.333, "sw_tp_On_lt_6": 0.0, "sw_tp_On_lt_12": 0.0, "sw_tp_On_lt_18": 0.333, "sw_tp_On_ge_6": 0.333, "sw_tp_On_ge_12": 0.333, "sw_tp_On_ge_18": 0.333, "sw_tp_Pn_all": 0.0, "sw_tp_Pn_lt_6": 0.0, "sw_tp_Pn_lt_12": 0.0, "sw_tp_Pn_lt_18": 0.0, "sw_tp_Pn_ge_6": 0.0, "sw_tp_Pn_ge_12": 0.0, "sw_tp_Pn_ge_18": 0.0}
+letters 0/32 29s skipped={}
+letters 4/32 107s skipped={}
+letters 8/32 213s skipped={}
+letters 12/32 321s skipped={}
+letters 16/32 431s skipped={}
+letters 20/32 538s skipped={}
+letters 24/32 635s skipped={}
+letters 28/32 721s skipped={}
+{"domain": "letters", "n": 64, "skipped": {}, "clean": 0.359, "full_mask": 0.359, "ko_On": 0.0, "ko_Oo": 0.719, "ko_Nn": 0.328, "ko_Vn": 0.406, "ko_Amatch": 0.375, "ko_Rand0": 0.359, "ko_Rand1": 0.359, "ko_Rand2": 0.375, "lt_On_6": 0.359, "lt_On_12": 0.375, "lt_On_18": 0.203}

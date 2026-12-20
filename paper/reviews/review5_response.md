@@ -18,7 +18,7 @@ Each point of the review is listed with what was changed and where to check it i
 - **Done, outcome negative.** The operation-swap transplant (addendum v3.6, pre-registered before any test run) ran.
   - The pre-registered rule, applied on dev items, chose *before*. *Two after* and *two before* scored 0–0.13 on dev.
   - On test items the alternative prompt is answered correctly in only 0.35–0.41 of prompts.
-  - Only 6–11 prompts per condition qualify, short of the pre-registered 16. The sanity check fails and the transplant is reported as uninterpretable (§4.5, App. L).
+  - Only 3–11 prompts per condition qualify, short of the pre-registered 16. The sanity check fails and the transplant is reported as uninterpretable (§4.5, App. L).
   - Larger, more capable models were not feasible on this hardware (CPU, 15 GB).
 
 ## Weakness 2: "readable but unused" is too strong
@@ -67,9 +67,9 @@ Each point of the review is listed with what was changed and where to check it i
 
 ## 4.2 Timing
 
-- **Done.** The language is qualified throughout: the knockout timing shows when the cue's read matters, not where a representation forms.
-- **Done.** The timing was rerun on all 64 prompts (v3.6 T′). T′ holds in all conditions run so far.
-- **New result.** The dependence lies in a single eighth of the layers. For Qwen2.5-1.5B (layers 21–23 of 28), blocking only that band removes ≥ 97% of the full effect (Fig. `fig:heatmap`).
+- **Done.** The language is qualified throughout: knockout timing shows when the cue's read matters, not where a representation forms.
+- **Done.** The timing was rerun on all 64 prompts (v3.6 T′). T′ holds in 2 of 4 conditions (both Qwen2.5-1.5B) and fails for SmolLM2-1.7B, where the sixth eighth of the layers also matters.
+- **New result.** In every condition the single most important eighth of the layers is the seventh. Blocking the operand there alone removes at least 83% of the full effect, and no eighth in the first half matters (≤ 0.02). Heatmap in Fig. `fig:heatmap`.
 
 ## 4.3 Knockout side effects
 
@@ -79,7 +79,7 @@ Each point of the review is listed with what was changed and where to check it i
   - an attention-matched set;
   - three random sets;
   - the other operand.
-- **Reported honestly.** Blocking the noun costs 0.16–0.17 accuracy, just over the pre-registered tolerance of 0.15, so K1 and K2 fail. The text now says that the dependence is concentrated on the operand but not confined to it. Every other control changes accuracy by ≤ 0.05.
+- **Reported honestly.** In Qwen2.5-1.5B, blocking the noun costs 0.16–0.17 accuracy, just over the pre-registered tolerance of 0.15. So K1 and K2 hold in 2 of 4 conditions (SmolLM2-1.7B). The text says the dependence is concentrated on the operand but, in one model, not confined to it. Every other control changes accuracy by ≤ 0.05.
 
 ## 4.4 Statistics
 
