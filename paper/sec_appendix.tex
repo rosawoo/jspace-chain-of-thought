@@ -15,7 +15,7 @@ Standard cue (v3): carrier need and definition effects in the middle band (H1, H
 Last-quarter readouts, $k$-profile, need probe, question-use test (standard cue; dev split) & exploratory & \cref{app:standard}\\
 Bare cue, identity control, relay knockout (v3.2) & pre-registered & relay: accuracy at or below chance in every condition; B1 and B2 predictions failed (\cref{app:standard})\\
 Localisation within the definition (v3.3): R1 (cue reads $P_n$), R2 ($O_n$ suffices) & pre-registered & knockout sanity (keeping only $D_n$ costs $\le 0.15$) \locKeepOk{} of \locCells{}; R1 \locRone{} of \locCells{}; R2 \locRtwo{} of \locCells{}\\
-Relation swap S1--S3, late read T (v3.4) & pre-registered & sanity \relSanity{} of \relCells{} (S1--S3 uninterpretable); T \relT{} of \relCells{} (\cref{tab:timing})\\
+Relation swap S1--S3, late read T (v3.4) & pre-registered & sanity \relSanity{} of \relCells{} (\relPassName{}; there S1 \relSone{}, S2 \relStwo{}, S3 \relSthree{}; elsewhere uninterpretable); T \relT{} of \relCells{} (\cref{tab:timing})\\
 Question route V1, V2 (v3.5) & pre-registered & sanity \needSanity{} of \needCells{}; V1 \needVone{}; V2 \needVtwo{}\\
 Knockout controls K1, K2; late read T$'$; transplant C1, C2 (v3.6) & pre-registered & K1 \kcKone{} of \kcCells{}; K2 \kcKtwo{}; T$'$ \hmTprime{} of \hmCells{}; transplant sanity \tpSanity{} of \tpCells{}, C1 \tpCone{}, C2 \tpCtwo{}\\
 Selection metrics, decoding, log-odds shifts, ratio components, definition-token readouts, other-value rate under the operand knockout, both-correct subset, clustered CIs, onset persistence & post hoc & \cref{sec:results}, \cref{app:both,app:stats}\\
@@ -166,7 +166,7 @@ For the onset of the need effect at the cue, requiring the CI to exclude zero fo
 \section{Relation swap and layer-restricted knockouts (v3.4)}
 \label{app:relation}
 \begin{table}[h]
-\caption{Relation swap (v3.4): the needed definition reads \emph{before}, so the answer is the predecessor $X^-$. thr.: sanity threshold (chance${}+0.20$). \emph{other var.}: rate of the other variable's value. \emph{sees only $O_n$}: cue blocked from the question and definitions except the operand. \emph{patched}: switch rate to $X^-$ when $O_n$ or the relation token $R$ is taken from the ``before'' prompt. Descriptive, since the sanity criterion fails.}
+\caption{Relation swap (v3.4): the needed definition reads \emph{before}, so the answer is the predecessor $X^-$. thr.: sanity threshold (chance${}+0.20$). \emph{other var.}: rate of the other variable's value. \emph{sees only $O_n$}: cue blocked from the question and definitions except the operand. \emph{patched}: switch rate to $X^-$ when $O_n$ or the relation token $R$ is taken from the ``before'' prompt. Readings S1--S3 apply only where $X^-$ exceeds thr.\ (\relPassName{}); elsewhere descriptive.}
 \label{tab:relation}
 \centering\scriptsize\setlength{\tabcolsep}{2.5pt}
 \input{tab_relation}

@@ -1,0 +1,21 @@
+eligible: months,letters
+months before {'n': 14, 'acc': 0.7142857142857143, 'other': 0.14285714285714285}
+months two_after {'n': 32, 'acc': 0.625, 'other': 0.03125}
+months two_before {'n': 8, 'acc': 0.125, 'other': 0.0}
+letters before {'n': 12, 'acc': 0.6666666666666666, 'other': 0.0}
+letters two_after {'n': 32, 'acc': 0.0, 'other': 0.0}
+letters two_before {'n': 6, 'acc': 0.0, 'other': 0.16666666666666666}
+transplant relation: before months,letters
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+/home/user/jspace-chain-of-thought/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py:1799: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen2ForCausalLM.forward`. Use `cache` instead.
+  return forward_call(*args, **kwargs)
+Traceback (most recent call last):
+  File "<frozen runpy>", line 203, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "/home/user/jspace-chain-of-thought/jcot/controls_fm2.py", line 305, in <module>
+    main()
+    ~~~~^^
+  File "/home/user/jspace-chain-of-thought/jcot/controls_fm2.py", line 183, in main
+    assert abs(float(eager_lg.float().log_softmax(-1)[ans_tok]) - r["clean"]["lp_ans"]) < TOL
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError

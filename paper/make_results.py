@@ -1051,6 +1051,7 @@ def relation_results():
     trows, rrows = [], []
     n_cells, models = 0, set()
     sanity = s1 = s2 = s3 = s3d = tpass = 0
+    rel_pass = []
     ge_late, lt_late_diff, ge_mid, lt_mid_diff, ge_early = [], [], [], [], []
     xm, oth_rel, hq_drop, hq_oth, keep_rel_xm, sw_on, sw_r, n_skip = [], [], [], [], [], [], [], []
     for t, _, disp in MODELS:
@@ -1072,6 +1073,8 @@ def relation_results():
             x_rel, sp_on, sp_r, k_rel = P("rel_clean"), P("patch_On_rel", corr), P("patch_R_rel", corr), P("keep_On_rel")
             ok = x_rel > ch + GATE
             sanity += ok
+            if ok:
+                rel_pass.append(dict(name=f"{disp} {dm}", xm=x_rel, thr=ch + GATE, on=sp_on, r=sp_r, keep=k_rel, n=len(corr)))
             s1 += ok and sp_on >= 0.25; s2 += ok and sp_r >= 0.25; s3 += ok and k_rel > ch + GATE
             s3d += k_rel > ch + GATE
             gl, ll = A(f"ko_On_ge_{q3}"), A(f"ko_On_lt_{q3}")
@@ -1092,6 +1095,11 @@ def relation_results():
         return
     mac("relCells", str(n_cells), "{}"); mac("relModels", str(len(models)), "{}")
     mac("relModelList", _names(models), "{}")
+    if rel_pass:
+        mac("relPassName", " and ".join(d["name"] for d in rel_pass), "{}")
+        for k, nm in (("xm", "Xm"), ("thr", "Thr"), ("on", "On"), ("r", "R"), ("keep", "Keep")):
+            mac(f"relPass{nm}", min(d[k] for d in rel_pass)) if len(rel_pass) == 1 else None
+        mac("relPassN", str(min(d["n"] for d in rel_pass)), "{}")
     mac("relSanity", str(sanity), "{}"); mac("relSone", str(s1), "{}"); mac("relStwo", str(s2), "{}")
     mac("relSthree", str(s3), "{}"); mac("relSthreeDescr", str(s3d), "{}"); mac("relT", str(tpass), "{}")
     mac("relGeLateMax", max(ge_late)); mac("relGeMidMax", max(ge_mid)); mac("relGeEarlyMax", max(ge_early))
