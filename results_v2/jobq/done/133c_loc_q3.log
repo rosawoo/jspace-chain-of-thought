@@ -1,0 +1,18 @@
+months 0/32 24s skipped=0
+months 4/32 147s skipped=0
+months 8/32 254s skipped=0
+months 12/32 354s skipped=0
+months 16/32 449s skipped=0
+months 20/32 536s skipped=0
+months 24/32 624s skipped=0
+months 28/32 716s skipped=0
+{"domain": "months", "n": 64, "skipped": 0, "clean": 0.719, "full_mask": 0.719, "ko_all": 0.047, "ko_On": 0.0, "ko_Pn": 0.594, "ko_Dn": 0.0, "ko_Do": 0.922, "keep_Pn": 0.062, "patch_Pn_cf": 0.703, "keep_On": 0.75, "patch_On_cf": 0.0, "keep_Dn": 0.906, "patch_Dn_cf": 0.0}
+letters 0/32 24s skipped=0
+letters 4/32 119s skipped=0
+letters 8/32 211s skipped=0
+letters 12/32 319s skipped=0
+letters 16/32 462s skipped=0
+letters 20/32 598s skipped=0
+letters 24/32 702s skipped=0
+letters 28/32 796s skipped=0
+{"domain": "letters", "n": 64, "skipped": 0, "clean": 0.922, "full_mask": 0.922, "ko_all": 0.0, "ko_On": 0.0, "ko_Pn": 0.844, "ko_Dn": 0.0, "ko_Do": 0.922, "keep_Pn": 0.0, "patch_Pn_cf": 0.922, "keep_On": 0.531, "patch_On_cf": 0.0, "keep_Dn": 0.953, "patch_Dn_cf": 0.0}

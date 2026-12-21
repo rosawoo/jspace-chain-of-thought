@@ -2,3 +2,21 @@ months 0/64 61s
 months 8/64 388s
 months 16/64 570s
 months 24/64 760s
+months 32/64 955s
+months 40/64 992s
+months 48/64 1030s
+months 56/64 1084s
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "EMIT", "need": "P", "acc": 0.75, "lp_ans": -1.375722930766642, "emitX": 0.765625, "mass": 0.8971859267912805}
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "EMIT", "need": "Q", "acc": 0.71875, "lp_ans": -1.3278717289213091, "emitX": 0.71875, "mass": 0.9159309980459511}
+{"model": "Qwen/Qwen2.5-3B", "domain": "months", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.17231942992657423, "emitX": null, "mass": 0.0021987119778899}
+letters 0/64 27s
+letters 8/64 203s
+letters 16/64 391s
+letters 24/64 567s
+letters 32/64 708s
+letters 40/64 746s
+letters 48/64 782s
+letters 56/64 818s
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "EMIT", "need": "P", "acc": 0.796875, "lp_ans": -0.9940090542659163, "emitX": 0.8125, "mass": 0.9242903534322977}
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "EMIT", "need": "Q", "acc": 0.984375, "lp_ans": -0.6782198844011873, "emitX": 0.984375, "mass": 0.9411856355145574}
+{"model": "Qwen/Qwen2.5-3B", "domain": "letters", "out": "NEITHER", "need": "-", "acc": 1.0, "lp_ans": -0.13563423574669287, "emitX": null, "mass": 0.004590834103510133}
