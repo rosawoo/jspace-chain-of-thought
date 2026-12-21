@@ -62,13 +62,13 @@ Each point of the review is listed with what was changed and where to check it i
 
 ## 4.1 Model coverage
 
-- **Done for the bare cue.** Qwen2.5-3B now has bare-cue, identity-control and localisation results (6 conditions in total). Its v3.4 and v3.6 runs are queued.
+- **Done.** Qwen2.5-3B now has bare-cue, identity-control, localisation, relation-swap (v3.4), question-route (v3.5) and knockout-control/timing/transplant (v3.6) results, so every bare-cue addendum covers 6 conditions (3 models; v3.6 transplant: the 5 conditions that passed the dev rule). The question-route run also covers SmolLM2-1.7B, and the standard-cue question-use test covers all three models. The other eligible models from the screen were not run with the bare cue for lack of compute; this is stated.
 - **Not feasible.** A 7–8B model does not fit this hardware; this is stated in the limitations.
 
 ## 4.2 Timing
 
 - **Done.** The language is qualified throughout: knockout timing shows when the cue's read matters, not where a representation forms.
-- **Done.** The timing was rerun on all 64 prompts (v3.6 T′). T′ holds in 2 of 4 conditions (both Qwen2.5-1.5B) and fails for SmolLM2-1.7B, where the sixth eighth of the layers also matters.
+- **Done.** The timing was rerun on all 64 prompts (v3.6 T′). T′ holds in 4 of 6 conditions (both Qwen models) and fails for SmolLM2-1.7B in both domains, where the sixth eighth of the layers also matters.
 - **New result.** In every condition the single most important eighth of the layers is the seventh. Blocking the operand there alone removes at least 83% of the full effect, and no eighth in the first half matters (≤ 0.02). Heatmap in Fig. `fig:heatmap`.
 
 ## 4.3 Knockout side effects
@@ -79,7 +79,7 @@ Each point of the review is listed with what was changed and where to check it i
   - an attention-matched set;
   - three random sets;
   - the other operand.
-- **Reported honestly.** In Qwen2.5-1.5B, blocking the noun costs 0.16–0.17 accuracy, just over the pre-registered tolerance of 0.15. So K1 and K2 hold in 2 of 4 conditions (SmolLM2-1.7B). The text says the dependence is concentrated on the operand but, in one model, not confined to it. Every other control changes accuracy by ≤ 0.05.
+- **Reported honestly.** In the two Qwen models, blocking the noun costs up to 0.17 accuracy, mostly just over the pre-registered tolerance of 0.15. So K1 holds in 3 of 6 conditions and K2 in 2 of 6 (both SmolLM2-1.7B). The text says the dependence is concentrated on the operand but, in the Qwen models, not confined to it. Every other control changes accuracy by at most 0.05.
 
 ## 4.4 Statistics
 
@@ -175,3 +175,9 @@ An independent audit agent re-checked the revised draft against `numbers.tex`, t
 - **Not changed:**
   - the symbol overlaps D vs D_n and N vs N_n (subscripted, defined in Table 1);
   - a rounding display in the question-use table (0.23→0.26 vs +0.02; the true difference is 0.021).
+
+## Final runs (added after the last two queued jobs finished)
+
+- **v3.5 question route on SmolLM2-1.7B:** the pre-registered sanity check fails in both domains (patching every position between question and cue switches only 0.38 and 0.08 of answers, below the required 0.5). The sanity criterion therefore holds in 2 of 6 conditions (Qwen2.5-1.5B letters, Qwen2.5-3B months), where V2 holds and V1 does not. The paper's conclusion (the question reaches the cue through the definitions, not the filler) is stated only for those two.
+- **Standard-cue question-use test on Qwen2.5-3B:** now included. Across the three models, swapping the question raises the rate of the other variable's value by at most +0.02 and changes accuracy by −0.21 to +0.07; deleting the question changes it by −0.13 to +0.22. "Largely redundant" is kept, with these ranges in the text.
+- **Final build:** 16 pages; main text, including the impact statement, ends on page 8; no `??`, no undefined references, no overfull boxes.

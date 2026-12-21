@@ -963,6 +963,12 @@ def review_misc(avail):
         mac("probeEarlyMin", min(early)); mac("probeEarlyMax", max(early))
 
 
+def _join(n):
+    """Join display strings for running text."""
+    n = list(n)
+    return n[0] if len(n) == 1 else ", ".join(n[:-1]) + (" and " if len(n) == 2 else ", and ") + n[-1]
+
+
 def _names(tags):
     """Display names of the given model tags, in MODELS order, joined for running text."""
     n = [disp for t, _, disp in MODELS if t in tags]
@@ -1164,10 +1170,10 @@ def need_results():
         return
     mac("needCells", str(n_cells), "{}"); mac("needModelList", _names(models), "{}")
     if need_pass:
-        mac("needPassNames", " and ".join(n for n, _, _ in need_pass), "{}")
+        mac("needPassNames", _join(n for n, _, _ in need_pass), "{}")
         mac("needPassDMin", min(d for _, d, _ in need_pass)); mac("needPassDMax", max(d for _, d, _ in need_pass))
         mac("needPassCMax", max(c for _, _, c in need_pass))
-    mac("needFailNames", " and ".join(need_fail) if need_fail else "none", "{}")
+    mac("needFailNames", _join(need_fail) if need_fail else "none", "{}")
     mac("needSanity", str(san), "{}"); mac("needVone", str(v1), "{}"); mac("needVtwo", str(v2), "{}")
     for k, nm in (("hq", "HqDiff"), ("hqc", "HqCDiff")):
         mac(f"need{nm}Min", min(vals[k]), "{:+.2f}"); mac(f"need{nm}Max", max(vals[k]), "{:+.2f}")

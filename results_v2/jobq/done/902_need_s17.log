@@ -1,1 +1,18 @@
 months 0/32 49s skipped={}
+months 4/32 265s skipped={}
+months 8/32 444s skipped={}
+months 12/32 622s skipped={}
+months 16/32 801s skipped={}
+months 20/32 981s skipped={}
+months 24/32 1161s skipped={}
+months 28/32 1336s skipped={}
+{"domain": "months", "n": 64, "skipped": {}, "clean": [0.484, 0.219], "full_mask": [0.484, 0.219], "ko_Hq": [0.5, 0.266], "ko_Hq_other": [0.266, 0.5], "ko_Hq_C": [0.562, 0.266], "koHq_patch_C": [0.484, 0.266, 0.0], "koHq_patch_D": [0.266, 0.5, 0.375], "koHq_patch_Dn": [0.375, 0.328, 0.156], "koHq_patch_Do": [0.406, 0.328, 0.125], "koHq_patch_mid": [0.266, 0.5, 0.375], "patch_C": [0.5, 0.219]}
+letters 0/32 44s skipped={}
+letters 4/32 222s skipped={}
+letters 8/32 398s skipped={}
+letters 12/32 572s skipped={}
+letters 16/32 751s skipped={}
+letters 20/32 934s skipped={}
+letters 24/32 1115s skipped={}
+letters 28/32 1294s skipped={}
+{"domain": "letters", "n": 64, "skipped": {}, "clean": [0.359, 0.219], "full_mask": [0.359, 0.219], "ko_Hq": [0.375, 0.25], "ko_Hq_other": [0.25, 0.375], "ko_Hq_C": [0.469, 0.344], "koHq_patch_C": [0.359, 0.25, 0.0], "koHq_patch_D": [0.25, 0.359, 0.083], "koHq_patch_Dn": [0.312, 0.266, 0.042], "koHq_patch_Do": [0.375, 0.328, 0.042], "koHq_patch_mid": [0.25, 0.375, 0.083], "patch_C": [0.375, 0.203]}
