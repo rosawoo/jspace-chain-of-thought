@@ -53,7 +53,7 @@ def main():
     cand = [t for v in vts for t in tid[v]]
     C, offsets, kind = head_cotangents(lm, cand)
     g = torch.Generator().manual_seed(0)
-    S = torch.randn(args.n_sketch, lm.d_model, generator=g)
+    S = torch.randn(args.n_sketch, lm.d_model, generator=g, device="cpu").to(C.device)
     if kind == "layernorm":
         S = S - S.mean(dim=1, keepdim=True)
     cot = torch.cat([C, S], 0)

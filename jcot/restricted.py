@@ -62,7 +62,7 @@ def restricted_rows_for_prompt(model, prompt: str, cotangents: torch.Tensor,
     mask = valid_position_mask(seq_len, skip_first=skip_first)
     valid = mask.nonzero(as_tuple=True)[0]
     K = cotangents.shape[0]
-    out = {l: torch.zeros(K, d_model) for l in source_layers}
+    out = {l: torch.zeros(K, d_model, device="cpu") for l in source_layers}
     batch = min(batch, K)
     n_passes = math.ceil(K / batch)
     with ActivationRecorder(model.layers, at=[*source_layers, target_layer],
@@ -108,7 +108,7 @@ def lag_rows_for_prompt(model, prompt: str, cotangents: torch.Tensor, source_lay
     K = cotangents.shape[0]
     edges = list(lag_edges) + [10 ** 9]
     B = len(lag_edges)
-    out = {l: torch.zeros(B, K, d_model) for l in source_layers}
+    out = {l: torch.zeros(B, K, d_model, device="cpu") for l in source_layers}
     batch = min(batch, K)
     with ActivationRecorder(model.layers, at=[*source_layers, target_layer],
                             start_graph_at=min(source_layers)) as rec, torch.enable_grad():

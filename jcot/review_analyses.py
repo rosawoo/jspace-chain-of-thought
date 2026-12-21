@@ -37,7 +37,7 @@ from jcot.locate_fm2 import token_sets
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 R = lambda *a: os.path.join(ROOT, *a)
 OUT = R("results_v2", "review")
-TAGS = ["q15", "q3", "s17"]
+TAGS = sys.argv[1].split(",") if len(sys.argv) > 1 else ["q15", "q3", "s17"]
 RNG = np.random.default_rng(0)
 
 
