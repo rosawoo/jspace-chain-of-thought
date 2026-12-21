@@ -81,6 +81,8 @@
 \newcommand{\compAccMax}{0.21}
 \newcommand{\compEmitXMax}{0.88}
 \newcommand{\compOverEmitMax}{0.29}
+\newcommand{\ctrlBfChecks}{396}
+\newcommand{\ctrlBfMaxDiff}{0.20}
 \newcommand{\ctrlCells}{6}
 \newcommand{\ctrlPass}{4}
 \newcommand{\cueLetterMaxFlip}{0.80}
@@ -129,36 +131,36 @@
 \newcommand{\headDlpMax}{+0.23}
 \newcommand{\headDlpMin}{-0.52}
 \newcommand{\headMaxFlip}{0.11}
-\newcommand{\hmCells}{4}
+\newcommand{\hmCells}{6}
 \newcommand{\hmEarlyMax}{0.02}
 \newcommand{\hmGeLateMax}{0.03}
 \newcommand{\hmLastMax}{+0.06}
-\newcommand{\hmLastMin}{-0.12}
-\newcommand{\hmLtHalfMax}{+0.02}
+\newcommand{\hmLastMin}{-0.16}
+\newcommand{\hmLtHalfMax}{+0.03}
 \newcommand{\hmLtHalfMin}{+0.00}
 \newcommand{\hmLtLateMax}{+0.03}
 \newcommand{\hmLtLateMin}{-0.30}
 \newcommand{\hmOffPeakMax}{0.31}
 \newcommand{\hmOoPeakMax}{+0.34}
-\newcommand{\hmOoPeakMin}{+0.11}
+\newcommand{\hmOoPeakMin}{+0.09}
 \newcommand{\hmPeakBins}{7}
 \newcommand{\hmPeakFracMin}{0.83}
-\newcommand{\hmPeakLayers}{21--23 of 28 in Qwen2.5-1.5B; 18--20 of 24 in SmolLM2-1.7B}
+\newcommand{\hmPeakLayers}{21--23 of 28 in Qwen2.5-1.5B; 27--31 of 36 in Qwen2.5-3B; 18--20 of 24 in SmolLM2-1.7B}
 \newcommand{\hmPeakSame}{yes}
-\newcommand{\hmTprime}{2}
-\newcommand{\kcCells}{4}
+\newcommand{\hmTprime}{4}
+\newcommand{\kcCells}{6}
 \newcommand{\kcCtlDaccMax}{+0.05}
 \newcommand{\kcCtlDaccMin}{-0.17}
-\newcommand{\kcCtlOthMax}{+0.16}
-\newcommand{\kcKone}{2}
+\newcommand{\kcCtlOthMax}{+0.17}
+\newcommand{\kcKone}{3}
 \newcommand{\kcKtwo}{2}
-\newcommand{\kcModelList}{Qwen2.5-1.5B and SmolLM2-1.7B}
+\newcommand{\kcModelList}{Qwen2.5-1.5B, Qwen2.5-3B, and SmolLM2-1.7B}
 \newcommand{\kcNnDaccMax}{-0.02}
 \newcommand{\kcNnDaccMin}{-0.17}
-\newcommand{\kcNnOthMax}{+0.16}
+\newcommand{\kcNnOthMax}{+0.17}
 \newcommand{\kcNnOthMin}{-0.02}
 \newcommand{\kcOnDaccMax}{-0.36}
-\newcommand{\kcOnDaccMin}{-0.88}
+\newcommand{\kcOnDaccMin}{-0.91}
 \newcommand{\kcOnOthMax}{+0.89}
 \newcommand{\kcOnOthMin}{+0.42}
 \newcommand{\kcOoGainMax}{+0.38}
@@ -250,28 +252,33 @@
 \newcommand{\modelList}{Qwen2.5-1.5B, Qwen2.5-3B and SmolLM2-1.7B}
 \newcommand{\nCells}{6}
 \newcommand{\nModels}{3}
-\newcommand{\needCells}{2}
+\newcommand{\needCells}{4}
+\newcommand{\needFailNames}{Qwen2.5-1.5B months and Qwen2.5-3B letters}
 \newcommand{\needHqCDiffMax}{+0.16}
-\newcommand{\needHqCDiffMin}{-0.19}
+\newcommand{\needHqCDiffMin}{-0.31}
 \newcommand{\needHqDiffMax}{-0.02}
-\newcommand{\needHqDiffMin}{-0.05}
-\newcommand{\needModelList}{Qwen2.5-1.5B}
+\newcommand{\needHqDiffMin}{-0.22}
+\newcommand{\needModelList}{Qwen2.5-1.5B and Qwen2.5-3B}
+\newcommand{\needPassCMax}{0.00}
+\newcommand{\needPassDMax}{0.79}
+\newcommand{\needPassDMin}{0.56}
+\newcommand{\needPassNames}{Qwen2.5-1.5B letters and Qwen2.5-3B months}
 \newcommand{\needProfilePos}{3}
-\newcommand{\needSanity}{1}
+\newcommand{\needSanity}{2}
 \newcommand{\needSwCMax}{0.00}
 \newcommand{\needSwCMin}{0.00}
 \newcommand{\needSwDMax}{0.79}
 \newcommand{\needSwDMin}{0.29}
 \newcommand{\needSwDnMax}{0.43}
 \newcommand{\needSwDnMin}{0.10}
-\newcommand{\needSwDoMax}{0.32}
+\newcommand{\needSwDoMax}{0.36}
 \newcommand{\needSwDoMin}{0.16}
 \newcommand{\needSwMidMax}{0.79}
 \newcommand{\needSwMidMin}{0.26}
 \newcommand{\needSwPatchCMax}{0.03}
 \newcommand{\needSwPatchCMin}{0.00}
 \newcommand{\needVone}{0}
-\newcommand{\needVtwo}{1}
+\newcommand{\needVtwo}{2}
 \newcommand{\onRhiMax}{0.14}
 \newcommand{\onRloMin}{-0.13}
 \newcommand{\onRneg}{1}
@@ -414,12 +421,14 @@
 \newcommand{\selStdSensMin}{0.57}
 \newcommand{\tpAllMax}{0.67}
 \newcommand{\tpAllMin}{0.00}
-\newcommand{\tpAltMax}{0.41}
+\newcommand{\tpAltMax}{0.54}
 \newcommand{\tpAltMin}{0.23}
-\newcommand{\tpCells}{3}
+\newcommand{\tpBuiltMax}{32}
+\newcommand{\tpBuiltMin}{26}
+\newcommand{\tpCells}{5}
 \newcommand{\tpCone}{0}
 \newcommand{\tpCtwo}{0}
-\newcommand{\tpDevMax}{0.42}
+\newcommand{\tpDevMax}{0.71}
 \newcommand{\tpDevMin}{0.29}
 \newcommand{\tpEarlyMax}{0.83}
 \newcommand{\tpEarlyMin}{0.00}
@@ -427,7 +436,7 @@
 \newcommand{\tpLateMin}{0.00}
 \newcommand{\tpLoMax}{2.03}
 \newcommand{\tpLoMin}{0.36}
-\newcommand{\tpNMax}{11}
+\newcommand{\tpNMax}{14}
 \newcommand{\tpNMin}{3}
 \newcommand{\tpPnMax}{0.00}
 \newcommand{\tpPnMin}{0.00}

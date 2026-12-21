@@ -1,0 +1,29 @@
+eligible: months,letters
+months before {'n': 14, 'acc': 0.7142857142857143, 'other': 0.14285714285714285}
+months two_after {'n': 32, 'acc': 0.625, 'other': 0.03125}
+months two_before {'n': 8, 'acc': 0.125, 'other': 0.0}
+letters before {'n': 12, 'acc': 0.6666666666666666, 'other': 0.0}
+letters two_after {'n': 32, 'acc': 0.0, 'other': 0.0}
+letters two_before {'n': 6, 'acc': 0.0, 'other': 0.16666666666666666}
+transplant relation: before months,letters
+[transformers] `past_key_values`/`cache_params` are deprecated. Use `cache` instead.
+/home/user/jspace-chain-of-thought/.venv/lib/python3.13/site-packages/torch/nn/modules/module.py:1799: FutureWarning: `past_key_values` is deprecated and will be removed in version 5.40.0 for `Qwen2ForCausalLM.forward`. Use `cache` instead.
+  return forward_call(*args, **kwargs)
+months 0/32 12s skipped={'rel': 2}
+months 4/32 58s skipped={'rel': 6}
+months 8/32 93s skipped={'rel': 12}
+months 12/32 138s skipped={'rel': 14}
+months 16/32 171s skipped={'rel': 20}
+months 20/32 205s skipped={'rel': 26}
+months 24/32 239s skipped={'rel': 32}
+months 28/32 279s skipped={'rel': 36}
+{"domain": "months", "n": 64, "skipped": {"rel": 38}, "clean": 0.688, "full_mask": 0.688, "ko_On": 0.0, "ko_Oo": 0.828, "ko_Nn": 0.547, "ko_Vn": 0.719, "ko_Amatch": 0.703, "ko_Rand0": 0.688, "ko_Rand1": 0.672, "ko_Rand2": 0.703, "lt_On_9": 0.703, "lt_On_18": 0.703, "lt_On_27": 0.703, "rel_clean_x2": 0.538, "n_tp": 8, "sw_tp_On_all": 0.125, "sw_tp_On_lt_9": 0.0, "sw_tp_On_lt_18": 0.0, "sw_tp_On_lt_27": 0.125, "sw_tp_On_ge_9": 0.125, "sw_tp_On_ge_18": 0.125, "sw_tp_On_ge_27": 0.0, "sw_tp_Pn_all": 0.0, "sw_tp_Pn_lt_9": 0.0, "sw_tp_Pn_lt_18": 0.0, "sw_tp_Pn_lt_27": 0.0, "sw_tp_Pn_ge_9": 0.0, "sw_tp_Pn_ge_18": 0.0, "sw_tp_Pn_ge_27": 0.0}
+letters 0/32 19s skipped={}
+letters 4/32 57s skipped={'rel': 4}
+letters 8/32 110s skipped={'rel': 4}
+letters 12/32 161s skipped={'rel': 4}
+letters 16/32 200s skipped={'rel': 8}
+letters 20/32 240s skipped={'rel': 12}
+letters 24/32 267s skipped={'rel': 20}
+letters 28/32 301s skipped={'rel': 26}
+{"domain": "letters", "n": 64, "skipped": {"rel": 32}, "clean": 0.906, "full_mask": 0.906, "ko_On": 0.0, "ko_Oo": 1.0, "ko_Nn": 0.75, "ko_Vn": 0.953, "ko_Amatch": 0.953, "ko_Rand0": 0.922, "ko_Rand1": 0.922, "ko_Rand2": 0.906, "lt_On_9": 0.906, "lt_On_18": 0.938, "lt_On_27": 0.828, "rel_clean": 0.281, "clean_x2": 0.875, "tp_On_all": 0.594, "tp_On_lt_9": 0.875, "tp_On_lt_18": 0.875, "tp_On_lt_27": 0.656, "tp_On_ge_9": 0.594, "tp_On_ge_18": 0.594, "tp_On_ge_27": 0.656, "tp_Pn_all": 0.875, "tp_Pn_lt_9": 0.875, "tp_Pn_lt_18": 0.875, "tp_Pn_lt_27": 0.844, "tp_Pn_ge_9": 0.875, "tp_Pn_ge_18": 0.875, "tp_Pn_ge_27": 0.875, "rel_clean_x2": 0.5, "n_tp": 14, "sw_tp_On_all": 0.0, "sw_tp_On_lt_9": 0.0, "sw_tp_On_lt_18": 0.0, "sw_tp_On_lt_27": 0.0, "sw_tp_On_ge_9": 0.0, "sw_tp_On_ge_18": 0.0, "sw_tp_On_ge_27": 0.0, "sw_tp_Pn_all": 0.0, "sw_tp_Pn_lt_9": 0.0, "sw_tp_Pn_lt_18": 0.0, "sw_tp_Pn_lt_27": 0.0, "sw_tp_Pn_ge_9": 0.0, "sw_tp_Pn_ge_18": 0.0, "sw_tp_Pn_ge_27": 0.0}

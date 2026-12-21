@@ -1131,6 +1131,7 @@ def need_results():
     """Addendum v3.5: route of the asked variable to the cue when the question line is blocked (results_v2/need)."""
     rows, n_cells, models = [], 0, set()
     san = v1 = v2 = 0
+    need_pass, need_fail = [], []
     vals = {k: [] for k in ("hq", "hqc", "mid", "C", "D", "Dn", "Do", "pC")}
     for t, _, disp in MODELS:
         for dm in DOMAINS:
@@ -1148,6 +1149,10 @@ def need_results():
             sw = {k: SW(f"koHq_patch_{k}") for k in ("mid", "C", "D", "Dn", "Do")}
             ok = hq >= clean - 0.15 and sw["mid"] >= 0.50
             san += ok; v1 += ok and sw["C"] >= 0.25; v2 += ok and sw["D"] >= 0.25
+            if ok:
+                need_pass.append((f"{disp} {dm}", sw["D"], sw["C"]))
+            else:
+                need_fail.append(f"{disp} {dm}")
             pc = SW("patch_C", corr)
             for k, v in (("hq", hq - clean), ("hqc", A("ko_Hq_C") - clean), ("pC", pc)):
                 vals[k].append(v)
@@ -1158,6 +1163,11 @@ def need_results():
     if not rows:
         return
     mac("needCells", str(n_cells), "{}"); mac("needModelList", _names(models), "{}")
+    if need_pass:
+        mac("needPassNames", " and ".join(n for n, _, _ in need_pass), "{}")
+        mac("needPassDMin", min(d for _, d, _ in need_pass)); mac("needPassDMax", max(d for _, d, _ in need_pass))
+        mac("needPassCMax", max(c for _, _, c in need_pass))
+    mac("needFailNames", " and ".join(need_fail) if need_fail else "none", "{}")
     mac("needSanity", str(san), "{}"); mac("needVone", str(v1), "{}"); mac("needVtwo", str(v2), "{}")
     for k, nm in (("hq", "HqDiff"), ("hqc", "HqCDiff")):
         mac(f"need{nm}Min", min(vals[k]), "{:+.2f}"); mac(f"need{nm}Max", max(vals[k]), "{:+.2f}")
@@ -1462,7 +1472,7 @@ def controls_results():
     crow, trow, models = [], [], set()
     n_c = k1 = k2 = tpr = 0
     ctl_dacc, ctl_oth, oo_gain, early, lt_half, ge_late, lt_late = [], [], [], [], [], [], []
-    tp_n, tp_rel = [], None
+    tp_n, tp_rel, tp_built = [], None, []
     peak_bins, peak_frac, off_peak, oo_peak, pk_lo, pk_hi = set(), [], [], [], [], []
     pk_lab, last_bin = {}, []
     nn_dacc, nn_oth, on_dacc, on_oth, rest_dacc, rest_oth, tp_dev = [], [], [], [], [], [], []
@@ -1535,7 +1545,7 @@ def controls_results():
                                      - (r["clean_x2"]["lp_x2"] - r["clean_x2"]["lp_ans"]) for r in use])) if use else float("nan")
                 ok = alt > ch + GATE and len(use) >= 16
                 tp_san += ok
-                tp_n.append(len(use))
+                tp_n.append(len(use)); tp_built.append(len(tp))
                 c1 += ok and sw_all >= 0.25
                 c2 += ok and sw_all >= 0.25 and sw_late >= 0.5 * sw_all and sw_early < 0.5 * sw_all
                 for k, v in (("alt", alt), ("all", sw_all), ("early", sw_early), ("late", sw_late), ("pn", sw_pn), ("lo", lo_)):
@@ -1593,6 +1603,7 @@ def controls_results():
         mac("tpRelName", {"before": "\\emph{before}, the predecessor"}.get(tp_rel, tp_rel), "{}")
         mac("tpDevMin", min(tp_dev)); mac("tpDevMax", max(tp_dev))
         mac("tpNMin", str(min(tp_n)), "{}"); mac("tpNMax", str(max(tp_n)), "{}")
+        mac("tpBuiltMin", str(min(tp_built)), "{}"); mac("tpBuiltMax", str(max(tp_built)), "{}")
         for k, nm in (("alt", "Alt"), ("all", "All"), ("early", "Early"), ("late", "Late"), ("pn", "Pn")):
             v = [x for x in tp_vals[k] if x == x]
             if v:
@@ -1626,6 +1637,13 @@ def feas_results():
     ex = [f"{d} {dm}" for a, n, d, dm in vals["before"] if a <= CHANCE[dm] + GATE]
     mac("feasExcluded", ", ".join(ex) if ex else "none", "{}")
     mac("feasExcludedAcc", min(a for a, n, d, dm in vals["before"] if a <= CHANCE[dm] + GATE) if ex else 0.0)
+
+
+def check_results():
+    f = R("results_v2", "controls", "q3", "check.json")
+    if os.path.exists(f):
+        c = json.load(open(f))
+        mac("ctrlBfMaxDiff", c["max_abs_diff"], "{:.2f}"); mac("ctrlBfChecks", str(c["n_checks"]), "{}")
 
 
 def bench_results():
@@ -1700,6 +1718,7 @@ if __name__ == "__main__":
     controls_results()
     bench_results()
     feas_results()
+    check_results()
     fig_layers_split("bare", "need_layers_bare.pdf")
     fig_layers_split("main", "need_layers_std.pdf")
     fig_route()

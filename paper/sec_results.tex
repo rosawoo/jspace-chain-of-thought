@@ -81,9 +81,9 @@ Patching the operand token's states from the counterfactual prompt shifts the lo
 With the operand as the only visible token of the question and definitions, accuracy is \locKeepOnMin{}--\locKeepOnMax{} (above chance${}+0.20$ in \locRtwo{} of \locCells{} conditions).
 This is not a generic effect of masking a token the cue attends to (\cref{tab:controls}).
 Blocking the needed definition's variable letter, the positions whose cue attention best matches the operand's, or random positions changes accuracy by \kcRestDaccMin{} to \kcRestDaccMax{} and raises the other-value rate by at most \kcRestOthMax{}, against \kcOnDaccMin{} to \kcOnDaccMax{} and \kcOnOthMin{} to \kcOnOthMax{} for the operand.
-The one control that sometimes matters is the needed definition's noun (\texttt{month}/\texttt{letter}): it changes accuracy by \kcNnDaccMin{} to \kcNnDaccMax{} and raises the other-value rate by \kcNnOthMin{} to \kcNnOthMax{}, with the larger values in Qwen2.5-1.5B, where they exceed the pre-registered tolerance.
-The readings of operand-specific dependence (K1) and specific redirection (K2) therefore hold in \kcKone{} and \kcKtwo{} of \kcCells{} conditions (those of SmolLM2-1.7B).
-The dependence is concentrated on the operand but, in one model, not confined to it: the cue also draws, far more weakly, on the rest of the needed definition.
+The one control that sometimes matters is the needed definition's noun (\texttt{month}/\texttt{letter}): it changes accuracy by \kcNnDaccMin{} to \kcNnDaccMax{} and raises the other-value rate by \kcNnOthMin{} to \kcNnOthMax{}, with the larger values in the two Qwen models, where they mostly exceed the pre-registered tolerance.
+The readings of operand-specific dependence (K1) and specific redirection (K2) therefore hold in \kcKone{} and \kcKtwo{} of \kcCells{} conditions.
+The dependence is concentrated on the operand but, in the Qwen models, not confined to it: the cue also draws, far more weakly, on the rest of the needed definition.
 Blocking the other operand instead raises accuracy by \kcOoGainMin{} to \kcOoGainMax{}: many errors come from interference between the two definitions.
 
 \paragraph{The positions where the successor is readable are not.}
@@ -92,7 +92,7 @@ Carrier patches from the counterfactual prompt shift the log-odds by \loCarMin{}
 These effects are small but not always zero, and blocking the cue from the carriers changes accuracy by \koCtrlDiffMin{} to \koCtrlDiffMax{}, which may reflect some use of the carriers or a side effect of the mask.
 The carrier states therefore exert at most small effects on the output distribution and do not redirect the answer; we find little evidence that they are a main route to it.
 How does the cue know which variable was asked?
-Blocking it from the question line changes accuracy by only \needHqDiffMin{} to \needHqDiffMax{} (pre-registered v3.5, \needModelList{}), so the asked variable also reaches the cue through later positions. In letters, the only condition that passes the v3.5 sanity check, patching the definition line from the other-question prompt under that knockout switches \needSwDMax{} of answers to the other value, and patching the carriers \needSwCMax{}; months fails the sanity check (\cref{app:need}).
+Blocking it from the question line changes accuracy by \needHqDiffMin{} to \needHqDiffMax{} (pre-registered v3.5, \needModelList{}), so the asked variable also reaches the cue through later positions. In the conditions that pass the v3.5 sanity check (\needPassNames{}), patching the definition line from the other-question prompt under that knockout switches \needPassDMin{}--\needPassDMax{} of answers to the other value, and patching the carriers at most \needPassCMax{}: the question reaches the cue through the definitions, not the filler (\cref{app:need}).
 
 \begin{table*}[t]
 \caption{Localisation within the definitions (bare cue; first $32$ items, both needs; top-1 accuracy).
@@ -136,8 +136,9 @@ Its pre-registered sanity check (the ``before'' prompt yields $X^-$ above chance
 In that one condition, patching the operand token's states from the ``before'' prompt switches only \relPassOn{} of \relPassN{} correct answers to $X^-$ (reading S1, a step prepared at the operand, needs $0.25$ and fails), patching the relation token switches \relPassR{} (S2 holds), and a cue that sees only the operand of the ``before'' prompt still yields $X^-$ in \relPassKeep{} (S3 holds).
 So the operand's state carries the relation, but when the relation token is in view the cue follows the token; in this condition the operand position does not supply a prepared answer.
 We therefore chose, on dev-split items only and by a pre-registered rule, the relation with the highest minimum accuracy when all definitions and exemplars use it (\tpRelName{}; dev accuracy \tpDevMin{}--\tpDevMax{} on \feasBeforeNMin{}--\feasBeforeNMax{} prompts; \feasExcluded{} fell below the gate and was not run), and transplanted the operand's states from that prompt into the original one.
-Only \tpNMin{}--\tpNMax{} prompts per condition met the transplant's preconditions (clean prompt correct and alternative prompt answering with its own value $X_2$, which happened in \tpAltMin{}--\tpAltMax{} of prompts), short of the pre-registered $16$, so the sanity check failed in \tpCells{} of \tpCells{} conditions run and the readings C1--C2 are uninterpretable (\cref{app:transplant}).
-The question of where the step is applied therefore remains open: every result above is consistent both with the cue applying the step to the operand's identity late in depth and with a successor prepared at the operand position in a format both lenses miss.
+Only \tpNMin{}--\tpNMax{} prompts per condition met the transplant's preconditions (clean prompt correct and alternative prompt answering with its own value $X_2$, which happened in \tpAltMin{}--\tpAltMax{} of prompts), short of the pre-registered $16$ (only \tpBuiltMin{}--\tpBuiltMax{} of $64$ prompts admit the alternative relation with aligned tokens), so the sanity check failed in \tpCells{} of \tpCells{} conditions run and the readings C1--C2 are uninterpretable (\cref{app:transplant}).
+Descriptively, transplanting the operand's states switches \tpAllMin{}--\tpAllMax{} of these few answers.
+Where the step is applied therefore remains open in general: apart from the single interpretable relation-swap condition, every result above is consistent both with the cue applying the step to the operand's identity late in depth and with a successor prepared at the operand position in a format both lenses miss.
 
 \subsection{When the cue names the variable}
 \label{sec:standard}
