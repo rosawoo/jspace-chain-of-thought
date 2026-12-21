@@ -102,7 +102,7 @@ Each point of the review is listed with what was changed and where to check it i
 | Fourth addendum (v3.5) missing | Reported in App. K and §4.3 |
 | Subset of models in App. G | The list of what ran is stated; deferred runs are listed |
 | Main body ≤ 8 pages | Discussion ends on page 8 |
-| Impact and AI-use statements | Added; **the author must confirm the AI-use wording** |
+| Impact and AI-use statements | Added; AI-use wording revised at the author's request |
 | Captions above tables | Checked by script: all tables have captions above |
 | Figure 3 contradicts text | Fixed: it plotted the unconditional donor rate. It now plots the switch rate among clean-correct prompts, with an assert in `make_results.py` |
 
@@ -171,7 +171,7 @@ An independent audit agent re-checked the revised draft against `numbers.tex`, t
 - **Anonymity:**
   - internal file and function names were removed from the PDF;
   - the PDF metadata title was fixed and the author field is "Anonymous Authors";
-  - the AI-use statement names the assistant (Claude); **the author should confirm this wording**.
+  - the AI-use statement no longer names the assistant (changed at the author's request).
 - **Not changed:**
   - the symbol overlaps D vs D_n and N vs N_n (subscripted, defined in Table 1);
   - a rounding display in the question-use table (0.23→0.26 vs +0.02; the true difference is 0.021).
