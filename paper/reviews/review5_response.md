@@ -6,7 +6,7 @@ Each point of the review is listed with what was changed and where to check it i
 
 - **Done.** The abstract, the introduction (running example, three-questions table, paragraph after it) and Fig. 1 (`fig:route`) now lead with the dissociation:
   - The operand token: knocking it out drops accuracy to ≤ 0.00.
-  - The token after it: the successor is readable there, but knocking it out costs ≤ 0.06 and patching it shifts the log-odds by ≤ 0.044 nats.
+  - The token after it: the successor is readable there, but knocking it out costs ≤ 0.12 and patching it shifts the log-odds by ≤ 0.044 nats.
 - **Done.** The redirection to the other operand's successor (0.64–1.00 of prompts) is in the abstract, the introduction and §4.3.
 
 ## Weakness 1: when is the successor computed?
@@ -42,14 +42,14 @@ Each point of the review is listed with what was changed and where to check it i
 ## Weakness 4: eligibility is weak
 
 - **Done.** Paired accuracy, question sensitivity and conditional selection are reported for every condition (Table `tab:select`, §4.1).
-  - Paired accuracy is 0.11–0.64. The text says plainly that the models use the question only partly.
+  - Paired accuracy is 0.11–0.78 (at least 0.5 in 3 of 6 conditions). The text says the models use the question, but most not reliably.
 - **Partly done.** The main knockouts and patches are repeated on items answered correctly for both needs (App. H; 2–24 items per condition). The operand knockout and the redirection are unchanged; smaller effects differ on the tiniest subsets (the P_n knockout costs up to 0.50 on 2 items). The discussion calls this check weak.
 
 ## Weakness 5: bare cue as the centrepiece
 
 - **Done.** The bare cue is now the primary design (§§2–4.5). The standard cue is a comparison (§4.6, App. F).
 - **Done.** The carrier bounds are split:
-  - bare cue: 0/87, upper bound 3.4%;
+  - bare cue: 0/192 (the conditions whose positive control passes), upper bound 1.5%;
   - standard cue: 0/333, upper bound 0.9%.
   - Both are stated as treating prompts as independent.
 - **Qualification.** The bare-cue runs cover only the conditions that pass the bare-cue gate. More items were not feasible.
@@ -62,7 +62,7 @@ Each point of the review is listed with what was changed and where to check it i
 
 ## 4.1 Model coverage
 
-- **In progress.** The Qwen2.5-3B bare-cue, identity, localisation and v3.6 runs are queued and are reported if they finish.
+- **Done for the bare cue.** Qwen2.5-3B now has bare-cue, identity-control and localisation results (6 conditions in total). Its v3.4 and v3.6 runs are queued.
 - **Not feasible.** A 7–8B model does not fit this hardware; this is stated in the limitations.
 
 ## 4.2 Timing
@@ -130,7 +130,7 @@ Each point of the review is listed with what was changed and where to check it i
 ## 11. The reviewer's five questions
 
 1. **Items where the model follows both questions:** yes, App. H. The pattern holds, but these items are few in some conditions.
-2. **A stronger model:** Qwen2.5-3B is queued. A 7–8B model is not feasible here.
+2. **A stronger model:** Qwen2.5-3B (bare-cue accuracy 0.73–0.89) shows the same dissociation. A 7–8B model is not feasible here.
 3. **Precomputed versus cue computation:** attempted and uninterpretable (failed sanity check); stated as open.
 4. **Association-breaking controls:** the identity control and the ratio components are reported. Arbitrary mappings were not done; this is a limitation.
 5. **Continuous effects:** yes. The operand patch effect is at least 61 times the P_n effect; carrier effects are ≤ 0.028 nats.

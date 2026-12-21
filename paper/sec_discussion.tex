@@ -5,8 +5,8 @@
 In a task where the question announces which value will be needed, the lenses show that value before the answer at the needed definition and, faintly, in the filler.
 The answer does not depend on the token after the operand or, beyond small effects, on the filler.
 It depends on the cue reading the needed operand's own token late in depth, and when that token is hidden the model answers with the other operand's successor rather than a value stored elsewhere.
-The readout after the operand is about as strong when nothing has to be computed, so it reflects the operand's association with its successor more than a computation; at the operand token itself a small successor-specific component remains.
-What this does not settle is where the successor is computed. The model could read the operand's identity late and apply the step at the cue, or read a successor that was prepared at the operand position in a format neither lens decodes; our position-level interventions cannot tell these apart, and the transplant test designed to do so was uninterpretable because too few prompts were answered correctly under both operations. The small successor-specific readout at the operand token is compatible with the second account but does not show that the answer uses it. A sharper test needs a model, or a relation, with two reliable operations on the same operand.
+The readout after the operand is about as strong when nothing has to be computed, so it reflects the operand's association with its successor more than a computation; at the operand token itself a successor-specific component remains in most conditions.
+What this does not settle is where the successor is computed. The model could read the operand's identity late and apply the step at the cue, or read a successor that was prepared at the operand position in a format neither lens decodes; our position-level interventions cannot tell these apart, and the transplant test designed to do so was uninterpretable because too few prompts were answered correctly under both operations. The successor-specific readout at the operand token is compatible with the second account but does not show that the answer uses it. A sharper test needs a model, or a relation, with two reliable operations on the same operand.
 
 \paragraph{Implications for lens-based monitoring.}
 A value-like lens readout before the output is not, by itself, evidence that the model has computed that value there or will use it.
@@ -15,12 +15,12 @@ Two cheap checks guard against misreading it: a control in which the same tokens
 Our results suggest that, where the answer depends on a token that holds an operand, a monitor should test what the model reads from that token late in depth rather than trust the readout next to it; whether this holds beyond our small models and single template is open.
 
 \paragraph{Limitations: scale and task.}
-The bare-cue and causal results come from two base models of 1.5--1.7B parameters (\bareModelList{}); Qwen2.5-3B was run only with the standard cue. All use synthetic one-step relations in two domains, with one template.
+The bare-cue and causal results come from three base models of 1.5--3B parameters (\bareModelList{}); some follow-up tests cover fewer (\cref{app:prereg}). All use synthetic one-step relations in two domains, with one template.
 Larger models did not fit our compute (CPU only, 15\,GB of memory), and eager computation may emerge with scale or with tasks that reward it; \citet{gurnee2026verbalizable} report question-dependent J-space content in a frontier model.
 Months and letters have strong successor associations; a domain with arbitrary in-context mappings would test whether the dissociation survives without them.
 
 \paragraph{Behavioural competence.}
-With the bare cue, the models use the question but often not reliably (paired accuracy \selBarePairedMin{}--\selBarePairedMax{}); on the few items answered correctly for both needs (\bothItemsMin{}--\bothItemsMax{} per condition; \cref{app:both}) the operand knockout and the redirection are unchanged, but some smaller effects differ (e.g.\ the post-operand knockout costs up to \bothKoPnDropMax{} on the smallest subset), so this check is weak.
+With the bare cue, the models use the question but mostly not reliably (paired accuracy \selBarePairedMin{}--\selBarePairedMax{}); on the few items answered correctly for both needs (\bothItemsMin{}--\bothItemsMax{} per condition; \cref{app:both}) the operand knockout and the redirection are unchanged, but some smaller effects differ (e.g.\ the post-operand knockout costs up to \bothKoPnDropMax{} on the smallest subset), so this check is weak.
 
 \paragraph{Intervention validity.}
 Knockouts change the attention distribution, not only what is reachable; the controls in \cref{tab:controls} bound this for single tokens but not for every set.

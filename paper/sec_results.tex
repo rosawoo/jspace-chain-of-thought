@@ -17,7 +17,7 @@ The successor is readable at $O_n$ and $P_n$ about as much as in the control, bu
 Of the ten screened models, \screenPass{} pass the gate in both domains with the standard cue (\cref{app:screen}); two silent hops are much harder (at most \compAccMax{} accuracy).
 With the bare cue, the conditions run so far (\bareModelList{}) reach accuracy \selBareAccMin{}--\selBareAccMax{} (\cref{tab:select}).
 Selection accuracy is above the $0.5$ of a model that ignores the question (\selBareCondMin{}--\selBareCondMax{}), and the output changes with the question in \selBareSensMin{}--\selBareSensMax{} of items, but paired accuracy is low (\selBarePairedMin{}--\selBarePairedMax{}; at least $0.5$ only in \selReliable{}), and the other variable's value is produced in \selBareOtherMin{}--\selBareOtherMax{} of prompts.
-The models thus use the question, but not reliably.
+The models thus use the question, but most not reliably.
 We report every intervention on all prompts, and the main knockouts and patches also on the few items answered correctly for both needs (\cref{app:both}).
 
 \begin{table*}[t]
@@ -39,7 +39,7 @@ A monitor reading these positions would see the answer before the cue.
 Most of this is association with the written operand: in the identity control, where nothing is computed, the same rates are \decCopyOnPairMin{}--\decCopyOnPairMax{} and \decCopyPnPairMin{}--\decCopyPnPairMax{}, and the definition effect for the successor at $P_n$ is \pnDzeroCopyMin{}--\pnDzeroCopyMax{} in the control versus \pnDzeroBareMin{}--\pnDzeroBareMax{} with successor definitions (\cref{fig:route}, top).
 Its ratio to the operand's effect, $R=D(0)/D({-}1)$, is higher with successor definitions in \pnRpos{} of \rcPnOpN{} conditions (\cref{tab:defs}), but (\cref{fig:kprofile_bare}) because the operand component is smaller (paired difference \rcPnOpMin{} to \rcPnOpMax{}, below zero in \rcPnOpNeg{} of \rcPnOpN{} conditions), not because the value component is larger (\rcPnValMin{} to \rcPnValMax{}; above zero in \rcPnValPos{}, below in \rcPnValNeg{}).
 So at $P_n$ the readout gives little evidence of a successor beyond what association explains.\footnote{Post hoc analyses in this section: decoding rates, ratio components and the definition-token readouts (\cref{app:prereg}).}
-At the operand token itself the value component is higher with successor definitions (\rcOnValMin{} to \rcOnValMax{}; CI above zero in \rcOnValPos{} of \rcOnValN{} conditions), so some successor-specific content may be readable there; a format the lenses cannot read is not excluded at any position.
+At the operand token itself the value component is higher with successor definitions in \rcOnValPos{} of \rcOnValN{} conditions and lower in \rcOnValNeg{} (CI excluding zero; range \rcOnValMin{} to \rcOnValMax{}), so some successor-specific content may be readable there; a format the lenses cannot read is not excluded at any position.
 
 \begin{figure}[t]
 \centering
@@ -51,7 +51,7 @@ At the operand token itself the value component is higher with successor definit
 \paragraph{In the filler, a faint trace.}
 At the carriers the late-layer need effect is small but positive (CI above zero in \bareHolmSig{} of \bareNCells{} conditions after Holm correction; upper CI bound at most \bareNkZeroBound{} $z$), and smaller than that for the operand in \bareKzeroBelowOp{} of \bareNCells{}.
 It is not decodable: the needed value is top-ranked in at most \decBareCarTopMax{} of prompts (chance $1/12$ and $1/22$) and outscores the other value in \decBareCarPairMin{}--\decBareCarPairMax{}.
-Its definition effect lies at or below the identity control's for the value (\rcCarValMin{} to \rcCarValMax{}; below zero in \rcCarValNeg{} of \rcCarValN{}) and below it for the operand (\rcCarOpMin{} to \rcCarOpMax{}).
+Its definition effect is close to or below the identity control's for the value (\rcCarValMin{} to \rcCarValMax{}; below in \rcCarValNeg{} of \rcCarValN{}, above in \rcCarValPos{}) and below it for the operand in \rcCarOpNeg{} of \rcCarOpN{} (\rcCarOpMin{} to \rcCarOpMax{}).
 A linear probe recovers which variable was asked from the mean carrier state (middle band \bareProbeMidMin{}--\bareProbeMidMax{}; last quarter at least \bareProbeLateMin{}, close to the shuffled-label null of at most \bareProbeNullMax{}), so the carriers encode the question, while the answer is not lens-decodable there.
 The J-lens, which reads states through their effect on future outputs, differs from the logit lens there by at most \carJLmaxBare{} $z$.
 
@@ -88,7 +88,7 @@ Blocking the other operand instead raises accuracy by \kcOoGainMin{} to \kcOoGai
 
 \paragraph{The positions where the successor is readable are not.}
 Blocking the token after the operand lowers accuracy by at most \locPnDropMax{}, and patching it shifts the log-odds by at most \loPnMax{} nats, at least \loOnOverPnMin{} times less than the operand (smallest operand shift over largest $P_n$ shift) (pre-registered reading R1, that the cue reads $P_n$, holds in \locRone{} of \locCells{} conditions).
-Carrier patches from the counterfactual prompt shift the log-odds by \loCarMin{} to \loCarMax{} nats and switched \carValidBareFlips{} of \carValidBareN{} correct answers to $X^\ast$ in the two conditions whose definition patch passes its positive control (\bareCarFlips{} of \bareCarN{} over all four).
+Carrier patches from the counterfactual prompt shift the log-odds by \loCarMin{} to \loCarMax{} nats and switched \carValidBareFlips{} of \carValidBareN{} correct answers to $X^\ast$ in the \bareDefsPass{} conditions whose definition patch passes its positive control (\bareCarFlips{} of \bareCarN{} over all \bareDefsN{}).
 These effects are small but not always zero, and blocking the cue from the carriers changes accuracy by \koCtrlDiffMin{} to \koCtrlDiffMax{}, which may reflect some use of the carriers or a side effect of the mask.
 The carrier states therefore exert at most small effects on the output distribution and do not redirect the answer; we find little evidence that they are a main route to it.
 How does the cue know which variable was asked?

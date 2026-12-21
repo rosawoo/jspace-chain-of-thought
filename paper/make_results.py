@@ -433,6 +433,8 @@ def v32_results():
         mac("bareCarUpper", 100 * float(beta.ppf(0.95, kk + 1, nn - kk)), "{:.1f}")
         mac("bareDefsFlipMin", min(p["flip_correct"] for p in bare_patch["defs_cf"]))
         mac("bareDefsFail", str(sum(p["flip_correct"] < 0.5 for p in bare_patch["defs_cf"])), "{}")
+        mac("bareDefsPass", str(sum(p["flip_correct"] >= 0.5 for p in bare_patch["defs_cf"])), "{}")
+        mac("bareDefsN", str(len(bare_patch["defs_cf"])), "{}")
         mac("koExcessMax", max(ko_excess), "{:+.3f}")
         mac("koDlpMax", max(ko_dlp), "{:.3f}")
         mac("koNcorrMax", str(max(ko_ncorr)), "{}")
