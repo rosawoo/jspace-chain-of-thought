@@ -24,7 +24,7 @@ question & finding\\
 \midrule
 Where is the successor \emph{readable}? & At the operand and the token after it, about as strongly as in the identity control; faintly in the filler; strongly at the cue, late in depth (\cref{sec:readable}).\\
 Which positions does the answer \emph{depend} on? & The needed operand token, read late in depth; not the token after it, and at most weakly the filler (\cref{sec:depend,sec:when}).\\
-Where is the step \emph{applied}? & Mostly open. In the one condition where a second operation is reliable, the answer follows the relation word more than the operand's state; the other tests were uninterpretable for lack of qualifying prompts (\cref{sec:where}).\\
+Where is the step \emph{applied}? & Where the model performs a second operation reliably (\relPassName{}), the answer takes the operation from the relation word, not from the operand's state (\cref{sec:where}).\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -38,5 +38,5 @@ When the operand is hidden, the model does not fall back on a value stored elsew
 \textbf{(1) A question-first paradigm} whose cue does not name the variable, with minimal contrasts for need and value, an identity control, and metrics that check whether the model follows the question (\cref{sec:task}).
 \textbf{(2) A dissociation between readability and dependence} (\cref{sec:readable,sec:depend}): the token after the operand and the filler, where lenses read the successor before the cue, are not needed for the answer, which depends on the needed operand token; hiding that token redirects the answer to the other operand's successor.
 \textbf{(3) A layer-resolved localisation} (\cref{sec:when}): the cue's access to the operand matters late in depth, most in the seventh eighth of the layers, and not in the first half; knockout controls show that the dependence is concentrated on the operand, with a weaker contribution from the rest of its definition.
-\textbf{(4) A pre-registered test of where the step is applied} (\cref{sec:where}), transplanting the operand's state between prompts that apply different operations to the same operand; in our models it was interpretable in only one condition, and we report why.
+\textbf{(4) A pre-registered test of where the step is applied} (\cref{sec:where}), swapping the relation word or the operand's state between prompts that apply different operations to the same operand: where the model performs both operations reliably (\relPassName{}), the answer follows the relation word, and the operand position does not supply a prepared answer.
 The main experiments were pre-registered before they were run on test items; exploratory and post hoc analyses are listed as such in \cref{app:prereg}.

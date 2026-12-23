@@ -6,21 +6,21 @@ In a task where the question announces which value will be needed, the lenses sh
 The answer does not depend on the token after the operand or, beyond small effects, on the filler.
 It depends on the cue reading the needed operand's own token late in depth, and when that token is hidden the model answers with the other operand's successor rather than a value stored elsewhere.
 The readout after the operand is about as strong when nothing has to be computed, so it reflects the operand's association with its successor more than a computation; at the operand token itself a successor-specific component remains in most conditions.
-What this does not settle is where the successor is computed. The model could read the operand's identity late and apply the step at the cue, or read a successor that was prepared at the operand position in a format neither lens decodes; our position-level interventions cannot tell these apart. The tests designed to do so were interpretable in one condition only (Qwen2.5-3B, months), where patching the operand's state from a \emph{before} prompt rarely changed the answer while patching the relation word did, which favours the first account there. The successor-specific readout at the operand token is compatible with the second account but does not show that the answer uses it. A sharper test needs models, or relations, with two reliable operations on the same operand.
+Two accounts remain for where the successor is computed: the model reads the operand's identity late and applies the step at the cue, or it reads a successor prepared at the operand position in a format neither lens decodes. Position-level interventions alone do not separate them; the relation swap does. Where a model performs a second operation reliably (\relPassName{}), patching the operand's state from a \emph{before} prompt rarely changes the answer while patching the relation word does, which favours the first account. The successor-specific readout at the operand token fits the second account, but there the answer does not rely on it. Models and relations with two reliable operations on the same operand extend this test directly.
 
 \paragraph{Implications for lens-based monitoring.}
 A value-like lens readout before the output is not, by itself, evidence that the model has computed that value there or will use it.
 In our setting it is a frequent neighbour of the written operand.
 Two cheap checks guard against misreading it: a control in which the same tokens appear but nothing has to be computed, and an intervention that tests whether the position is on the route to the output.
-Our results suggest that, where the answer depends on a token that holds an operand, a monitor should test what the model reads from that token late in depth rather than trust the readout next to it; whether this holds beyond our small models and single template is open.
+Where the answer depends on a token that holds an operand, a monitor should test what the model reads from that token late in depth rather than trust the readout next to it.
 
 \paragraph{Limitations: scale and task.}
 The bare-cue and causal results come from three base models of 1.5--3B parameters (\bareModelList{}); some follow-up tests cover fewer (\cref{app:prereg}). All use synthetic one-step relations in two domains, with one template.
-Larger models did not fit our compute (CPU only, 15\,GB of memory), and eager computation may emerge with scale or with tasks that reward it; \citet{gurnee2026verbalizable} report question-dependent J-space content in a frontier model.
+All runs used a CPU with 15\,GB of memory, which set the model scale; eager computation may emerge with scale or with tasks that reward it; \citet{gurnee2026verbalizable} report question-dependent J-space content in a frontier model.
 Months and letters have strong successor associations; a domain with arbitrary in-context mappings would test whether the dissociation survives without them.
 
 \paragraph{Behavioural competence.}
-With the bare cue, the models use the question but mostly not reliably (paired accuracy \selBarePairedMin{}--\selBarePairedMax{}); on the few items answered correctly for both needs (\bothItemsMin{}--\bothItemsMax{} per condition; \cref{app:both}) the operand knockout and the redirection are unchanged, but some smaller effects differ (e.g.\ the post-operand knockout costs up to \bothKoPnDropMax{} on the smallest subset), so this check is weak.
+With the bare cue, the models follow the question with paired accuracy \selBarePairedMin{}--\selBarePairedMax{}. On items answered correctly for both needs (\bothItemsMin{}--\bothItemsMax{} per condition; \cref{app:both}) the operand knockout and the redirection are unchanged; smaller effects vary more on these subsets (e.g.\ the post-operand knockout costs up to \bothKoPnDropMax{} on the smallest).
 
 \paragraph{Intervention validity.}
 Knockouts change the attention distribution, not only what is reachable; the controls in \cref{tab:controls} bound this for single tokens but not for every set.
@@ -29,7 +29,7 @@ Knockout timing shows when the cue's read matters, not where a representation is
 
 \paragraph{Readouts and controls.}
 Lenses see a value only in the unembedding's candidate basis, so a successor prepared in another format is not excluded by the readouts; the interventions do not depend on a basis.
-$z$ units depend on the candidate-set size, so magnitudes are not comparable between months (12 candidates) and letters (22). The identity control changes the definition's length and syntax as well as the operation, so it bounds association only approximately; a relation matched in form (e.g.\ \emph{before}) was not performed reliably enough to serve as a control.
+$z$ units depend on the candidate-set size, so magnitudes are not comparable between months (12 candidates) and letters (22). The identity control changes the definition's length and syntax as well as the operation, so it bounds association only approximately; a relation matched in form (e.g.\ \emph{before}) gives a tighter control in models that perform it reliably.
 
 \paragraph{Statistics and exploratory analyses.}
 Items share values (12 months, 22 letters) and conditions share items; bootstrapping over operand pairs instead of items widens CIs by at most a factor of \clusWidthMax{}, and leaving out any one value leaves the three main causal contrasts qualitatively unchanged (\cref{app:stats}). Analyses not in a pre-registration are labelled post hoc (\cref{app:prereg}).

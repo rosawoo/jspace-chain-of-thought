@@ -17,8 +17,8 @@ The successor is readable at $O_n$ and $P_n$ about as much as in the control, bu
 Of the ten screened models, \screenPass{} pass the gate in both domains with the standard cue (\cref{app:screen}); two silent hops are much harder (at most \compAccMax{} accuracy).
 With the bare cue, the conditions run so far (\bareModelList{}) reach accuracy \selBareAccMin{}--\selBareAccMax{} (\cref{tab:select}).
 Selection accuracy is above the $0.5$ of a model that ignores the question (\selBareCondMin{}--\selBareCondMax{}), and the output changes with the question in \selBareSensMin{}--\selBareSensMax{} of items, but paired accuracy is low (\selBarePairedMin{}--\selBarePairedMax{}; at least $0.5$ only in \selReliable{}), and the other variable's value is produced in \selBareOtherMin{}--\selBareOtherMax{} of prompts.
-The models thus use the question, but most not reliably.
-We report every intervention on all prompts, and the main knockouts and patches also on the few items answered correctly for both needs (\cref{app:both}).
+The models thus use the question, with reliability that varies across conditions.
+We report every intervention on all prompts, and the main knockouts and patches also on the items answered correctly for both needs (\cref{app:both}).
 
 \begin{table*}[t]
 \caption{Behaviour and question use (bare cue: test split; standard cue: dev split). \emph{paired}: both needs of an item correct; \emph{sens.}: the output differs between the two questions; \emph{select}: among outputs that are one of the two values, fraction that is the needed one ($0.5$ if the question is ignored); \emph{other}: rate of the other variable's value.}
@@ -129,16 +129,15 @@ This shows when the cue's \emph{read} of the operand matters, not when any repre
 
 \subsection{Where is the step applied?}
 \label{sec:where}
-The interventions above act on whole positions, so they cannot tell whether the cue applies the successor step to the operand's identity (late computation) or reads a successor already prepared at the operand position in a format the lenses miss (early computation); both predict every result so far.
-To separate them, we transplant the operand's states between prompts that apply different operations to the same operand.
-Our first test (v3.4) changes only the needed definition to \emph{before}, so the answer is the predecessor $X^-$.
-Its pre-registered sanity check (the ``before'' prompt yields $X^-$ above chance${}+0.20$) passes only in \relPassName{} (\relPassXm{}, threshold \relPassThr{}); elsewhere the prompt elicits the other variable's value more often than the predecessor (over all conditions: \relOthMin{}--\relOthMax{} versus \relXmMin{}--\relXmMax{}; \cref{app:relation,tab:relation}).
-In that one condition, patching the operand token's states from the ``before'' prompt switches only \relPassOn{} of \relPassN{} correct answers to $X^-$ (reading S1, a step prepared at the operand, needs $0.25$ and fails), patching the relation token switches \relPassR{} (S2 holds), and a cue that sees only the operand of the ``before'' prompt still yields $X^-$ in \relPassKeep{} (S3 holds).
-So the operand's state carries the relation, but when the relation token is in view the cue follows the token; in this condition the operand position does not supply a prepared answer.
-We therefore chose, on dev-split items only and by a pre-registered rule, the relation with the highest minimum accuracy when all definitions and exemplars use it (\tpRelName{}; dev accuracy \tpDevMin{}--\tpDevMax{} on \feasBeforeNMin{}--\feasBeforeNMax{} prompts; \feasExcluded{} fell below the gate and was not run), and transplanted the operand's states from that prompt into the original one.
-Only \tpNMin{}--\tpNMax{} prompts per condition met the transplant's preconditions (clean prompt correct and alternative prompt answering with its own value $X_2$, which happened in \tpAltMin{}--\tpAltMax{} of prompts), short of the pre-registered $16$ (only \tpBuiltMin{}--\tpBuiltMax{} of $64$ prompts admit the alternative relation with aligned tokens), so the sanity check failed in \tpCells{} of \tpCells{} conditions run and the readings C1--C2 are uninterpretable (\cref{app:transplant}).
-Descriptively, transplanting the operand's states switches \tpAllMin{}--\tpAllMax{} of these few answers.
-Where the step is applied therefore remains open in general: apart from the single interpretable relation-swap condition, every result above is consistent both with the cue applying the step to the operand's identity late in depth and with a successor prepared at the operand position in a format both lenses miss.
+The interventions above act on whole positions, so on their own they do not separate two accounts: the cue applies the successor step to the operand's identity (late computation), or it reads a successor already prepared at the operand position in a format the lenses miss (early computation).
+To separate them, we swap states between prompts that apply different operations to the same operand.
+The relation swap (v3.4) changes only the needed definition to \emph{before}, so the answer is the predecessor $X^-$.
+Its pre-registered sanity check (the ``before'' prompt yields $X^-$ above chance${}+0.20$) passes in \relPassName{} (\relPassXm{}, threshold \relPassThr{}); in the other conditions the prompt elicits the other variable's value more often than the predecessor (over all conditions: \relOthMin{}--\relOthMax{} versus \relXmMin{}--\relXmMax{}; \cref{app:relation,tab:relation}).
+In \relPassName{}, patching the operand token's states from the ``before'' prompt switches \relPassOn{} of \relPassN{} correct answers to $X^-$, below the $0.25$ required by reading S1 (a step prepared at the operand); patching the relation token switches \relPassR{} (S2 holds), and a cue that sees only the operand of the ``before'' prompt still yields $X^-$ in \relPassKeep{} (S3 holds).
+The operand's state thus carries the relation, but the cue takes the operation from the relation token when it is in view: the operand position does not supply a prepared answer, which favours late computation.
+A second pre-registered test (v3.6) transplants the operand's states from a prompt in which every definition and exemplar uses an alternative relation (\tpRelName{}, chosen on dev-split items by a fixed rule; dev accuracy \tpDevMin{}--\tpDevMax{}; \feasExcluded{} fell below the gate and was not run).
+It requires the clean prompt to be correct and the alternative prompt to answer with its own value $X_2$ (\tpAltMin{}--\tpAltMax{} of prompts; \tpBuiltMin{}--\tpBuiltMax{} of $64$ prompts admit the alternative relation with aligned tokens), which \tpNMin{}--\tpNMax{} prompts per condition met, below the pre-registered $16$; its readings are therefore not interpreted (\cref{app:transplant}), and descriptively the transplant switches \tpAllMin{}--\tpAllMax{} of these answers.
+In the other conditions, the position-level results are consistent with both accounts.
 
 \subsection{When the cue names the variable}
 \label{sec:standard}

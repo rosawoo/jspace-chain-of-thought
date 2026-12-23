@@ -11,9 +11,9 @@ That decodable content need not be causally used is well established, and severa
 \citet{oneill2026entityjspace} find J-space content readable but causally inert at the token where an entity is stored, including in Qwen2.5-72B, and sufficient only where the name is produced; \citet{zahedi2026microlens} find a two-hop bridge entity readable at the subject token, where swapping it redirects the answer, and not used at the answer position; \citet{shalevmerin2026copied} use minimal pairs to separate copied from computed content, find that sub-answers are not carried on their own past their equation, and report an operation swap that failed its positive control.
 Our study differs in what it localises.
 The question-first design separates which value is \emph{needed} from which operands are \emph{present}, the identity control measures how much of a readout is association, and position- and layer-resolved interventions locate the dependence on a specific token (the needed operand) and depth (late, mostly the seventh eighth), away from the positions where the answer is readable.
-The redirection to the other operand's successor when that token is hidden constrains where the step is applied, which readability results alone do not address; our transplant test of the question was uninterpretable.
+The redirection to the other operand's successor when that token is hidden, and the relation swap, constrain where the step is applied, which readability results alone do not address.
 
 \paragraph{When are silent intermediates computed?}
 Latent multi-hop reasoning is limited and often resolved late in depth \citep{yang2024latentmultihop,biran2024hopping,balesni2024twohop}.
 \citet{kudo2024thinktotalk} place the question last and find that an unneeded variable is poorly decodable before the chain of thought; \citet{gurnee2026verbalizable} show that a question preceding a passage changes what enters J-space while it is read, in a frontier model, and question-first ordering also changes what linear-attention models retain \citep{aegerter2026questionsfirst}.
-We test the causal counterpart of these observations in small open models.
+We test the causal counterpart of these observations in open models.

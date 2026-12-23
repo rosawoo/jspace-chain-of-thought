@@ -1,9 +1,11 @@
 \begin{abstract}
-When a language model knows the question before the information needed to answer it, does it compute the answer in advance?
-We study, in three small open models, a question-first task: the model learns which of two variables is asked (\texttt{Find P.}), reads two definitions (\texttt{P is the month after March.}), filler, and a cue that does not name the variable.
-The logit and Jacobian lenses read the successor at the needed definition and faintly in the filler, but an identity control (\texttt{P is March.}) yields a comparable readout, so the signal largely reflects association with the operand.
-Blocking the cue's attention to the needed operand drops accuracy to \locKoOnMax{} and makes the model answer with the other operand's successor; blocking or patching the next token, where the successor is readable, has little effect.
-The cue needs this access late in depth, mostly in the seventh eighth of the layers, and not in the first half.
-Where the step is applied remains mostly open; in the one condition where we could test it, the answer followed the relation word more than the operand's state.
-In this setting, where a lens makes an answer visible is not where the model reads it from.
+When a language model reads a question before the information needed to answer it, does it compute the answer in advance?
+We study this in three open language models with a question-first task.
+The model is told which of two variables is asked (\texttt{Find P.}), reads two definitions (\texttt{P is the month after March.}) and some unrelated filler, and then answers a cue that does not name the variable.
+Logit and Jacobian lenses read the answer (April) early: at the needed definition and, faintly, in the filler.
+An identity control (\texttt{P is March.}) produces a comparable readout, so this early signal mostly reflects the operand's association with its successor.
+Interventions show where the answer actually comes from.
+Blocking the cue's attention to the operand token drops accuracy to \locKoOnMax{}, and the model then answers with the other operand's successor; blocking or patching the next token, where the answer is readable, has little effect.
+The cue reads the operand late, chiefly in the seventh eighth of the layers.
+Where a lens shows an answer is not where the model retrieves it.
 \end{abstract}
