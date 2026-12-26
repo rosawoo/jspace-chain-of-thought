@@ -69,6 +69,10 @@ finish() {
 }
 trap finish EXIT
 
+# push once at the start, so a missing or wrong token shows up before any GPU time is spent
+echo "pod start" > $RUN/started.txt; push "start"
+if [ "$PUSH_OK" != 1 ] && [ "${NO_PUSH:-0}" != 1 ]; then echo "!! cannot push results; stopping"; exit 1; fi
+
 over_budget() { [ $(( $(date +%s) - T_START )) -gt $(( MAX_HOURS * 3600 )) ]; }
 
 # step <name> <command...>: runs it, logs to $RUN/<name>.log, records rc, pushes
